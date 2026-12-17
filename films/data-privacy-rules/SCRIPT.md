@@ -1,12 +1,12 @@
 # Protecting client data - "I'm practicing it" (Talking Explainer, portrait 9:16)
 
-Angle: the user is the learner, not the tutor. She shows herself putting good data habits into practice on her own work.
+Angle (updated): NOT teaching. Chay shows her own routine every time she gets a client; audience = potential clients. Script to be rebuilt from her own voice note, in her style.
 Only the TOPIC comes from the reference video; no structure, lines, hook or closer from it (user's instruction).
 No day number. Language: Taglish (English for tech terms, Tagalog connectors). No "!". ~1:30 at ~150 wpm.
 One everyday picture told literally: the client hands you the keys to their house.
 
 ## To confirm with the user before recording
-- [name]: her first name as the mascot says it.
+- Name: Chay (confirmed).
 - Para 4: keys moved from notes into n8n Credentials? (true / change)
 - Para 5: CRM agent set to read-only access? (true / change)
 - Para 6: asked a client before sending their data to an AI tool? (true / change)
@@ -26,7 +26,7 @@ Anything not done yet becomes "next, gagawin ko...".
 
 1. Pag binigay sa'yo ng client ang access sa systems nila, parang inabot na rin nila sa'yo ang susi ng bahay nila. So tinanong ko sarili ko: paano ko ba talaga iniingatan 'yung susi na 'yun?
 
-2. Hi, [name] here, from Maribloom. Nag-aaral ako ng automation, at this week, sinubukan kong i-check ang sarili kong setup. Ito yung mga binago ko.
+2. Hi, Chay here, from Maribloom. Nag-aaral ako ng automation, at this week, sinubukan kong i-check ang sarili kong setup. Ito yung mga binago ko.
 
 3. Una, tiningnan ko kung nasaan ang mga susi. Sa automation, ang susi ay mga API key at passwords. At honestly, may ilan na nasa notes ko lang.
 
