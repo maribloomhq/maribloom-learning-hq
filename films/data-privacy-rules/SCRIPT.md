@@ -1,52 +1,47 @@
-# Data Privacy Rules - "I'm practicing it" (Talking Explainer, portrait 9:16)
+# Protecting client data - "I'm practicing it" (Talking Explainer, portrait 9:16)
 
-Angle: the user is the STUDENT, not the tutor. She shows herself applying a mentor's 5 rules to her own projects.
-Language: Taglish (English for tech terms and the rule names, Tagalog connectors). No "!". Target ~1:30 at ~150 wpm.
-Source: references/source-transcript.txt (another creator's Day 20 video) - facts and order of rules only; every
-line rewritten in the user's voice; the source presenter's own parts cut.
+Angle: the user is the learner, not the tutor. She shows herself putting good data habits into practice on her own work.
+Only the TOPIC comes from the reference video; no structure, lines, hook or closer from it (user's instruction).
+No day number. Language: Taglish (English for tech terms, Tagalog connectors). No "!". ~1:30 at ~150 wpm.
+One everyday picture told literally: the client hands you the keys to their house.
 
 ## To confirm with the user before recording
 - [name]: her first name as the mascot says it.
-- [teacher]: the mentor to credit.
-- [day]: her day number in the 30-day journey.
-- Rule 1: keys moved into n8n Credentials? (true / change)
-- Rule 2: Sage CRM agent on read-only lead access? (true / change)
-- Rule 3: asked a client before sending their data to AI? (true / change)
-- Rule 4: refunds and payments (Stripe) still approved by her? (true / change)
-- Rule 5: handover checklist made? (true / change)
-Any rule she has not done yet gets rephrased as "next, gagawin ko...".
+- Para 4: keys moved from notes into n8n Credentials? (true / change)
+- Para 5: CRM agent set to read-only access? (true / change)
+- Para 6: asked a client before sending their data to an AI tool? (true / change)
+- Para 7: refunds / payments still approved by her? (true / change)
+- Para 8: end-of-project handover list? (true / change)
+Anything not done yet becomes "next, gagawin ko...".
 
 ## Facts block
-- API keys work like passwords; keep them in the automation tool's credential store, never in screenshots,
-  public places or shared docs. (source)
-- Least privilege: ask only for the access the task needs. (source)
-- Before sending customer data to an AI model: client consent + know how the provider handles data;
-  extra care for medical / financial records; Philippines: Data Privacy Act of 2012 (RA 10173). (source)
-- Keep a human approving refunds, payments, account deletions, legal or medical advice. (source)
-- Handover: document the build, transfer accounts to the client, remove your own access if you won't maintain it. (source)
+- API keys and passwords belong in the automation tool's credential store, not in notes, docs or screenshots.
+- Least privilege: request only the access a task needs.
+- Client consent before sending their customers' data to an outside AI tool; check how the tool stores data.
+- Philippines: Data Privacy Act of 2012 (RA 10173) covers personal data you handle for a client.
+- A person approves money moves and deletions; automation can prepare and alert.
+- End of project: document, hand accounts back, remove your own access.
 
-## Script (12 paragraphs = 12 frames)
+## Script (11 paragraphs = 11 frames)
 
-1. Isang careless screenshot lang, pwedeng ma-expose yung data ng client mo. Totoo ba 'yun? Kaya today, chineck ko yung sarili kong setup.
+1. Pag binigay sa'yo ng client ang access sa systems nila, parang inabot na rin nila sa'yo ang susi ng bahay nila. So tinanong ko sarili ko: paano ko ba talaga iniingatan 'yung susi na 'yun?
 
-2. Hi, [name] here, from Maribloom. Nag-aaral ako ng automation, at ang lesson ngayon: paano protektahan ang data ng client. Five rules 'to, at ginawa ko lahat sa totoong projects ko.
+2. Hi, [name] here, from Maribloom. Nag-aaral ako ng automation, at this week, sinubukan kong i-check ang sarili kong setup. Ito yung mga binago ko.
 
-3. Bakit importante? Bilang automation specialist, hawak ko yung customer data, emails, payment info, pati logins ng client. Isang mali lang, apektado yung business nila, yung customers nila, at yung pangalan ko.
+3. Una, tiningnan ko kung nasaan ang mga susi. Sa automation, ang susi ay mga API key at passwords. At honestly, may ilan na nasa notes ko lang.
 
-4. Rule one: protect API keys like passwords. Yung API key, parang susi ng bahay ng client. Kaya inalis ko lahat ng keys sa notes ko, at nilipat ko sa Credentials ng n8n. Wala nang key sa screenshots, wala nang key sa shared docs.
+4. Kaya nilipat ko lahat sa Credentials ng n8n. Doon, naka-lock sila, at hindi lumalabas sa screen kapag nag-share ako o nag-screenshot.
 
-5. Rule two: ask only for the access you need. Yung Sage agent ng CRM ko, kailangan lang magbasa ng leads. Kaya read access lang ang hiningi ko, hindi full admin. Less access, less risk.
+5. Pangalawa, binilang ko kung ilang pinto ang kaya kong buksan. Yung agent ng CRM ko, nagbabasa lang naman ng leads. Kaya read-only na lang ang access niya. Hindi ko kailangan ng susi sa buong bahay.
 
-6. Rule three: ingat sa sinesend mo sa AI. Bago ko ipasa ang customer data sa isang AI model, tinanong ko muna ang client ko kung okay sa kanya. Tapos binasa ko kung paano hina-handle ng provider ang data.
+6. Pangatlo, yung AI tools. Bago ako maglagay ng customer data sa AI, nagpaalam muna ako sa client. Tapos binasa ko kung saan napupunta at gaano katagal tinatago ang data.
 
-7. Kapag medical o financial records, doble ang ingat. At dito sa Pilipinas, may Data Privacy Act, kaya sinusunod ko rin 'yun.
+7. Dito sa Pilipinas, may Data Privacy Act. Kaya ang personal data ng customers ng client ko, hindi lang basta file. May batas na nagpoprotekta diyan.
 
-8. Rule four: walang high-risk decision na walang tao. Refunds, payments, pag-delete ng account, ako pa rin ang nag-a-approve. Ang automation, nag-a-alert lang sa akin.
+8. Pang-apat, yung mga desisyon na may pera o may binubura. Refunds, payments, pag-delete ng account. Gumagawa ng draft ang automation ko, pero ako pa rin ang pumipindot ng approve.
 
-9. Rule five: proper handover. Gumawa ako ng checklist para sa dulo ng bawat project. Una, i-document lahat ng binuild ko. Pangalawa, i-transfer ang accounts sa client. Pangatlo, tanggalin ang sarili kong access.
+9. At panghuli, pag tapos na ang project. Gumawa ako ng maikling listahan: isulat kung paano gumagana ang binuild ko, ibalik ang accounts sa client, at tanggalin ang sarili kong access.
 
-10. So, totoo ba? Oo. Isang screenshot lang, pwedeng masira ang tiwala ng client.
+10. Para sa akin, ang galing sa automation, hindi lang yung bilis. Yung pakiramdam ng client na safe ang bahay nila habang ako ang may hawak ng susi.
 
-11. Natutunan ko 'to kay [teacher]. Skills get you hired, pero trust keeps you hired.
-
-12. Day [day] of my automation journey, done. Follow mo ako para sa susunod na lesson.
+11. Kung natututo ka rin ng automation, sabay tayo. Follow mo ako para sa susunod kong ita-try.
