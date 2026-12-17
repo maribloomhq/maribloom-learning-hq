@@ -1,0 +1,13 @@
+Source: another creator's Day 20 video (1:55, Taglish, portrait). Auto-transcribed (Whisper small), not verbatim-checked.
+Used only for facts and order of ideas; the new script is rewritten in the user's own voice.
+
+[0.0] Hindi man ito yung pinaka exciting na topic pero baka ito pa yung pinaka important. Day 20 of 30 na tayo mga kois, one careless screenshot can expose your client's data.
+[9.8] As an automation specialist, magkakaroon ka ng access sa mga pinaka sensitive na information ng isang business like customer data, emails, payment info, and logins.
+[23.1] Pag hindi ka maingat sa pag-handle ng mga yan, pwede maapektuhan yung business, yung customers nila, pati yung reputation mo. Here are five rules na sinusunod ko.
+[32.1] Rule one, protect API keys like passwords. Yung API key is parang susi sa account ng client mo. Wag mo itong i-paste sa public places, shared documents, or kahit sa screenshots.
+[43.5] Store mo siya sa secure credential section ng automation tool na gamit mo. Rule two, ask only for the access you need. Kung ang kailangan mo lang naman is mag-read ng emails, wag ka nang humingi ng full admin access sa lahat. Less access means less risk.
+[57.5] Rule three, mag-ingat ka sa mga sinesend mo sa AI. Before ka mag-send ng customer data sa isang AI model, make sure na okay sa client mo yun and alam mo kung paano hina-handle ng provider yung data.
+[69.0] Kung sensitive information like medical or financial records, mas kailangan mo maging maingat. And siyempre, sundin mo rin yung local privacy laws like the Data Privacy Act dito sa Philippines.
+[79.5] Rule four, don't automate high risk decisions without a human. Pagdating sa refunds, payments, account deletions, and even legal or medical advice, dapat meron pa ring taong mag-a-approve ng mga yan.
+[91.5] Rule five, proper handover. Pagtapos ng project mo, i-document mo lahat ng binuild mo, i-transfer mo yung accounts sa client and tanggalin mo na rin yung sarili mong access kung hindi naman ikaw yung mag-maintain ng automation.
+[103.5] Clients hire you because of your skills. Pero ang reason kung bakit patuloy ka nilang hina-hire is because they trust you.
