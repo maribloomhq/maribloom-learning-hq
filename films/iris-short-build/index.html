@@ -5,145 +5,184 @@
     <meta name="viewport" content="width=1080, height=1920" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
+      @font-face { font-family: "Inter Tight"; src: url("assets/fonts/InterTight.ttf") format("truetype"); font-weight: 100 900; }
+      @font-face { font-family: "Instrument Serif"; src: url("assets/fonts/InstrumentSerif-Italic.ttf") format("truetype"); font-style: italic; font-weight: 400; }
       :root {
-        --ground-a: #2a0f4d;
-        --ground-b: #4c1d95;
-        --ink: #ffffff;
-        --lilac: #c4b5fd;
-        --pink: #f9a8d4;
-        --card: #ffffff;
-        --card-ink: #1f1235;
-        --muted: #6b5b86;
-        --urgent: #ef4444;
-        --upset: #f59e0b;
-        --spam: #94a3b8;
-        --lead: #15803d;
-        --tg: #0b6aa2;
-        --font-display: "Poppins", sans-serif;
+        --red: #e8394d;
+        --lemon: #ffe45c;
+        --mint: #4be3bd;
+        --bg: #111012;
+        --card: #1b1a1d;
+        --border: #3d3c41;
+        --text: #fafafa;
+        --grey: #b9b9be;
+        --font: "Inter Tight", sans-serif;
+        --serif: "Instrument Serif", serif;
       }
       * { margin: 0; padding: 0; box-sizing: border-box; }
-      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground-a); }
-      #root {
-        position: relative; width: 1080px; height: 1920px; overflow: hidden;
-        font-family: var(--font-display); color: var(--ink);
-        background: radial-gradient(120% 80% at 70% 20%, var(--ground-b) 0%, var(--ground-a) 60%, #16062b 100%);
-      }
-      .glow { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.45; }
-      #glow1 { width: 620px; height: 620px; left: -160px; top: 200px; background: #7c3aed; }
-      #glow2 { width: 520px; height: 520px; right: -140px; top: 900px; background: #db2777; opacity: 0.3; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); font-family: var(--font); color: var(--text); }
+      #glow { position: absolute; width: 900px; height: 900px; left: 90px; top: 380px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(232,57,77,0.16) 0%, rgba(232,57,77,0) 65%); }
 
       .scene { position: absolute; inset: 0; }
-      .head {
-        position: absolute; left: 120px; width: 740px; top: 300px;
-        font-size: 60px; line-height: 1.12; font-weight: 800; letter-spacing: -0.02em;
-      }
-      .head .hl { color: var(--pink); }
-      .stage { position: absolute; left: 120px; width: 660px; top: 560px; height: 440px; }
+      .label { position: absolute; left: 120px; top: 300px; font-size: 30px; font-weight: 700; letter-spacing: 0.14em; color: var(--lemon); text-transform: uppercase; }
+      .head { position: absolute; left: 120px; width: 740px; top: 350px; font-size: 62px; line-height: 1.1; font-weight: 800; letter-spacing: -0.025em; }
+      .head .r { color: var(--red); }
+      .head em, .serif { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: 0; }
+      .stage { position: absolute; left: 120px; width: 660px; top: 600px; height: 420px; }
+      .card { background: var(--card); border: 2px solid var(--border); border-radius: 30px; }
 
-      /* inbox */
-      .inbox { position: absolute; inset: 0; background: var(--card); border-radius: 36px; padding: 26px 28px;
-        box-shadow: 0 30px 80px rgba(0,0,0,0.45); color: var(--card-ink); overflow: hidden; }
-      .inbox-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 30px; margin-bottom: 16px; }
-      .badge { background: var(--urgent); color: #fff; border-radius: 999px; padding: 4px 18px; font-size: 28px; }
-      .mail { display: flex; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid #ece6f5; font-size: 28px; }
-      .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--lilac); flex: none; }
-      .mail b { font-weight: 700; margin-right: 8px; }
-      .mail.angry .dot { background: var(--urgent); }
+      /* 1 inbox */
+      #inbox { position: absolute; inset: 0; padding: 24px 28px; overflow: hidden; }
+      .inbox-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 32px; margin-bottom: 10px; }
+      .live { background: var(--red); color: #fff; border-radius: 999px; padding: 4px 18px; font-size: 28px; font-weight: 800; }
+      .mail { display: flex; gap: 14px; align-items: center; padding: 13px 0; border-top: 1px solid var(--border); font-size: 28px; color: var(--grey); white-space: nowrap; }
+      .mail b { color: var(--text); font-weight: 700; margin-right: 6px; }
+      .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--border); flex: none; }
+      #mail-angry .dot { background: var(--red); }
 
-      /* message card */
-      .msg { position: absolute; left: 0; right: 0; top: 40px; background: var(--card); color: var(--card-ink);
-        border-radius: 32px; padding: 34px 36px; font-size: 34px; line-height: 1.4; box-shadow: 0 30px 80px rgba(0,0,0,0.45); }
-      .msg .from { font-size: 28px; color: var(--muted); font-weight: 600; margin-bottom: 10px; }
-      .cardnum { position: relative; display: inline-block; }
-      .cardnum .num { font-family: "JetBrains Mono", monospace; font-weight: 700; }
-      .cardnum .hidden { position: absolute; left: -8px; top: -4px; white-space: nowrap; background: var(--card-ink); color: #fff;
-        border-radius: 12px; padding: 4px 14px; font-size: 28px; font-weight: 700; }
-      .shield { position: absolute; right: 30px; top: -36px; width: 84px; height: 84px; border-radius: 24px; background: var(--lead);
-        display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(0,0,0,0.35); }
+      /* 2 mixed chips */
+      .mix { position: absolute; inset: 0; }
+      .mchip { position: absolute; padding: 18px 30px; font-size: 38px; font-weight: 800; border-radius: 999px; background: var(--card); border: 2px solid var(--border); }
+      #mc-q { left: 20px; top: 30px; } #mc-b { left: 330px; top: 110px; } #mc-c { left: 40px; top: 210px; } #mc-s { left: 360px; top: 290px; color: var(--grey); }
+      #mc-urgent { left: 190px; top: 160px; background: var(--red); border-color: var(--red); color: #fff; }
 
-      /* tags */
-      .tags { position: absolute; left: 0; right: 0; top: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
-      .tag { border-radius: 28px; padding: 34px 12px; text-align: center; font-size: 40px; font-weight: 800; color: #fff;
-        box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
-      #tag-urgent { background: var(--urgent); }
-      #tag-upset { background: var(--upset); }
-      #tag-spam { background: var(--spam); }
-      #tag-lead { background: var(--lead); }
+      /* 3 meet Iris */
+      #iris-card { position: absolute; left: 0; right: 0; top: 20px; padding: 34px; display: flex; gap: 28px; align-items: center; }
+      .iris-av { width: 130px; height: 130px; border-radius: 34px; background: var(--red); display: flex; align-items: center; justify-content: center; font-size: 72px; font-weight: 900; flex: none; }
+      .iris-name { font-size: 54px; font-weight: 800; }
+      .iris-sub { font-size: 30px; color: var(--grey); margin-top: 4px; }
+      .n8n { display: inline-block; margin-top: 12px; font-size: 28px; font-weight: 700; color: var(--lemon); border: 2px solid var(--lemon); border-radius: 12px; padding: 2px 14px; }
+      #reads { position: absolute; left: 0; right: 0; top: 270px; padding: 24px 30px; font-size: 32px; display: flex; align-items: center; gap: 18px; }
+      #reads .eye { width: 56px; height: 56px; border-radius: 50%; background: var(--lemon); flex: none; display: flex; align-items: center; justify-content: center; }
 
-      /* draft */
-      .draft { position: absolute; left: 0; right: 0; top: 20px; background: var(--card); color: var(--card-ink);
-        border-radius: 32px; padding: 30px 34px; font-size: 31px; line-height: 1.45; box-shadow: 0 30px 80px rgba(0,0,0,0.45); }
-      .draft .label { font-size: 28px; font-weight: 700; color: #7c3aed; margin-bottom: 12px; }
-      .draft .src { margin-top: 18px; font-size: 28px; color: var(--muted); }
-      .draft .src span { background: #ede9fe; color: #5b21b6; border-radius: 10px; padding: 3px 12px; margin-right: 8px; font-weight: 600; }
+      /* 4 privacy */
+      .pmsg { position: absolute; left: 0; right: 0; padding: 26px 30px; font-size: 32px; line-height: 1.45; }
+      #p1 { top: 0; } #p2 { top: 210px; }
+      .pmsg .who { font-size: 28px; color: var(--grey); font-weight: 600; margin-bottom: 6px; }
+      .secret { position: relative; display: inline-block; }
+      .secret .raw { font-weight: 700; color: var(--lemon); }
+      .secret .hid { position: absolute; left: 6px; top: -2px; white-space: nowrap; background: var(--mint); color: #0b2a22; border-radius: 10px; padding: 2px 14px; font-size: 28px; font-weight: 800; }
 
-      /* telegram */
-      .tg { position: absolute; left: 0; right: 0; top: 0; background: #e7f3fb; border-radius: 36px; padding: 28px; color: var(--card-ink);
-        box-shadow: 0 30px 80px rgba(0,0,0,0.45); height: 440px; }
-      .tg-bar { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 28px; margin-bottom: 18px; }
-      .tg-av { width: 52px; height: 52px; border-radius: 50%; background: #7c3aed; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; }
-      .tg-bubble { background: #fff; border-radius: 22px; padding: 20px 24px; font-size: 28px; line-height: 1.4; }
+      /* 5 tags */
+      .tags { position: absolute; left: 0; right: 0; top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+      .tag { border-radius: 26px; padding: 40px 10px; text-align: center; font-size: 40px; font-weight: 800; background: var(--card); border: 2px solid var(--border); }
+      #tag-urgent { background: var(--red); border-color: var(--red); color: #fff; }
+      #tag-upset { color: var(--lemon); border-color: var(--lemon); }
+      #tag-spam { color: var(--grey); }
+      #tag-lead { color: var(--text); border-color: var(--text); }
+
+      /* 6 draft */
+      #draft { position: absolute; left: 0; right: 0; top: 0; padding: 28px 30px; font-size: 31px; line-height: 1.45; }
+      .dlabel { font-size: 28px; font-weight: 800; color: var(--lemon); letter-spacing: 0.08em; margin-bottom: 10px; }
+      .facts { margin-top: 16px; display: flex; gap: 12px; }
+      .fact { font-size: 28px; font-weight: 700; color: var(--bg); background: var(--lemon); border-radius: 10px; padding: 3px 14px; }
+      #noguess { position: absolute; left: 0; right: 0; top: 300px; padding: 24px 30px; font-size: 31px; }
+      #noguess b { color: var(--lemon); }
+
+      /* 7 telegram */
+      #tg { position: absolute; left: 0; right: 0; top: 0; height: 430px; padding: 26px; }
+      .tg-bar { display: flex; align-items: center; gap: 14px; font-weight: 800; font-size: 30px; margin-bottom: 18px; }
+      .tg-av { width: 54px; height: 54px; border-radius: 16px; background: var(--red); display: flex; align-items: center; justify-content: center; font-weight: 900; }
+      .tg-bubble { background: #252428; border-radius: 20px; padding: 18px 22px; font-size: 29px; line-height: 1.4; color: var(--grey); }
+      .tg-bubble b { color: var(--text); }
       .tg-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
-      .tg-btn { background: #fff; border-radius: 16px; padding: 18px 10px; text-align: center; font-weight: 700; font-size: 28px; color: var(--tg); }
-      #tg-sent { position: absolute; left: 28px; right: 28px; bottom: 26px; background: var(--lead); color: #fff; border-radius: 18px;
-        padding: 16px; text-align: center; font-weight: 800; font-size: 30px; }
-      #finger { position: absolute; width: 92px; height: 92px; border-radius: 50%; background: rgba(255,255,255,0.85);
-        border: 6px solid var(--pink); left: 150px; top: 228px; }
+      .tg-btn { border-radius: 16px; padding: 18px 8px; text-align: center; font-weight: 800; font-size: 28px; border: 2px solid var(--border); background: #252428; }
+      #tg-sent { position: absolute; left: 26px; right: 26px; bottom: 24px; border-radius: 16px; padding: 14px; text-align: center; font-weight: 800; font-size: 32px; background: var(--mint); color: #0b2a22; }
+      #finger { position: absolute; width: 90px; height: 90px; border-radius: 50%; background: rgba(250,250,250,0.85); border: 6px solid var(--lemon); left: 140px; top: 236px; }
 
-      /* score */
-      .score { position: absolute; left: 0; right: 0; top: 30px; text-align: center; }
-      .score .big { font-size: 200px; font-weight: 900; line-height: 1; letter-spacing: -0.04em; }
-      .score .big .of { color: var(--lilac); }
-      .score .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
-      .chip { background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.25); border-radius: 999px; padding: 8px 20px; font-size: 28px; font-weight: 600; }
+      /* 8 tests */
+      .score { position: absolute; left: 0; right: 0; top: 0; text-align: center; }
+      .big { font-size: 210px; font-weight: 900; line-height: 1; letter-spacing: -0.05em; }
+      .big .of { color: var(--grey); }
+      #fixed { margin-top: 18px; font-size: 32px; font-weight: 700; color: var(--grey); }
+      .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px; }
+      .chip { border: 2px solid var(--border); background: var(--card); border-radius: 999px; padding: 8px 20px; font-size: 28px; font-weight: 600; color: var(--grey); }
 
-      /* end */
-      #end-line { position: absolute; left: 120px; width: 780px; top: 330px; text-align: center; font-size: 76px; font-weight: 800; line-height: 1.1; }
-      #end-brand { position: absolute; left: 120px; width: 780px; top: 560px; text-align: center; font-size: 34px; font-weight: 700; letter-spacing: 0.3em; color: var(--lilac); }
+      /* 9 end */
+      #cta { position: absolute; left: 120px; width: 740px; top: 300px; padding: 26px 30px; display: flex; align-items: center; gap: 20px; }
+      #cta .btn { background: var(--red); color: #fff; font-weight: 800; font-size: 34px; border-radius: 16px; padding: 14px 24px; white-space: nowrap; }
+      #cta .txt { font-size: 30px; color: var(--grey); line-height: 1.3; }
+      #end-line { position: absolute; left: 140px; width: 720px; top: 520px; text-align: center; font-size: 84px; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; }
+      #end-line em { color: var(--red); font-size: 116px; font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: 0; }
+      #end-by { position: absolute; left: 140px; width: 720px; top: 760px; text-align: center; font-size: 30px; color: var(--grey); font-weight: 600; }
 
-      .mascot { position: absolute; height: 720px; left: 70px; top: 1020px; }
-      #m-wave { height: 820px; left: 330px; top: 650px; }
+      .mascot { position: absolute; height: 700px; left: 60px; top: 1040px; }
+      #m-wave { height: 780px; left: 340px; top: 830px; }
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="24.8" data-width="1080" data-height="1920">
-      <div id="glow1" class="glow" data-layout-allow-overflow data-layout-ignore></div>
-      <div id="glow2" class="glow" data-layout-allow-overflow data-layout-ignore></div>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="60" data-width="1080" data-height="1920">
+      <div id="glow" data-layout-ignore></div>
 
-      <!-- 1 · messy inbox -->
-      <div id="s1" class="scene clip" data-start="0" data-duration="3.4" data-track-index="1" data-track-kind="graphics" data-layout-allow-overflow>
-        <div id="s1-head" class="head">My AI agent reads my <span class="hl">customer messages</span> before I do.</div>
+      <!-- 1 · hook -->
+      <div id="s1" class="scene clip" data-start="0" data-duration="6" data-track-index="1" data-track-kind="graphics">
+        <div class="label">Every morning</div>
+        <div id="s1-head" class="head">47 new messages. One is an <span class="r">angry customer.</span></div>
         <div class="stage">
-          <div id="s1-inbox" class="inbox">
-            <div class="inbox-top"><span>Inbox</span><span id="s1-badge" class="badge">47 new</span></div>
+          <div id="inbox" class="card">
+            <div class="inbox-top"><span>Inbox</span><span id="s1-live" class="live">47 new</span></div>
             <div class="mail"><span class="dot"></span><span><b>Ana</b>Do you have a slot today?</span></div>
-            <div class="mail angry"><span class="dot"></span><span><b>Mark</b>I was charged TWICE!!</span></div>
             <div class="mail"><span class="dot"></span><span><b>Prize Team</b>You WON a free iPhone</span></div>
-            <div class="mail"><span class="dot"></span><span><b>Lea</b>How much is a gel manicure?</span></div>
-            <div class="mail"><span class="dot"></span><span><b>J. Cruz</b>Corporate booking for 12?</span></div>
+            <div class="mail"><span class="dot"></span><span><b>Lea</b>How much is a manicure?</span></div>
+            <div id="mail-angry" class="mail"><span class="dot"></span><span><b>Mark</b>I was charged TWICE</span></div>
+            <div class="mail"><span class="dot"></span><span><b>J. Cruz</b>Booking for 12 people?</span></div>
           </div>
         </div>
       </div>
 
-      <!-- 2 · hide private details -->
-      <div id="s2" class="scene clip" data-start="3.4" data-duration="4.2" data-track-index="1" data-track-kind="graphics" data-layout-allow-overflow>
-        <div id="s2-head" class="head">First, she <span class="hl">hides private details.</span></div>
+      <!-- 2 · problem -->
+      <div id="s2" class="scene clip" data-start="6" data-duration="6.5" data-track-index="1" data-track-kind="graphics">
+        <div class="label">The problem</div>
+        <div id="s2-head" class="head">All mixed together. The urgent one gets <span class="r">buried.</span></div>
         <div class="stage">
-          <div id="s2-msg" class="msg">
-            <div class="from">Mark</div>
-            I was charged twice. My card is
-            <span class="cardnum" data-layout-allow-overlap><span id="s2-num" class="num">4532 1188 7744 0921</span><span id="s2-hidden" class="hidden">[card number hidden]</span></span>
-            please refund me.
-            <div id="s2-shield" class="shield">
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
-            </div>
+          <div class="mix">
+            <div id="mc-q" class="mchip">Questions</div>
+            <div id="mc-b" class="mchip">Bookings</div>
+            <div id="mc-c" class="mchip">Complaints</div>
+            <div id="mc-s" class="mchip">Spam</div>
+            <div id="mc-urgent" class="mchip">URGENT</div>
           </div>
         </div>
       </div>
 
-      <!-- 3 · sort -->
-      <div id="s3" class="scene clip" data-start="7.6" data-duration="3.4" data-track-index="1" data-track-kind="graphics" data-layout-allow-overflow>
-        <div id="s3-head" class="head">Then she <span class="hl">sorts them.</span></div>
+      <!-- 3 · meet Iris -->
+      <div id="s3" class="scene clip" data-start="12.5" data-duration="5.5" data-track-index="1" data-track-kind="graphics">
+        <div class="label">So I built</div>
+        <div id="s3-head" class="head">Iris, my AI <span class="r">support agent.</span></div>
+        <div class="stage">
+          <div id="iris-card" class="card">
+            <div class="iris-av">I</div>
+            <div><div class="iris-name">Iris</div><div class="iris-sub">Support Triage agent</div><span class="n8n">built in n8n</span></div>
+          </div>
+          <div id="reads" class="card">
+            <span class="eye"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#111012" stroke-width="2.6"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>
+            She reads every message first.
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 · privacy -->
+      <div id="s4" class="scene clip" data-start="18" data-duration="7" data-track-index="1" data-track-kind="graphics">
+        <div class="label">Step 1 · Privacy</div>
+        <div id="s4-head" class="head">She hides private details <span class="r">before the AI sees them.</span></div>
+        <div class="stage">
+          <div id="p1" class="pmsg card">
+            <div class="who">Mark</div>
+            My card is <span class="secret" data-layout-allow-overlap><span id="p1-raw" class="raw">4532 1188 7744 0921</span><span id="p1-hid" class="hid">card number hidden</span></span>
+          </div>
+          <div id="p2" class="pmsg card">
+            <div class="who">Ana</div>
+            My password is <span class="secret" data-layout-allow-overlap><span id="p2-raw" class="raw">rose2024!</span><span id="p2-hid" class="hid">hidden</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 · sort -->
+      <div id="s5" class="scene clip" data-start="25" data-duration="6.5" data-track-index="1" data-track-kind="graphics">
+        <div class="label">Step 2 · Sort</div>
+        <div id="s5-head" class="head">Urgent? Upset? Spam? Or a <span class="r">new client?</span></div>
         <div class="stage">
           <div class="tags">
             <div id="tag-urgent" class="tag">URGENT</div>
@@ -154,27 +193,30 @@
         </div>
       </div>
 
-      <!-- 4 · draft reply -->
-      <div id="s4" class="scene clip" data-start="11" data-duration="4.2" data-track-index="1" data-track-kind="graphics" data-layout-allow-overflow>
-        <div id="s4-head" class="head">She writes the reply from the <span class="hl">business's real info.</span></div>
+      <!-- 6 · reply -->
+      <div id="s6" class="scene clip" data-start="31.5" data-duration="7.5" data-track-index="1" data-track-kind="graphics">
+        <div class="label">Step 3 · Reply</div>
+        <div id="s6-head" class="head">She replies with the business's <span class="r">own info.</span></div>
         <div class="stage">
-          <div id="s4-draft" class="draft">
-            <div class="label">DRAFT REPLY · not sent</div>
-            <div id="s4-text">Hi Lea! Yes, we are open today. The team will confirm your slot.</div>
-            <div id="s4-src" class="src"><span>from: opening hours</span></div>
+          <div id="draft" class="card">
+            <div class="dlabel">DRAFT · NOT SENT</div>
+            <div id="draft-text">Hi Lea! You can find our manicure prices and opening hours below.</div>
+            <div class="facts"><span class="fact">prices</span><span class="fact">opening hours</span></div>
           </div>
+          <div id="noguess" class="card"><b>She never guesses.</b> If she doesn't know: "The team will confirm."</div>
         </div>
       </div>
 
-      <!-- 5 · approve on Telegram -->
-      <div id="s5" class="scene clip" data-start="15.2" data-duration="3.6" data-track-index="1" data-track-kind="graphics" data-layout-allow-overflow>
-        <div id="s5-head" class="head">And she <span class="hl">asks me first.</span> One tap, and it's sent.</div>
+      <!-- 7 · approve -->
+      <div id="s7" class="scene clip" data-start="39" data-duration="7" data-track-index="1" data-track-kind="graphics">
+        <div class="label">My favourite part</div>
+        <div id="s7-head" class="head">She never sends on her own. <span class="r">One tap</span> from the owner.</div>
         <div class="stage">
-          <div id="s5-tg" class="tg">
-            <div class="tg-bar"><span class="tg-av">I</span>Iris · Support Triage</div>
-            <div class="tg-bubble">URGENT · upset · billing<br />Draft reply to Mark is ready.</div>
+          <div id="tg" class="card">
+            <div class="tg-bar"><span class="tg-av">I</span>Iris · Telegram</div>
+            <div class="tg-bubble"><b>URGENT · upset · billing</b><br />Draft reply to Mark is ready.</div>
             <div class="tg-btns">
-              <div id="s5-approve" class="tg-btn">✅ Approve &amp; send</div>
+              <div id="btn-approve" class="tg-btn">✅ Approve &amp; send</div>
               <div class="tg-btn">✋ Don't send</div>
             </div>
             <div id="tg-sent">Sent ✓</div>
@@ -183,89 +225,107 @@
         </div>
       </div>
 
-      <!-- 6 · 25/25 -->
-      <div id="s6" class="scene clip" data-start="18.8" data-duration="2.8" data-track-index="1" data-track-kind="graphics" data-layout-allow-overflow>
-        <div id="s6-head" class="head">Tested on <span class="hl">25 tricky messages.</span></div>
+      <!-- 8 · tested -->
+      <div id="s8" class="scene clip" data-start="46" data-duration="7" data-track-index="1" data-track-kind="graphics">
+        <div class="label">Tested</div>
+        <div id="s8-head" class="head">25 tricky messages. <span class="r">Every time.</span></div>
         <div class="stage">
           <div class="score">
-            <div class="big"><span id="s6-count">0</span><span class="of">/25</span></div>
-            <div class="chips">
-              <span class="chip">sarcasm</span><span class="chip">angry reviews</span><span class="chip">scams</span><span class="chip">Tagalog</span><span class="chip">Arabic</span>
-            </div>
+            <div class="big"><span id="score-n">20</span><span class="of">/25</span></div>
+            <div id="fixed">First try: 20. Fixed the weak spots.</div>
+            <div class="chips"><span class="chip">sarcasm</span><span class="chip">angry reviews</span><span class="chip">scams</span><span class="chip">Tagalog</span><span class="chip">Arabic</span></div>
           </div>
         </div>
       </div>
 
-      <!-- 7 · end -->
-      <div id="s7" class="scene clip" data-start="21.6" data-duration="3.2" data-track-index="1" data-track-kind="graphics" data-layout-allow-overflow>
-        <div id="end-line">Built so you can rest.
-          <svg id="end-heart" width="70" height="64" viewBox="0 0 24 22" style="vertical-align:-6px"><path fill="#c084fc" d="M12 21.5l-1.5-1.3C5 15.3 1.5 12.2 1.5 8.3 1.5 5.2 4 2.8 7 2.8c1.8 0 3.6.9 5 2.3 1.4-1.4 3.2-2.3 5-2.3 3 0 5.5 2.4 5.5 5.5 0 3.9-3.5 7-9 11.9L12 21.5z"/></svg>
-        </div>
-        <div id="end-brand">MARIBLOOM</div>
+      <!-- 9 · end -->
+      <div id="s9" class="scene clip" data-start="53" data-duration="7" data-track-index="1" data-track-kind="graphics">
+        <div id="cta" class="card"><span class="btn">Live demo</span><span class="txt">Try Iris yourself. Link in the comments.</span></div>
+        <div id="end-line">Built So You Can <em>Rest</em></div>
+        <div id="end-by">Maribeth · automations</div>
       </div>
 
-      <!-- mascot poses (bottom left; big and centred on the end card) -->
-      <img id="m-idle" class="mascot clip" src="assets/mascot/idle.png" data-start="0" data-duration="3.4" data-track-index="2" alt="" />
-      <img id="m-point" class="mascot clip" src="assets/mascot/point.png" data-start="3.4" data-duration="4.2" data-track-index="2" alt="" />
-      <img id="m-present" class="mascot clip" src="assets/mascot/present.png" data-start="7.6" data-duration="7.6" data-track-index="2" alt="" />
-      <img id="m-thumbs" class="mascot clip" src="assets/mascot/thumbs-up.png" data-start="15.2" data-duration="3.6" data-track-index="2" alt="" />
-      <img id="m-celebrate" class="mascot clip" src="assets/mascot/celebrate.png" data-start="18.8" data-duration="2.8" data-track-index="2" alt="" />
-      <img id="m-wave" class="mascot clip" src="assets/mascot/wave.png" data-start="21.6" data-duration="3.2" data-track-index="2" alt="" />
+      <img id="m-idle" class="mascot clip" src="assets/mascot/idle.png" data-start="0" data-duration="6" data-track-index="2" alt="" />
+      <img id="m-think" class="mascot clip" src="assets/mascot/think.png" data-start="6" data-duration="6.5" data-track-index="2" alt="" />
+      <img id="m-present" class="mascot clip" src="assets/mascot/present.png" data-start="12.5" data-duration="5.5" data-track-index="2" alt="" />
+      <img id="m-point" class="mascot clip" src="assets/mascot/point.png" data-start="18" data-duration="7" data-track-index="2" alt="" />
+      <img id="m-present2" class="mascot clip" src="assets/mascot/present.png" data-start="25" data-duration="6.5" data-track-index="2" alt="" />
+      <img id="m-idle2" class="mascot clip" src="assets/mascot/idle.png" data-start="31.5" data-duration="7.5" data-track-index="2" alt="" />
+      <img id="m-thumbs" class="mascot clip" src="assets/mascot/thumbs-up.png" data-start="39" data-duration="7" data-track-index="2" alt="" />
+      <img id="m-celebrate" class="mascot clip" src="assets/mascot/celebrate.png" data-start="46" data-duration="7" data-track-index="2" alt="" />
+      <img id="m-wave" class="mascot clip" src="assets/mascot/wave.png" data-start="53" data-duration="7" data-track-index="2" alt="" />
     </div>
     <script>
       const tl = gsap.timeline({ paused: true });
-      const rise = { y: 50, opacity: 0, filter: "blur(10px)" };
+      const rise = { y: 46, opacity: 0, filter: "blur(10px)" };
       const land = { y: 0, opacity: 1, filter: "blur(0px)", ease: "power3.out", duration: 0.5 };
+      const up = (sel, t) => tl.fromTo(sel, { y: 70, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, t);
+      const head = (s, t) => { tl.fromTo(s + " .label", { opacity: 0 }, { opacity: 1, duration: 0.3 }, t); tl.fromTo(s + " .head", rise, land, t + 0.1); };
 
-      // 1 · hook visible on frame 0; the inbox fills and the badge pulses
-      tl.fromTo("#s1-inbox .mail", { x: 60, opacity: 0 }, { x: 0, opacity: 1, stagger: 0.18, duration: 0.35, ease: "power2.out" }, 0.1);
-      tl.fromTo("#s1-badge", { scale: 1 }, { scale: 1.12, duration: 0.25, yoyo: true, repeat: 3, ease: "sine.inOut" }, 1.4);
-      tl.fromTo("#s1-inbox", { rotation: 0 }, { rotation: -1.5, duration: 0.08, yoyo: true, repeat: 5, ease: "none" }, 2.4);
+      // 1 hook: on screen from frame 0
+      tl.fromTo("#inbox .mail", { x: 40, opacity: 0.25 }, { x: 0, opacity: 1, stagger: 0.15, duration: 0.3, ease: "power2.out" }, 0);
+      tl.fromTo("#s1-live", { scale: 1 }, { scale: 1.12, duration: 0.25, yoyo: true, repeat: 3, ease: "sine.inOut" }, 1.2);
+      tl.to("#mail-angry", { backgroundColor: "rgba(232,57,77,0.18)", duration: 0.3 }, 3.0);
+      tl.fromTo("#inbox", { rotation: 0 }, { rotation: -1.2, duration: 0.08, yoyo: true, repeat: 5, ease: "none" }, 3.4);
 
-      // 2 · card number gets hidden
-      tl.fromTo("#s2-head", rise, land, 3.45);
-      tl.fromTo("#s2-msg", { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 3.55);
-      tl.fromTo("#s2-hidden", { scaleX: 0, opacity: 0, transformOrigin: "left center" }, { scaleX: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, 4.7);
-      tl.to("#s2-num", { opacity: 0, duration: 0.2 }, 4.8);
-      tl.fromTo("#s2-shield", { scale: 0, rotation: -20 }, { scale: 1, rotation: 0, duration: 0.45, ease: "power3.out" }, 5);
+      // 2 problem: chips pile up, urgent sinks under
+      head("#s2", 6.05);
+      tl.fromTo(".mchip:not(#mc-urgent)", { y: -120, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.3, duration: 0.45, ease: "power3.out" }, 6.4);
+      tl.fromTo("#mc-urgent", { y: -120, opacity: 0, scale: 1 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 6.25);
+      tl.to("#mc-urgent", { opacity: 0.25, scale: 0.85, duration: 0.8, ease: "power2.inOut" }, 9.0);
 
-      // 3 · tags pop one by one
-      tl.fromTo("#s3-head", rise, land, 7.65);
-      tl.fromTo(".tag", { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, stagger: 0.45, duration: 0.4, ease: "power3.out" }, 8);
+      // 3 meet Iris
+      head("#s3", 12.55);
+      up("#iris-card", 12.8);
+      up("#reads", 14.0);
 
-      // 4 · draft appears line by line
-      tl.fromTo("#s4-head", rise, land, 11.05);
-      tl.fromTo("#s4-draft", { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 11.2);
-      tl.fromTo("#s4-text", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.4, ease: "none" }, 11.6);
-      tl.fromTo("#s4-src span", { y: 20, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.2, duration: 0.3, ease: "power2.out" }, 13.1);
+      // 4 privacy
+      head("#s4", 18.05);
+      up("#p1", 18.4); up("#p2", 18.8);
+      tl.fromTo("#p1-hid", { scaleX: 0, opacity: 0, transformOrigin: "left center" }, { scaleX: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, 20.3);
+      tl.to("#p1-raw", { opacity: 0, duration: 0.2 }, 20.4);
+      tl.fromTo("#p2-hid", { scaleX: 0, opacity: 0, transformOrigin: "left center" }, { scaleX: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, 21.3);
+      tl.to("#p2-raw", { opacity: 0, duration: 0.2 }, 21.4);
 
-      // 5 · finger taps Approve, then Sent
-      tl.fromTo("#s5-head", rise, land, 15.25);
-      tl.fromTo("#s5-tg", { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 15.35);
-      tl.fromTo("#finger", { x: 260, y: 160, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, 16.1);
-      tl.to("#finger", { scale: 0.8, duration: 0.12, yoyo: true, repeat: 1 }, 16.75);
-      tl.to("#s5-approve", { backgroundColor: "#15803d", color: "#ffffff", duration: 0.15 }, 16.8);
-      tl.fromTo("#tg-sent", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 17.2);
-      tl.to("#finger", { opacity: 0, duration: 0.3 }, 17.3);
+      // 5 sort
+      head("#s5", 25.05);
+      tl.fromTo(".tag", { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, stagger: 0.55, duration: 0.4, ease: "power3.out" }, 25.6);
 
-      // 6 · counter to 25
-      tl.fromTo("#s6-head", rise, land, 18.85);
-      const c = { v: 0 };
-      tl.to(c, { v: 25, duration: 1.2, ease: "power2.out", onUpdate: () => { document.getElementById("s6-count").textContent = Math.round(c.v); } }, 19);
-      tl.fromTo("#s6-count", { scale: 1 }, { scale: 1.08, duration: 0.18, yoyo: true, repeat: 1, ease: "sine.inOut" }, 20.2);
-      tl.fromTo(".chip", { y: 20, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.08, duration: 0.3 }, 19.4);
+      // 6 reply
+      head("#s6", 31.55);
+      up("#draft", 31.8);
+      tl.fromTo("#draft-text", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.4, ease: "none" }, 32.3);
+      tl.fromTo(".fact", { y: 16, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.2, duration: 0.3 }, 33.8);
+      up("#noguess", 35.0);
 
-      // 7 · end card
-      tl.fromTo("#end-line", rise, land, 21.65);
-      tl.fromTo("#m-wave", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 21.7);
-      tl.fromTo("#end-heart", { scale: 0 }, { scale: 1, duration: 0.4, ease: "power3.out", transformOrigin: "50% 50%" }, 22.2);
-      tl.fromTo("#end-brand", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 22.5);
+      // 7 approve
+      head("#s7", 39.05);
+      up("#tg", 39.4);
+      tl.fromTo("#finger", { x: 260, y: 160, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, 41.2);
+      tl.to("#finger", { scale: 0.8, duration: 0.12, yoyo: true, repeat: 1 }, 41.85);
+      tl.to("#btn-approve", { backgroundColor: "#4be3bd", color: "#0b2a22", borderColor: "#4be3bd", duration: 0.15 }, 41.9);
+      tl.fromTo("#tg-sent", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 42.3);
+      tl.to("#finger", { opacity: 0, duration: 0.3 }, 42.4);
 
-      // the mascot breathes a little in every pose
-      ["#m-idle", "#m-point", "#m-present", "#m-thumbs", "#m-celebrate"].forEach((id, i) => {
-        const starts = [0, 3.4, 7.6, 15.2, 18.8], durs = [3.4, 4.2, 7.6, 3.6, 2.8];
-        tl.fromTo(id, { y: 0 }, { y: -10, duration: durs[i] / 2, yoyo: true, repeat: 1, ease: "sine.inOut" }, starts[i]);
-      });
+      // 8 tested: 20 -> 25
+      head("#s8", 46.05);
+      up("#s8 .score", 46.3);
+      tl.fromTo(".chip", { y: 16, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.08, duration: 0.3 }, 46.8);
+      const n = { v: 20 };
+      tl.to(n, { v: 25, duration: 1.2, ease: "power2.out", onUpdate: () => { document.getElementById("score-n").textContent = Math.round(n.v); } }, 49.0);
+      tl.to("#score-n", { color: "#4be3bd", duration: 0.3 }, 50.1);
+      tl.fromTo("#score-n", { scale: 1 }, { scale: 1.08, duration: 0.18, yoyo: true, repeat: 1 }, 50.2);
+
+      // 9 end
+      up("#cta", 53.1);
+      tl.fromTo("#end-line", rise, land, 53.6);
+      tl.fromTo("#end-line em", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 54.3);
+      tl.fromTo("#end-by", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 54.8);
+      tl.fromTo("#m-wave", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 53.4);
+
+      // gentle idle motion on every pose
+      [["#m-idle",0,6],["#m-think",6,6.5],["#m-present",12.5,5.5],["#m-point",18,7],["#m-present2",25,6.5],["#m-idle2",31.5,7.5],["#m-thumbs",39,7],["#m-celebrate",46,7]]
+        .forEach(([id, s, d]) => tl.fromTo(id, { y: 0 }, { y: -10, duration: d / 2, yoyo: true, repeat: 1, ease: "sine.inOut" }, s));
 
       window.__timelines = window.__timelines || {};
       window.__timelines["main"] = tl;
