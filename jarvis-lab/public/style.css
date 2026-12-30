@@ -25,18 +25,16 @@ body:not(.morning) #call, .morning #morning, .choices .go { background: var(--gl
 
 .projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 28px 40px; }
 .status { margin: 0 0 6px; font-weight: 600; color: var(--gold); }
-#missions label, #projects label { display: flex; gap: 16px; align-items: center; min-height: 60px; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
-#missions input, #projects input { flex: none; width: 30px; height: 30px; margin: 0; accent-color: var(--glow); }
-#missions input:checked + span, #projects input:checked + span { text-decoration: line-through; }
+li label { display: flex; gap: 16px; align-items: center; min-height: 60px; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
+li input { flex: none; width: 30px; height: 30px; margin: 0; accent-color: var(--glow); }
+li input:checked + span { text-decoration: line-through; }
 .mix { display: grid; gap: 12px; margin-bottom: 16px; }
 .mix button { padding: 16px 22px; font-size: clamp(20px, 3.4vw, 27px); text-align: start; }
-details { border-top: 1px solid var(--line); }
-summary { padding: 14px 0; font-weight: 600; cursor: pointer; }
 #parents li { padding: 6px 0; max-width: 70ch; }
 #clear { margin: 14px 0; }
 
 dialog { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; padding: max(24px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom)); background: var(--bg); color: var(--ink); }
-dialog[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+dialog[open] { display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 18px; text-align: center; overflow-y: auto; }
 dialog > :not(.sky) { position: relative; margin: 0; }
 dialog h2 { max-width: 26ch; font-size: clamp(25px, 5vw, 36px); color: var(--ink); outline: none; }
 dialog p { font-size: 20px; }
@@ -47,3 +45,8 @@ dialog .orb { flex: 0 1 340px; min-height: 110px; }
 
 .line { position: fixed; inset-inline: 16px; bottom: max(20px, env(safe-area-inset-bottom)); width: fit-content; max-width: min(560px, calc(100% - 32px)); margin: 0 auto; padding: 14px 22px; border: 1px solid var(--glow); border-radius: 6px; background: #04202b; font-weight: 600; text-align: center; visibility: hidden; }
 .line.show { visibility: visible; }
+#today ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 40px; }
+#today p { font-size: 20px; margin-bottom: 10px; }
+#today b { color: var(--gold); }
+dialog .sky { position: fixed; }
+@media (max-height: 760px) { .choices button { min-height: 52px; } dialog[open] { gap: 12px; } }

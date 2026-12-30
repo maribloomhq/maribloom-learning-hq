@@ -1,4 +1,4 @@
-import { UI, LINES, CALLS, SMALL, PROJECTS, MIX, NEXUS } from "./content.js";
+import { UI, LINES, ROUTINE, GOALS, PLANS, CALLS, SMALL, PROJECTS, MIX } from "./content.js";
 import { orb } from "./orb.js";
 
 const $ = (id) => document.getElementById(id);
@@ -8,7 +8,7 @@ const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.crea
 function load() {
   try { return JSON.parse(localStorage.getItem("jarvis-lab")) ?? {}; } catch { return {}; }
 }
-const saved = { lang: "en", sound: true, next: 0, missions: [], steps: {}, greeted: "", ...load() };
+const saved = { lang: "en", sound: true, next: 0, missions: [], steps: {}, day: {}, ...load() };
 function save() {
   try { localStorage.setItem("jarvis-lab", JSON.stringify(saved)); } catch { /* private mode */ }
 }
@@ -92,37 +92,70 @@ function openPhone(onAnswer) {
   }, true]], t(UI.notNow));
 }
 function startCall() {
+  openPhone(() => (day().goal && !day().done ? followUp() : missionCall()));
+}
+function missionCall() {
   const call = CALLS[saved.next % CALLS.length];
-  openPhone(() => {
-    screen(t(call.ask), "", call.options.map(([label, answer]) => [t(label), () => {
-      screen(t(answer), t(call.mission), [[t(UI.accept), () => {
-        saved.next = (saved.next + 1) % CALLS.length;
-        takeMission(call.id);
-      }, true]], t(UI.hangUp));
-      speak(`${t(answer)} ${t(call.mission)}`);
-    }]), t(UI.hangUp));
-    speak(t(call.ask));
-  });
+  screen(t(call.ask), "", call.options.map(([label, answer]) => [t(label), () => {
+    screen(t(answer), t(call.mission), [[t(UI.accept), () => {
+      saved.next = (saved.next + 1) % CALLS.length;
+      takeMission(call.id);
+    }, true]], t(UI.hangUp));
+    speak(`${t(answer)} ${t(call.mission)}`);
+  }]), t(UI.hangUp));
+  speak(t(call.ask));
 }
 
-/* The morning call: greeting, next project step, then one small challenge. */
-const today = () => new Date().toLocaleDateString("en-CA");
-const isMorning = () => { const h = new Date().getHours(); return h >= 4 && h < 12 && saved.greeted !== today(); };
+/* The day: a goal and a plan chosen in the morning, followed up on every later call. */
+const date = () => new Date().toLocaleDateString("en-CA");
+const day = () => (saved.day.date === date() ? saved.day : (saved.day = { date: date(), ticks: {} }));
+const isMorning = () => { const h = new Date().getHours(); return h >= 4 && h < 12 && !day().plan; };
+const named = (list, id) => list.find((x) => x.id === id);
+const finishWith = (line) => () => { goodbye = line; $("phone").close(); };
+
 function morningCall() {
   openPhone(() => {
-    saved.greeted = today();
-    save();
-    drawHero();
-    const project = PROJECTS.find((p) => p.steps.some((_, i) => !saved.steps[`${p.id}-${i}`]));
-    const step = project?.steps.find((_, i) => !saved.steps[`${project.id}-${i}`]);
-    const plan = `${t(LINES.morning)} ` + (project ? `${t(project.name)}. ${t(UI.nextStep)} ${t(step)}` : t(UI.allDone));
-    const small = SMALL[new Date().getDay()];
-    screen(t(UI.morningTitle), plan, [[t(UI.challenge), () => {
+    screen(t(UI.askGoal), `${t(UI.morningTitle)} ${t(LINES.morning)}`, GOALS.map((g) => [t(g.name), () => askPlan(g.id, false)]), t(UI.hangUp));
+    speak(`${t(UI.morningTitle)} ${t(LINES.morning)} ${t(UI.askGoal)}`);
+  });
+}
+function askPlan(goal, refused) {
+  const plans = PLANS.filter((p) => !(refused && p.id === "ipad"));
+  const [title, note] = refused ? [t(UI.noIpad), t(UI.noIpadWhy)] : [t(UI.askPlan), ""];
+  screen(title, note, plans.map((p) => [t(p.name), () => (p.id === "ipad" ? askPlan(goal, true) : showDay(goal, p.id))]), t(UI.hangUp));
+  speak(`${title} ${note}`);
+}
+function showDay(goal, plan) {
+  Object.assign(day(), { goal, plan, done: false });
+  save();
+  drawHero();
+  drawToday();
+  const text = `${t(UI.goal)} ${t(named(GOALS, goal).name)}. ${t(UI.plan)} ${t(named(PLANS, plan).name)}.`;
+  const small = SMALL[new Date().getDay()];
+  screen(t(UI.yourDay), text, [
+    [t(UI.startDay), finishWith(LINES.plan), true],
+    [t(UI.challenge), () => {
       screen(t(small.mission), "", [[t(UI.accept), () => takeMission(small.id), true]], t(UI.hangUp));
       speak(t(small.mission));
-    }, true]], t(UI.hangUp));
-    speak(`${t(UI.morningTitle)} ${plan}`);
-  });
+    }],
+  ], t(UI.hangUp));
+  speak(`${t(UI.yourDay)} ${text}`);
+}
+function goalFinished() {
+  day().done = true;
+  save();
+  drawToday();
+}
+function followUp() {
+  const goal = t(named(GOALS, day().goal).name);
+  const reply = (text) => () => { screen(t(text), goal, [[t(UI.goNow), () => $("phone").close(), true]], t(UI.hangUp)); speak(t(text)); };
+  screen(t(UI.followUp), `${t(UI.goal)} ${goal}`, [
+    [t(UI.goalDone), () => { goalFinished(); finishWith(LINES.goal)(); }, true],
+    [t(UI.working), reply(UI.keepGoing)],
+    [t(UI.notStartedYet), reply(UI.tiny)],
+    [t(UI.newMission), missionCall],
+  ], t(UI.hangUp));
+  speak(`${t(UI.followUp)} ${t(UI.goal)} ${goal}`);
 }
 $("morning").onclick = morningCall;
 $("call").onclick = startCall;
@@ -143,7 +176,18 @@ function drawHero() {
   $("title").textContent = t(m ? UI.morningTitle : UI.title);
   $("intro").textContent = t(m ? UI.morningIntro : UI.intro);
 }
-document.addEventListener("visibilitychange", drawHero); // an app left open overnight still says good morning
+document.addEventListener("visibilitychange", () => { drawHero(); drawToday(); }); // an app left open overnight starts a new day
+function drawToday() {
+  const d = day();
+  const tick = (label, on, change) => {
+    const box = el("input", { type: "checkbox", checked: !!on, onchange: () => change(box.checked) });
+    return el("li", {}, el("label", {}, box, el("span", { textContent: label })));
+  };
+  const row = (label, item) => el("p", {}, el("b", { textContent: `${t(label)} ` }), t(item.name));
+  const rows = ROUTINE.map((r) => tick(t(r.name), d.ticks[r.id], (on) => { day().ticks[r.id] = on; save(); }));
+  if (d.goal) rows.push(tick(t(UI.goalDone), d.done, (on) => { if (on) { goalFinished(); say(LINES.goal); } else { day().done = false; save(); } }));
+  $("today").replaceChildren(...(d.goal ? [row(UI.goal, named(GOALS, d.goal)), row(UI.plan, named(PLANS, d.plan))] : [el("p", { textContent: t(UI.noPlan) })]), el("ul", {}, ...rows));
+}
 function drawProjects() {
   $("projects").replaceChildren(...PROJECTS.map((p) => {
     const status = el("p", { className: "status" });
@@ -183,17 +227,17 @@ function draw() {
   $("lang").textContent = saved.lang === "ar" ? "English" : "العربية";
   $("lang").lang = saved.lang === "ar" ? "en" : "ar";
   $("sound").textContent = t(saved.sound ? UI.soundOn : UI.soundOff);
-  $("nexus").replaceChildren(...NEXUS.map(([q, a]) => el("details", {}, el("summary", { textContent: t(q) }), el("p", { textContent: t(a) }))));
   $("parents").replaceChildren(...UI.parents.map((p) => el("li", { textContent: t(p) })));
   $("cleared").textContent = "";
   drawHero();
+  drawToday();
   drawProjects();
   drawMissions();
   drawMix();
 }
 $("lang").onclick = () => { saved.lang = saved.lang === "ar" ? "en" : "ar"; save(); draw(); };
 $("sound").onclick = () => { saved.sound = !saved.sound; save(); draw(); };
-$("clear").onclick = () => { saved.missions = []; saved.steps = {}; saved.next = 0; save(); drawMissions(); drawProjects(); $("cleared").textContent = t(UI.cleared); };
+$("clear").onclick = () => { saved.missions = []; saved.steps = {}; saved.day = {}; saved.next = 0; save(); drawHero(); drawToday(); drawMissions(); drawProjects(); $("cleared").textContent = t(UI.cleared); };
 /* The glowing ring, on the page and in the call */
 const talking = () => (window.speechSynthesis?.speaking ? 0.7 : 0);
 orb($("sky"), $("orb"), { active: () => !$("phone").open && $("top").getBoundingClientRect().bottom > 0, energy: () => 0 });
