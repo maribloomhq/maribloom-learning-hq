@@ -7,6 +7,7 @@ export const UI = {
   call: ["Call Jarvis", "اتصل بجارفيس"],
   morningTitle: ["Good morning, inventor!", "صباح الخير أيها المبتكر!"],
   morningIntro: ["Jarvis has your plan for today.", "لدى جارفيس خطتك لهذا اليوم."],
+  ready: ["All systems are ready.", "كل الأنظمة جاهزة."],
   morningCall: ["Morning call", "مكالمة الصباح"],
   nextStep: ["Your next step:", "خطوتك التالية:"],
   allDone: ["You finished every step. Time for a new idea!", "أنهيت كل الخطوات. حان وقت فكرة جديدة!"],

@@ -15,15 +15,24 @@ function save() {
 const t = (pair) => pair[saved.lang === "ar" ? 1 : 0];
 
 /* Sound: the device's own voice, plus a two-note ring made here. */
+// A calm British voice in English when the device has one. Only voices stored on the device are used, so nothing goes online.
+const BUTLER = /\b(daniel|ryan|george|arthur|oliver|thomas|male)\b/i;
+function pickVoice(voices) {
+  const fits = voices.filter((v) => v.localService && v.lang.toLowerCase().startsWith(saved.lang));
+  const british = fits.filter((v) => /^en[-_]gb/i.test(v.lang));
+  return british.find((v) => BUTLER.test(v.name)) ?? british[0] ?? fits.find((v) => BUTLER.test(v.name)) ?? fits[0];
+}
 function speak(text) {
   if (!window.speechSynthesis) return;
   speechSynthesis.cancel();
   if (!saved.sound) return;
   const voices = speechSynthesis.getVoices();
-  const voice = voices.find((v) => v.lang.toLowerCase().startsWith(saved.lang));
+  const voice = pickVoice(voices);
   if (voices.length && !voice) return; // no voice for this language: the words are on screen anyway
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = saved.lang === "ar" ? "ar" : "en-US";
+  u.lang = saved.lang === "ar" ? "ar" : "en-GB";
+  u.pitch = 0.85;
+  u.rate = 0.95;
   if (voice) u.voice = voice;
   speechSynthesis.speak(u);
 }
@@ -96,7 +105,7 @@ function morningCall() {
     drawHero();
     const project = PROJECTS.find((p) => p.steps.some((_, i) => !saved.steps[`${p.id}-${i}`]));
     const step = project?.steps.find((_, i) => !saved.steps[`${project.id}-${i}`]);
-    const plan = project ? `${t(project.name)}. ${t(UI.nextStep)} ${t(step)}` : t(UI.allDone);
+    const plan = `${t(UI.ready)} ` + (project ? `${t(project.name)}. ${t(UI.nextStep)} ${t(step)}` : t(UI.allDone));
     const small = SMALL[new Date().getDay()];
     screen(t(UI.morningTitle), plan, [[t(UI.challenge), () => {
       screen(t(small.mission), "", [[t(UI.accept), () => takeMission(small.id), true]], t(UI.hangUp));
