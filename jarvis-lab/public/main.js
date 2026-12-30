@@ -60,8 +60,7 @@ function ring() {
     o.start(at);
     o.stop(at + 0.2);
   });
-  beep();
-  ringTimer = setInterval(beep, 1400);
+  ringTimer = setInterval(beep, 4000); // Jarvis speaks first, then the ring starts
 }
 const stopRing = () => clearInterval(ringTimer);
 
@@ -85,7 +84,10 @@ function openPhone(onAnswer) {
   $("phone").className = "ringing";
   $("phone").showModal();
   ring();
-  screen(t(UI.ringing), t(UI.machine), [[t(UI.answer), () => {
+  const h = new Date().getHours();
+  const hello = `${t(h < 4 || h >= BEDTIME ? UI.hello : h < 12 ? UI.morningTitle : h < 18 ? UI.goodAfternoon : UI.goodEvening)} ${t(UI.ringing)}`;
+  speak(hello);
+  screen(hello, t(UI.machine), [[t(UI.answer), () => {
     stopRing();
     $("phone").className = "";
     onAnswer();
@@ -121,7 +123,7 @@ const finishWith = (line) => () => { goodbye = line; $("phone").close(); };
 
 function morningCall() {
   openPhone(() => {
-    const hello = `${t(UI.morningTitle)} ${t(LINES.morning)}`;
+    const hello = t(LINES.morning);
     const school = SCHOOL_DAYS.includes(new Date().getDay());
     const guess = t(school ? UI.guessSchool : UI.guessHoliday);
     screen(guess, hello, (school ? ["school", "holiday"] : ["holiday", "school"]).map((type, i) => [t(UI[type]), () => askGoal(type), i === 0]), t(UI.hangUp));
