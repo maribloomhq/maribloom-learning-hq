@@ -1,0 +1,9 @@
+{
+  "name": "jarvis-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A no-AI, no-data app that gets a young inventor building.",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node server.js", "test": "node --test" }
+}
