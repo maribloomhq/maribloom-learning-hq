@@ -14,6 +14,19 @@ export const UI = {
   plan: ["Plan:", "الخطة:"],
   noPlan: ["No plan yet. Tap Morning call and tell Jarvis your goal.", "لا توجد خطة بعد. اضغط على مكالمة الصباح وأخبر جارفيس بهدفك."],
   goalDone: ["I finished my goal", "أنهيت هدفي"],
+  askType: ["Is today a school day or a holiday, sir?", "هل اليوم يوم مدرسة أم إجازة يا سيدي؟"],
+  school: ["School day", "يوم مدرسة"],
+  holiday: ["Holiday", "إجازة"],
+  evening: ["Good evening, sir! How was your day?", "مساء الخير يا سيدي! كيف كان يومك؟"],
+  great: ["Great", "رائع"],
+  okay: ["Okay", "عادي"],
+  hard: ["Hard", "صعب"],
+  greatReply: ["Wonderful, sir! Tell someone at home the best part.", "رائع يا سيدي! أخبر شخصًا في البيت عن أجمل ما حدث."],
+  okayReply: ["Okay days count too, sir. Tomorrow is a fresh start.", "الأيام العادية مهمة أيضًا يا سيدي. غدًا بداية جديدة."],
+  hardReply: ["I am sorry it was hard, sir. Please tell a grown-up you trust. They can help more than I can.", "يؤسفني أنه كان صعبًا يا سيدي. أخبر شخصًا كبيرًا تثق به، فهو يستطيع مساعدتك أكثر مني."],
+  getReady: ["Before bed: brush your teeth, get tomorrow's things ready and put the iPad away.", "قبل النوم: نظّف أسنانك، وجهّز أغراض الغد، وضع الآيباد جانبًا."],
+  bedtime: ["It is bedtime, sir. Even robots need to charge.", "حان وقت النوم يا سيدي. حتى الروبوتات تحتاج إلى الشحن."],
+  bedtimeNote: ["Put the iPad away and close your eyes. See you in the morning!", "ضع الآيباد جانبًا وأغمض عينيك. أراك في الصباح!"],
   askGoal: ["What is your goal for today, sir?", "ما هدفك لهذا اليوم يا سيدي؟"],
   askPlan: ["Good goal, sir. What else is in your plan today?", "هدف جيد يا سيدي. ماذا أيضًا في خطتك اليوم؟"],
   noIpad: ["Nice try, sir! iPad all day is not allowed.", "محاولة جيدة يا سيدي! الآيباد طوال اليوم غير مسموح."],
@@ -68,12 +81,21 @@ export const LINES = {
   notNow: ["No problem, sir. I will guard your ideas from space pirates.", "لا مشكلة يا سيدي. سأحرس أفكارك من قراصنة الفضاء."],
 };
 
-// The morning list. It starts fresh every day.
+// Jarvis asks about the day from EVENING, and says it is bedtime from BEDTIME (24-hour clock).
+export const EVENING = 20;
+export const BEDTIME = 22;
+
+// The daily list. It starts fresh every day. "only" shows an item on that kind of day.
 export const ROUTINE = [
   { id: "bed", name: ["Make my bed", "أرتّب سريري"] },
   { id: "teeth", name: ["Wash and brush my teeth", "أغتسل وأنظف أسناني"] },
   { id: "dressed", name: ["Get dressed", "أرتدي ملابسي"] },
   { id: "breakfast", name: ["Eat breakfast", "أتناول الفطور"] },
+  { id: "bag", only: "school", name: ["Check my school bag", "أتفقد حقيبتي المدرسية"] },
+  { id: "homework", only: "school", name: ["Do my homework", "أحل واجباتي"] },
+  { id: "tomorrow", only: "school", name: ["Get tomorrow's things ready", "أجهّز أغراض الغد"] },
+  { id: "outside", only: "holiday", name: ["Go outside", "أخرج في الهواء الطلق"] },
+  { id: "read", only: "holiday", name: ["Read for a little while", "أقرأ قليلًا"] },
 ];
 export const GOALS = [
   { id: "homework", name: ["Finish my homework", "أن أنهي واجباتي"] },
@@ -150,6 +172,7 @@ export const SMALL = [
   { id: "small-remove", mission: ["Think of an app you know. Which button would you remove, and why?", "فكّر في تطبيق تعرفه. أي زر ستحذف، ولماذا؟"] },
   { id: "small-name", mission: ["Invent three names for an app that helps people drink more water.", "ابتكر ثلاثة أسماء لتطبيق يساعد الناس على شرب المزيد من الماء."] },
   { id: "small-sign", mission: ["Find a confusing sign or label. Draw a clearer one.", "ابحث عن لافتة أو ملصق غير واضح، وارسم واحدًا أوضح."] },
+  { id: "small-potato", mission: ["Potato challenge! Draw a plate with a potato and two foods of different colours.", "تحدي البطاطا! ارسم طبقًا فيه بطاطا وطعامان بلونين مختلفين."] },
   { id: "small-steps", mission: ["Write the steps for making a sandwich so a robot could follow them.", "اكتب خطوات إعداد شطيرة بحيث يستطيع روبوت اتباعها."] },
 ];
 

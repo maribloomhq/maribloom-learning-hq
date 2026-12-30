@@ -1,4 +1,4 @@
-import { UI, LINES, ROUTINE, GOALS, PLANS, CALLS, SMALL, PROJECTS, MIX } from "./content.js";
+import { UI, LINES, EVENING, BEDTIME, ROUTINE, GOALS, PLANS, CALLS, SMALL, PROJECTS, MIX } from "./content.js";
 import { orb } from "./orb.js";
 
 const $ = (id) => document.getElementById(id);
@@ -92,7 +92,13 @@ function openPhone(onAnswer) {
   }, true]], t(UI.notNow));
 }
 function startCall() {
-  openPhone(() => (day().goal && !day().done ? followUp() : missionCall()));
+  openPhone(() => {
+    const h = new Date().getHours();
+    if (h >= BEDTIME || h < 4) bedtimeCall();
+    else if (h >= EVENING) eveningCall();
+    else if (day().goal && !day().done) followUp();
+    else missionCall();
+  });
 }
 function missionCall() {
   const call = CALLS[saved.next % CALLS.length];
@@ -115,9 +121,17 @@ const finishWith = (line) => () => { goodbye = line; $("phone").close(); };
 
 function morningCall() {
   openPhone(() => {
-    screen(t(UI.askGoal), `${t(UI.morningTitle)} ${t(LINES.morning)}`, GOALS.map((g) => [t(g.name), () => askPlan(g.id, false)]), t(UI.hangUp));
-    speak(`${t(UI.morningTitle)} ${t(LINES.morning)} ${t(UI.askGoal)}`);
+    const hello = `${t(UI.morningTitle)} ${t(LINES.morning)}`;
+    screen(t(UI.askType), hello, ["school", "holiday"].map((type) => [t(UI[type]), () => askGoal(type)]), t(UI.hangUp));
+    speak(`${hello} ${t(UI.askType)}`);
   });
+}
+function askGoal(type) {
+  day().type = type;
+  save();
+  drawToday();
+  screen(t(UI.askGoal), "", GOALS.map((g) => [t(g.name), () => askPlan(g.id, false)]), t(UI.hangUp));
+  speak(t(UI.askGoal));
 }
 function askPlan(goal, refused) {
   const plans = PLANS.filter((p) => !(refused && p.id === "ipad"));
@@ -131,7 +145,7 @@ function showDay(goal, plan) {
   drawHero();
   drawToday();
   const text = `${t(UI.goal)} ${t(named(GOALS, goal).name)}. ${t(UI.plan)} ${t(named(PLANS, plan).name)}.`;
-  const small = SMALL[new Date().getDay()];
+  const small = SMALL[new Date().getDate() % SMALL.length];
   screen(t(UI.yourDay), text, [
     [t(UI.startDay), finishWith(LINES.plan), true],
     [t(UI.challenge), () => {
@@ -145,6 +159,21 @@ function goalFinished() {
   day().done = true;
   save();
   drawToday();
+}
+/* How the day went is never saved. */
+function eveningCall() {
+  const reply = (text) => () => {
+    screen(t(text), t(UI.getReady), [[t(UI.goNow), () => $("phone").close(), true]], t(UI.hangUp));
+    speak(`${t(text)} ${t(UI.getReady)}`);
+  };
+  const choices = [[t(UI.great), reply(UI.greatReply)], [t(UI.okay), reply(UI.okayReply)], [t(UI.hard), reply(UI.hardReply)]];
+  if (day().goal && !day().done) choices.push([t(UI.goalDone), () => { goalFinished(); finishWith(LINES.goal)(); }]);
+  screen(t(UI.evening), "", choices, t(UI.hangUp));
+  speak(t(UI.evening));
+}
+function bedtimeCall() {
+  screen(t(UI.bedtime), t(UI.bedtimeNote), [[t(UI.goNow), () => $("phone").close(), true]], t(UI.hangUp));
+  speak(`${t(UI.bedtime)} ${t(UI.bedtimeNote)}`);
 }
 function followUp() {
   const goal = t(named(GOALS, day().goal).name);
@@ -184,9 +213,9 @@ function drawToday() {
     return el("li", {}, el("label", {}, box, el("span", { textContent: label })));
   };
   const row = (label, item) => el("p", {}, el("b", { textContent: `${t(label)} ` }), t(item.name));
-  const rows = ROUTINE.map((r) => tick(t(r.name), d.ticks[r.id], (on) => { day().ticks[r.id] = on; save(); }));
+  const rows = ROUTINE.filter((r) => !r.only || r.only === d.type).map((r) => tick(t(r.name), d.ticks[r.id], (on) => { day().ticks[r.id] = on; save(); }));
   if (d.goal) rows.push(tick(t(UI.goalDone), d.done, (on) => { if (on) { goalFinished(); say(LINES.goal); } else { day().done = false; save(); } }));
-  $("today").replaceChildren(...(d.goal ? [row(UI.goal, named(GOALS, d.goal)), row(UI.plan, named(PLANS, d.plan))] : [el("p", { textContent: t(UI.noPlan) })]), el("ul", {}, ...rows));
+  $("today").replaceChildren(...(d.goal ? [el("p", { textContent: d.type ? t(UI[d.type]) : "" }), row(UI.goal, named(GOALS, d.goal)), row(UI.plan, named(PLANS, d.plan))] : [el("p", { textContent: t(UI.noPlan) })]), el("ul", {}, ...rows));
 }
 function drawProjects() {
   $("projects").replaceChildren(...PROJECTS.map((p) => {
