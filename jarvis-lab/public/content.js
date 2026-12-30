@@ -14,7 +14,8 @@ export const UI = {
   plan: ["Plan:", "الخطة:"],
   noPlan: ["No plan yet. Tap Morning call and tell Jarvis your goal.", "لا توجد خطة بعد. اضغط على مكالمة الصباح وأخبر جارفيس بهدفك."],
   goalDone: ["I finished my goal", "أنهيت هدفي"],
-  askType: ["Is today a school day or a holiday, sir?", "هل اليوم يوم مدرسة أم إجازة يا سيدي؟"],
+  guessSchool: ["I think today is a school day, sir. Am I right?", "أظن أن اليوم يوم مدرسة يا سيدي. هل هذا صحيح؟"],
+  guessHoliday: ["I think there is no school today, sir. Am I right?", "أظن أنه لا توجد مدرسة اليوم يا سيدي. هل هذا صحيح؟"],
   school: ["School day", "يوم مدرسة"],
   holiday: ["Holiday", "إجازة"],
   evening: ["Good evening, sir! How was your day?", "مساء الخير يا سيدي! كيف كان يومك؟"],
@@ -82,6 +83,7 @@ export const LINES = {
 };
 
 // Jarvis asks about the day from EVENING, and says it is bedtime from BEDTIME (24-hour clock).
+export const SCHOOL_DAYS = [1, 2, 3, 4, 5]; // Monday to Friday (Sunday is 0)
 export const EVENING = 20;
 export const BEDTIME = 22;
 

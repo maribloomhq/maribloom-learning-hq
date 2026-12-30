@@ -1,4 +1,4 @@
-import { UI, LINES, EVENING, BEDTIME, ROUTINE, GOALS, PLANS, CALLS, SMALL, PROJECTS, MIX } from "./content.js";
+import { UI, LINES, SCHOOL_DAYS, EVENING, BEDTIME, ROUTINE, GOALS, PLANS, CALLS, SMALL, PROJECTS, MIX } from "./content.js";
 import { orb } from "./orb.js";
 
 const $ = (id) => document.getElementById(id);
@@ -122,8 +122,10 @@ const finishWith = (line) => () => { goodbye = line; $("phone").close(); };
 function morningCall() {
   openPhone(() => {
     const hello = `${t(UI.morningTitle)} ${t(LINES.morning)}`;
-    screen(t(UI.askType), hello, ["school", "holiday"].map((type) => [t(UI[type]), () => askGoal(type)]), t(UI.hangUp));
-    speak(`${hello} ${t(UI.askType)}`);
+    const school = SCHOOL_DAYS.includes(new Date().getDay());
+    const guess = t(school ? UI.guessSchool : UI.guessHoliday);
+    screen(guess, hello, (school ? ["school", "holiday"] : ["holiday", "school"]).map((type, i) => [t(UI[type]), () => askGoal(type), i === 0]), t(UI.hangUp));
+    speak(`${hello} ${guess}`);
   });
 }
 function askGoal(type) {
