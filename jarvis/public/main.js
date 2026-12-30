@@ -4,10 +4,9 @@ import * as voice from "./voice.js";
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let mode = "ready"; // ready | listening | working | speaking
-let cloudVoice = false;
 
-const MIC_LABEL = { ready: "Talk to Jarvis", listening: "Stop listening", working: "Jarvis is working", speaking: "Stop speaking" };
-const MODE_STATUS = { ready: "", listening: "Listening", working: "Thinking", speaking: "Speaking. Tap the ring to stop." };
+const MIC_LABEL = { ready: "Talk to Jarvis", listening: "Finish talking", working: "Jarvis is working", speaking: "Stop speaking" };
+const MODE_STATUS = { ready: "", listening: "Listening. Tap the ring when you're done.", working: "Thinking", speaking: "Speaking. Tap the ring to stop." };
 
 function setMode(next, note = MODE_STATUS[next], bad = false) {
   mode = next;
@@ -22,8 +21,8 @@ function setMode(next, note = MODE_STATUS[next], bad = false) {
 async function api(path, method = "GET", body) {
   const res = await fetch(path, {
     method,
-    headers: body ? { "Content-Type": "application/json" } : {},
-    body: body && JSON.stringify(body),
+    headers: body ? { "Content-Type": body instanceof Blob ? body.type : "application/json" } : {},
+    body: body instanceof Blob ? body : body && JSON.stringify(body),
   });
   if (res.status === 401 && path !== "/api/login") location.reload();
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "The server didn't answer properly. Try again.");
@@ -102,7 +101,7 @@ async function ask(text, spoken = false) {
   refreshPanel().catch(() => {});
   if (spoken && $("speak").checked) {
     voice.speak(answer, {
-      lang: $("lang").value, cloud: cloudVoice,
+      lang: $("lang").value,
       onStart: () => mode === "ready" && setMode("speaking"),
       onEnd: () => mode === "speaking" && setMode("ready"),
     });
@@ -189,17 +188,19 @@ $("mic").onclick = async () => {
   if (mode === "speaking") { voice.stopSpeaking(); return setMode("ready"); }
   if (!voice.canListen) {
     $("text").focus();
-    return setMode("ready", "This browser can't listen. Use the mic on your keyboard, or open Jarvis in Chrome or Safari.");
+    return setMode("ready", "This browser can't record. Open Jarvis in Chrome or Safari, or type instead.");
   }
   voice.stopSpeaking();
-  voice.unlockAudio();
-  setMode("listening");
+  voice.unlockSpeech();
+  setMode("working", "Turning on the microphone");
   try {
-    const heard = await voice.listen($("lang").value, (t) => { $("text").value = t; fitText(); });
-    setMode("ready", heard ? "" : "Didn't hear anything. Tap the ring to try again.");
-    if (heard) ask(heard, true);
+    const audio = await voice.listen(() => setMode("listening"));
+    setMode("working", "Writing down what you said");
+    const { text } = await (await api(`/api/transcribe?lang=${$("lang").value}`, "POST", audio)).json();
+    setMode("ready", text ? "" : "Didn't hear anything. Tap the ring to try again.");
+    if (text) ask(text, true);
   } catch (err) {
-    setMode("ready", err.message, true);
+    setMode("ready", problem(err), true);
   }
 };
 $("new-chat").onclick = async () => {
@@ -246,7 +247,6 @@ async function start() {
     $("missing").replaceChildren(...status.missing.map((name) => Object.assign(document.createElement("li"), { textContent: name })));
     return;
   }
-  cloudVoice = status.voice;
   $("save-warning").hidden = status.savesData;
   $("app").hidden = false;
   const state = await (await api("/api/state")).json();

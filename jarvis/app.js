@@ -2,7 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { createAuth } from "./auth.js";
-import { reply, explainError } from "./assistant.js";
+import { reply, transcribe, explainError } from "./assistant.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -18,10 +18,9 @@ function safeTimeZone(tz) {
 export function createApp({ config, store, client }) {
   const app = express();
   const auth = createAuth(config.password);
-  const hasVoice = Boolean(config.elevenKey && config.elevenVoice);
   const missing = [
     !config.password && "APP_PASSWORD",
-    !config.anthropicKey && "ANTHROPIC_API_KEY",
+    !config.openaiKey && "OPENAI_API_KEY",
   ].filter(Boolean);
   let busy = false;
 
@@ -29,7 +28,7 @@ export function createApp({ config, store, client }) {
   app.disable("x-powered-by");
   app.use((_req, res, next) => {
     res.set({
-      "Content-Security-Policy": "default-src 'self'; media-src 'self' blob: data:; frame-ancestors 'none'; base-uri 'none'",
+      "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'",
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "no-referrer",
     });
@@ -40,7 +39,7 @@ export function createApp({ config, store, client }) {
 
   app.get("/health", (_req, res) => res.json({ ok: true }));
   app.get("/api/status", (req, res) =>
-    res.json({ missing, signedIn: auth.isSignedIn(req), voice: hasVoice, savesData: config.persistent }));
+    res.json({ missing, signedIn: auth.isSignedIn(req), savesData: config.persistent }));
   app.post("/api/login", auth.login);
   app.post("/api/logout", auth.logout);
 
@@ -52,7 +51,7 @@ export function createApp({ config, store, client }) {
     const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
     if (!text) return res.status(400).json({ error: "Type or say something first." });
     if (text.length > 20000) return res.status(400).json({ error: "That message is too long. Split it up." });
-    if (!client) return res.status(503).json({ error: "ANTHROPIC_API_KEY is not set in Railway." });
+    if (!client) return res.status(503).json({ error: "OPENAI_API_KEY is not set in Railway." });
     if (busy) return res.status(409).json({ error: "Still working on your last message. Give it a moment." });
 
     busy = true;
@@ -96,25 +95,17 @@ export function createApp({ config, store, client }) {
     res.json({ ok: true });
   });
 
-  app.post("/api/speak", async (req, res) => {
-    if (!hasVoice) return res.status(404).json({ error: "No ElevenLabs voice is set up." });
-    const text = String(req.body?.text ?? "").slice(0, 2500);
-    if (!text.trim()) return res.status(400).json({ error: "Nothing to say." });
+  app.post("/api/transcribe", express.raw({ type: "audio/*", limit: "10mb" }), async (req, res) => {
+    if (!client) return res.status(503).json({ error: "OPENAI_API_KEY is not set in Railway." });
+    if (!Buffer.isBuffer(req.body) || !req.body.length) return res.status(400).json({ error: "The recording was empty. Try again." });
     try {
-      const upstream = await fetch(
-        `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(config.elevenVoice)}?output_format=mp3_44100_64`,
-        {
-          method: "POST",
-          headers: { "xi-api-key": config.elevenKey, "Content-Type": "application/json" },
-          body: JSON.stringify({ text, model_id: "eleven_flash_v2_5" }),
-          signal: AbortSignal.timeout(30000),
-        },
-      );
-      if (!upstream.ok) throw new Error(`ElevenLabs ${upstream.status}: ${(await upstream.text()).slice(0, 300)}`);
-      res.type("audio/mpeg").send(Buffer.from(await upstream.arrayBuffer()));
+      const text = await transcribe({
+        client, audio: req.body, contentType: req.headers["content-type"], lang: req.query.lang,
+      });
+      res.json({ text });
     } catch (err) {
-      console.error("speak failed:", err);
-      res.status(502).json({ error: "The ElevenLabs voice failed." }); // the page falls back to the phone's voice
+      console.error("transcribe failed:", err);
+      res.status(502).json({ error: explainError(err) });
     }
   });
 

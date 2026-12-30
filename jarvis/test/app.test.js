@@ -4,27 +4,30 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
-import Anthropic from "@anthropic-ai/sdk";
+import OpenAI from "openai";
 import { createApp } from "../app.js";
 import { Store } from "../store.js";
 
-// A stand-in for the Claude API: the real SDK talks to it over HTTP, so request shape and streaming are exercised.
+// A stand-in for the OpenAI API: the real SDK talks to it over HTTP, so request shape and streaming are exercised.
 const requests = [];
 let script = [];
-const sse = (blocks, stop) => {
-  const ev = [{ type: "message_start", message: { id: "m", type: "message", role: "assistant", model: "x", content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } } }];
-  blocks.forEach((b, index) => {
-    const isText = b.type === "text";
-    ev.push({ type: "content_block_start", index, content_block: isText ? { type: "text", text: "" } : { ...b, input: {} } });
-    ev.push({ type: "content_block_delta", index, delta: isText ? { type: "text_delta", text: b.text } : { type: "input_json_delta", partial_json: JSON.stringify(b.input) } });
-    ev.push({ type: "content_block_stop", index });
-  });
-  ev.push({ type: "message_delta", delta: { stop_reason: stop, stop_sequence: null }, usage: { output_tokens: 1 } }, { type: "message_stop" });
+const say = (text) => ({ type: "message", id: "msg", role: "assistant", status: "completed", content: [{ type: "output_text", text, annotations: [] }] });
+const callTool = (name, args) => ({ type: "function_call", id: "fc", call_id: "call_1", name, arguments: JSON.stringify(args) });
+const sse = (output, end = {}) => {
+  const ev = output.flatMap((item) => [
+    { type: "response.output_item.added", item },
+    ...(item.type === "message" ? [{ type: "response.content_part.added" }, { type: "response.output_text.delta", delta: item.content[0].text }] : []),
+  ]);
+  ev.push({ type: "response.completed", response: { status: "completed", output }, ...end });
   return ev.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join("");
 };
 const fake = http.createServer(async (req, res) => {
   let body = "";
   for await (const c of req) body += c;
+  if (req.url === "/audio/transcriptions") {
+    requests.push(body);
+    return res.writeHead(200, { "content-type": "application/json" }).end('{"text":" kumusta "}');
+  }
   requests.push(JSON.parse(body));
   const next = script.shift();
   if (typeof next === "number") return res.writeHead(next, { "content-type": "application/json" }).end('{"type":"error","error":{"type":"x","message":"no"}}');
@@ -39,8 +42,8 @@ const call = (p, method = "GET", body, headers = { cookie }) =>
   fetch(base + p, { method, headers: { "content-type": "application/json", ...headers }, body: body && JSON.stringify(body) });
 
 before(async () => {
-  const client = new Anthropic({ apiKey: "test", baseURL: await listen(fake), maxRetries: 0 });
-  server = http.createServer(createApp({ config: { password: "open sesame", anthropicKey: "test", model: "claude-opus-5-6", persistent: true }, store, client }));
+  const client = new OpenAI({ apiKey: "test", baseURL: await listen(fake), maxRetries: 0 });
+  server = http.createServer(createApp({ config: { password: "open sesame", openaiKey: "test", model: "test-model", persistent: true }, store, client }));
   base = await listen(server);
 });
 after(() => { server.closeAllConnections(); server.close(); fake.closeAllConnections(); fake.close(); });
@@ -62,13 +65,16 @@ test("the right password signs in", async () => {
 
 test("a chat turn runs tools, streams, and is saved to disk", async () => {
   script = [
-    sse([{ type: "tool_use", id: "t1", name: "add_task", input: { title: "Buy rice", due: "2027-01-02" } }], "tool_use"),
-    sse([{ type: "text", text: "Added it." }], "end_turn"),
+    sse([{ type: "reasoning", id: "rs", summary: [], encrypted_content: "abc" }, callTool("add_task", { title: "Buy rice", due: "2027-01-02" })]),
+    sse([say("Added it.")]),
   ];
   const out = await (await call("/api/chat", "POST", { text: "add buy rice", timeZone: "Asia/Manila" })).text();
   assert.match(out, /Adding a task/);
   assert.match(out, /Added it\./);
   assert.match(out, /"done"/);
+  // The second request must carry the reasoning, the call and its result, in that order.
+  assert.deepEqual(requests[1].input.slice(-3).map((i) => i.type), ["reasoning", "function_call", "function_call_output"]);
+  assert.equal(requests[1].input.at(-1).call_id, "call_1");
   const saved = new Store(dir).data;
   assert.equal(saved.tasks[0].title, "Buy rice");
   assert.deepEqual(saved.messages.map((m) => m.text), ["add buy rice", "Added it."]);
@@ -76,10 +82,10 @@ test("a chat turn runs tools, streams, and is saved to disk", async () => {
 
 test("the next turn knows past messages and open tasks", async () => {
   requests.length = 0;
-  script = [sse([{ type: "text", text: "Rice." }], "end_turn")];
+  script = [sse([say("Rice.")])];
   await (await call("/api/chat", "POST", { text: "what's on my list?", timeZone: "not/real" })).text();
-  assert.equal(requests[0].messages.length, 3);
-  assert.match(requests[0].system, /Buy rice \(due 2027-01-02\)/);
+  assert.equal(requests[0].input.length, 3);
+  assert.match(requests[0].instructions, /Buy rice \(due 2027-01-02\)/);
 });
 
 test("an API failure is explained and not saved, and the next turn still works", async () => {
@@ -87,8 +93,33 @@ test("an API failure is explained and not saved, and the next turn still works",
   script = [401];
   assert.match(await (await call("/api/chat", "POST", { text: "hello" })).text(), /API key was rejected/);
   assert.equal(store.data.messages.length, count);
-  script = [sse([{ type: "text", text: "Hi." }], "end_turn")];
+  script = [sse([say("Hi.")])];
   assert.match(await (await call("/api/chat", "POST", { text: "hello" })).text(), /"done"/);
+});
+
+test("bad function arguments are reported to the model, not saved", async () => {
+  requests.length = 0;
+  const count = store.data.tasks.length;
+  script = [sse([callTool("add_task", { title: "x", due: "tomorrow" })]), sse([say("Which date?")])];
+  await (await call("/api/chat", "POST", { text: "add x" })).text();
+  assert.equal(store.data.tasks.length, count);
+  assert.match(requests[1].input.at(-1).output, /^Failed/);
+});
+
+test("a stream that fails midway is an error, not a saved reply", async () => {
+  const count = store.data.messages.length;
+  script = [sse([say("Half")], { type: "response.failed", response: { error: { code: "server_error", message: "x" } } })];
+  assert.match(await (await call("/api/chat", "POST", { text: "hello" })).text(), /"error"/);
+  assert.equal(store.data.messages.length, count);
+});
+
+test("a recording is transcribed, and an empty one is refused", async () => {
+  requests.length = 0;
+  const send = (body) => fetch(`${base}/api/transcribe?lang=fil-PH`, { method: "POST", headers: { cookie, "content-type": "audio/mp4" }, body });
+  assert.deepEqual(await (await send("sound")).json(), { text: "kumusta" });
+  assert.match(requests[0], /gpt-transcribe/);
+  assert.match(requests[0], /filename="speech\.m4a"/);
+  assert.equal((await send("")).status, 400);
 });
 
 test("tasks can be ticked and deleted; unknown kinds are refused", async () => {

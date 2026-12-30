@@ -55,6 +55,7 @@ export function render(target, markdown) {
 
 export const speakable = (s) => s
   .replace(/```[\s\S]*?```/g, " ")
+  .replace(/\(\[[^\]]+\]\([^)]+\)\)/g, "") // source links like ([site](url)) are for reading, not hearing
   .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
   .replace(/https?:\/\/\S+/g, "")
   .replace(/[*`#]/g, "")
