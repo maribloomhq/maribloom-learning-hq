@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#111012">
+  <meta name="robots" content="noindex">
+  <title>Jarvis</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Jarvis">
+  <link rel="preload" href="/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/main.js"></script>
+</head>
+<body>
+  <main id="gate" class="gate" hidden>
+    <h1>Jarvis</h1>
+    <div id="setup" hidden>
+      <p>Almost ready. In Railway, open this service, go to Variables, and add:</p>
+      <ul id="missing"></ul>
+      <p>Railway restarts Jarvis after you deploy the change. Then reload this page.</p>
+    </div>
+    <form id="login" hidden>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <p id="login-error" class="error" role="alert"></p>
+      <button class="solid" type="submit">Sign in</button>
+    </form>
+  </main>
+
+  <div id="app" class="app" hidden>
+    <main class="talk">
+      <header>
+        <h1>Jarvis</h1>
+        <button id="new-chat" type="button">New chat</button>
+        <button id="open-panel" type="button" class="narrow-only">Tasks and memory</button>
+      </header>
+      <div id="log" class="log" tabindex="-1">
+        <section id="empty" class="empty">
+          <h2 id="greeting"></h2>
+          <p>Tap the ring and talk, or type below.</p>
+          <div id="starters" class="starters"></div>
+        </section>
+        <div id="messages" aria-live="polite"></div>
+      </div>
+      <form id="composer" class="composer">
+        <p id="status" class="status" role="status"></p>
+        <div class="row">
+          <button id="mic" class="ring" type="button" aria-label="Talk to Jarvis">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="segments" cx="50" cy="50" r="43" pathLength="120"/>
+              <circle class="core" cx="50" cy="50" r="26"/>
+              <g class="mic"><rect x="45" y="35" width="10" height="17" rx="5"/><path d="M39 48a11 11 0 0 0 22 0M50 59v6"/></g>
+            </svg>
+          </button>
+          <textarea id="text" rows="1" placeholder="Message Jarvis" aria-label="Message Jarvis" enterkeyhint="send"></textarea>
+          <button id="send" class="solid" type="submit">Send</button>
+        </div>
+      </form>
+    </main>
+
+    <aside id="panel" class="panel" aria-label="Tasks and memory">
+      <button id="close-panel" type="button" class="narrow-only">Close</button>
+      <p id="save-warning" class="warning" hidden>Nothing is being kept yet. Attach a volume to this service in Railway, or your chats and memory will be lost at the next deploy.</p>
+      <section>
+        <h2>Tasks</h2>
+        <ul id="tasks"></ul>
+      </section>
+      <section>
+        <h2>What Jarvis remembers</h2>
+        <ul id="memories"></ul>
+      </section>
+      <section>
+        <h2>Voice</h2>
+        <label class="line"><input id="speak" type="checkbox"> Read replies aloud when I talk</label>
+        <label class="line" for="lang">I speak
+          <select id="lang">
+            <option value="en-US">English</option>
+            <option value="fil-PH">Filipino or Taglish</option>
+          </select>
+        </label>
+      </section>
+      <button id="logout" type="button">Sign out</button>
+    </aside>
+  </div>
+</body>
+</html>
