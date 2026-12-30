@@ -19,12 +19,19 @@ button { min-height: 48px; padding: 10px 22px; border: 0; border-radius: 24px; b
 .hero p { font-size: 20px; }
 .robot { width: 100%; max-height: 380px; }
 .big { min-height: 64px; padding-inline: 36px; border-radius: 32px; background: #ffd23f; font-size: 23px; }
+.second { background: #fff; }
+.hero .big { margin: 0 8px 12px 0; margin-inline: 0 8px; }
+.morning #morning { background: #ffd23f; }
+.morning #call { background: #fff; }
 .dark { background: #0f2048; color: #fff; }
 .red { background: #c3213f; color: #fff; }
 
-#missions label { display: flex; gap: 16px; align-items: center; min-height: 60px; padding: 12px 0; border-top: 1px solid #0f204855; cursor: pointer; }
-#missions input { flex: none; width: 30px; height: 30px; accent-color: #1f4fbf; }
-#missions input:checked + span { text-decoration: line-through; }
+.projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 28px 40px; }
+h3 { margin: 0; font-size: 22px; line-height: 1.3; }
+.status { margin: 0 0 6px; font-weight: 600; color: #1f4fbf; }
+#missions label, #projects label { display: flex; gap: 16px; align-items: center; min-height: 60px; padding: 12px 0; border-top: 1px solid #0f204855; cursor: pointer; }
+#missions input, #projects input { flex: none; width: 30px; height: 30px; accent-color: #1f4fbf; }
+#missions input:checked + span, #projects input:checked + span { text-decoration: line-through; }
 .mix { display: grid; gap: 12px; margin-bottom: 16px; }
 .mix button { padding: 16px 22px; border-radius: 14px; font-size: clamp(21px, 3.4vw, 28px); text-align: start; color: #fff; background: #1f4fbf; }
 .mix button:nth-child(2) { background: #ffd23f; color: #0f2048; }

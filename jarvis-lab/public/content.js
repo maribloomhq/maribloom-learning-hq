@@ -5,6 +5,16 @@ export const UI = {
   title: ["What will you build today?", "ماذا ستبني اليوم؟"],
   intro: ["Jarvis has a mission for you. Answer the call to hear it.", "لدى جارفيس مهمة لك. أجب عن المكالمة لتسمعها."],
   call: ["Call Jarvis", "اتصل بجارفيس"],
+  morningTitle: ["Good morning, inventor!", "صباح الخير أيها المبتكر!"],
+  morningIntro: ["Jarvis has your plan for today.", "لدى جارفيس خطتك لهذا اليوم."],
+  morningCall: ["Morning call", "مكالمة الصباح"],
+  nextStep: ["Your next step:", "خطوتك التالية:"],
+  allDone: ["You finished every step. Time for a new idea!", "أنهيت كل الخطوات. حان وقت فكرة جديدة!"],
+  challenge: ["Give me a small challenge", "أعطني تحديًا صغيرًا"],
+  projects: ["Your projects", "مشاريعك"],
+  notStarted: ["Not started", "لم يبدأ"],
+  doing: ["Doing now", "قيد العمل"],
+  finished: ["Finished", "مكتمل"],
   missions: ["Your missions", "مهامك"],
   noMissions: ["No missions yet. Call Jarvis to get the first one.", "لا توجد مهام بعد. اتصل بجارفيس لتحصل على الأولى."],
   mixer: ["Mix an app idea", "اخلط فكرة تطبيق"],
@@ -15,11 +25,12 @@ export const UI = {
   parents: [
     ["This app has no AI. Jarvis only says sentences written in advance.", "لا يوجد ذكاء اصطناعي في هذا التطبيق. يقول جارفيس جملًا مكتوبة مسبقًا فقط."],
     ["There is no login, no typing, no camera and no microphone. The app does not send answers anywhere.", "لا يوجد تسجيل دخول ولا كتابة ولا كاميرا ولا ميكروفون. لا يرسل التطبيق الإجابات إلى أي مكان."],
-    ["Missions are remembered only in this browser. The button below removes them.", "تُحفظ المهام في هذا المتصفح فقط. الزر أدناه يحذفها."],
+    ["Missions and ticked steps are remembered only in this browser. The button below removes them.", "تُحفظ المهام والخطوات المكتملة في هذا المتصفح فقط. الزر أدناه يحذفها."],
+    ["Jarvis can't ring while the app is closed. For a morning call, set the tablet's own alarm, then open the app.", "لا يستطيع جارفيس الرنين والتطبيق مغلق. لمكالمة الصباح، اضبط منبّه الجهاز ثم افتح التطبيق."],
     ["The Arabic has not been checked by a native speaker yet.", "لم يراجع متحدث أصلي النص العربي بعد."],
   ],
-  clear: ["Remove saved missions", "احذف المهام المحفوظة"],
-  cleared: ["Missions removed.", "تم حذف المهام."],
+  clear: ["Start again", "ابدأ من جديد"],
+  cleared: ["Missions and ticks removed.", "تم حذف المهام والعلامات."],
   ringing: ["Jarvis is calling", "جارفيس يتصل"],
   machine: ["Jarvis is a computer program, not a person.", "جارفيس برنامج حاسوب وليس إنسانًا."],
   answer: ["Answer", "أجب"],
@@ -68,6 +79,34 @@ export const CALLS = [
       [["Build one screen", "أبني شاشة واحدة"], ["One finished screen beats ten unfinished ones.", "شاشة واحدة مكتملة أفضل من عشر غير مكتملة."]],
       [["Make a paper version", "أصنع نسخة ورقية"], ["Paper is fast, and mistakes are cheap.", "الورق سريع والأخطاء فيه سهلة الإصلاح."]]],
     mission: ["Pick one idea. Cross out everything it can live without. Build only what is left.", "اختر فكرة واحدة. اشطب كل ما يمكن الاستغناء عنه. ابنِ ما تبقى فقط."] },
+];
+
+// The project list. The first unfinished step is what Jarvis says in the morning.
+export const PROJECTS = [
+  { id: "nexus", name: ["Bring back Nexus", "إعادة Nexus"], steps: [
+    ["Look for the Nexus file with a grown-up.", "ابحث عن ملف Nexus مع شخص كبير."],
+    ["Draw the main Nexus screen from memory.", "ارسم شاشة Nexus الرئيسية من الذاكرة."],
+    ["List the pages Nexus had. Circle the three most important.", "اكتب قائمة بصفحات Nexus، وضع دائرة حول أهم ثلاث."],
+    ["Choose one thing to make even better this time.", "اختر شيئًا واحدًا لتجعله أفضل هذه المرة."]] },
+  { id: "jarvis", name: ["Design Jarvis", "تصميم جارفيس"], steps: [
+    ["Draw how Jarvis should look.", "ارسم كيف يجب أن يبدو جارفيس."],
+    ["Write five things Jarvis should say.", "اكتب خمسة أشياء يجب أن يقولها جارفيس."],
+    ["Write three things Jarvis must never do.", "اكتب ثلاثة أشياء يجب ألا يفعلها جارفيس أبدًا."]] },
+  { id: "new-app", name: ["A brand new app", "تطبيق جديد تمامًا"], steps: [
+    ["Mix ideas below until one makes you smile.", "اخلط الأفكار في الأسفل حتى تجد فكرة تجعلك تبتسم."],
+    ["Draw its first screen on paper.", "ارسم شاشته الأولى على الورق."],
+    ["Show the drawing to someone and ask what they would tap.", "اعرض الرسم على شخص واسأله أين سيضغط."]] },
+];
+
+// One of these each morning.
+export const SMALL = [
+  { id: "small-button", mission: ["Find a button in your home. What could make it easier to use?", "ابحث عن زر في بيتك. ما الذي يجعل استخدامه أسهل؟"] },
+  { id: "small-icon", mission: ["Draw an icon for rain without using a cloud.", "ارسم أيقونة للمطر من دون غيمة."] },
+  { id: "small-ask", mission: ["Ask someone at home: what wastes your time every day?", "اسأل شخصًا في البيت: ما الذي يضيّع وقتك كل يوم؟"] },
+  { id: "small-remove", mission: ["Think of an app you know. Which button would you remove, and why?", "فكّر في تطبيق تعرفه. أي زر ستحذف، ولماذا؟"] },
+  { id: "small-name", mission: ["Invent three names for an app that helps people drink more water.", "ابتكر ثلاثة أسماء لتطبيق يساعد الناس على شرب المزيد من الماء."] },
+  { id: "small-sign", mission: ["Find a confusing sign or label. Draw a clearer one.", "ابحث عن لافتة أو ملصق غير واضح، وارسم واحدًا أوضح."] },
+  { id: "small-steps", mission: ["Write the steps for making a sandwich so a robot could follow them.", "اكتب خطوات إعداد شطيرة بحيث يستطيع روبوت اتباعها."] },
 ];
 
 export const MIX = [

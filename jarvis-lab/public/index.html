@@ -17,9 +17,10 @@
       <div class="top"><button id="sound" type="button"></button><button id="lang" type="button"></button></div>
       <div class="hero">
         <div>
-          <h1 data-t="title"></h1>
-          <p data-t="intro"></p>
+          <h1 id="title"></h1>
+          <p id="intro"></p>
           <button id="call" class="big" type="button" data-t="call"></button>
+          <button id="morning" class="big second" type="button" data-t="morningCall"></button>
         </div>
         <svg class="robot" viewBox="90 25 220 355" aria-hidden="true"><g id="bot" fill="#174099" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
           <path d="M200 72V48"/><circle class="light" cx="200" cy="40" r="9" fill="#ffd23f"/>
@@ -36,6 +37,7 @@
     </div>
   </header>
   <main>
+    <section class="band"><div class="in"><h2 data-t="projects"></h2><div id="projects" class="projects"></div></div></section>
     <section class="band yellow"><div class="in"><h2 data-t="missions"></h2><ul id="missions"></ul></div></section>
     <section class="band"><div class="in"><h2 data-t="mixer"></h2><p data-t="mixerHelp"></p>
       <div id="mix" class="mix"><button type="button"></button><button type="button"></button><button type="button"></button></div>

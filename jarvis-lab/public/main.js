@@ -1,4 +1,4 @@
-import { UI, CALLS, MIX, NEXUS } from "./content.js";
+import { UI, CALLS, SMALL, PROJECTS, MIX, NEXUS } from "./content.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -7,7 +7,7 @@ const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.crea
 function load() {
   try { return JSON.parse(localStorage.getItem("jarvis-lab")) ?? {}; } catch { return {}; }
 }
-const saved = { lang: "en", sound: true, next: 0, missions: [], ...load() };
+const saved = { lang: "en", sound: true, next: 0, missions: [], steps: {}, greeted: "", ...load() };
 function save() {
   try { localStorage.setItem("jarvis-lab", JSON.stringify(saved)); } catch { /* private mode */ }
 }
@@ -54,36 +54,88 @@ function screen(title, note, choices, endLabel) {
   $("hang-up").textContent = endLabel;
   $("phone-title").focus();
 }
-function startCall() {
-  const call = CALLS[saved.next % CALLS.length];
+function takeMission(id) {
+  saved.missions = [{ id, done: false }, ...saved.missions.filter((m) => m.id !== id)];
+  save();
+  drawMissions();
+  $("phone").close();
+  $("missions").scrollIntoView({ block: "center" });
+}
+function openPhone(onAnswer) {
   $("phone").className = "ringing";
   $("phone").showModal();
   ring();
   screen(t(UI.ringing), t(UI.machine), [[t(UI.answer), () => {
     stopRing();
     $("phone").className = "";
+    onAnswer();
+  }, true]], t(UI.notNow));
+}
+function startCall() {
+  const call = CALLS[saved.next % CALLS.length];
+  openPhone(() => {
     screen(t(call.ask), "", call.options.map(([label, answer]) => [t(label), () => {
       screen(t(answer), t(call.mission), [[t(UI.accept), () => {
-        saved.missions = [{ id: call.id, done: false }, ...saved.missions.filter((m) => m.id !== call.id)];
         saved.next = (saved.next + 1) % CALLS.length;
-        save();
-        drawMissions();
-        $("phone").close();
-        $("missions").scrollIntoView({ block: "center" });
+        takeMission(call.id);
       }, true]], t(UI.hangUp));
       speak(`${t(answer)} ${t(call.mission)}`);
     }]), t(UI.hangUp));
     speak(t(call.ask));
-  }, true]], t(UI.notNow));
+  });
 }
+
+/* The morning call: greeting, next project step, then one small challenge. */
+const today = () => new Date().toLocaleDateString("en-CA");
+const isMorning = () => { const h = new Date().getHours(); return h >= 4 && h < 12 && saved.greeted !== today(); };
+function morningCall() {
+  openPhone(() => {
+    saved.greeted = today();
+    save();
+    drawHero();
+    const project = PROJECTS.find((p) => p.steps.some((_, i) => !saved.steps[`${p.id}-${i}`]));
+    const step = project?.steps.find((_, i) => !saved.steps[`${project.id}-${i}`]);
+    const plan = project ? `${t(project.name)}. ${t(UI.nextStep)} ${t(step)}` : t(UI.allDone);
+    const small = SMALL[new Date().getDay()];
+    screen(t(UI.morningTitle), plan, [[t(UI.challenge), () => {
+      screen(t(small.mission), "", [[t(UI.accept), () => takeMission(small.id), true]], t(UI.hangUp));
+      speak(t(small.mission));
+    }, true]], t(UI.hangUp));
+    speak(`${t(UI.morningTitle)} ${plan}`);
+  });
+}
+$("morning").onclick = morningCall;
 $("call").onclick = startCall;
 $("hang-up").onclick = () => $("phone").close();
 $("phone").onclose = () => { stopRing(); window.speechSynthesis?.cancel(); };
 
 /* The page */
+function drawHero() {
+  const m = isMorning();
+  document.body.classList.toggle("morning", m);
+  $("title").textContent = t(m ? UI.morningTitle : UI.title);
+  $("intro").textContent = t(m ? UI.morningIntro : UI.intro);
+}
+document.addEventListener("visibilitychange", drawHero); // an app left open overnight still says good morning
+function drawProjects() {
+  $("projects").replaceChildren(...PROJECTS.map((p) => {
+    const status = el("p", { className: "status" });
+    const drawStatus = () => {
+      const done = p.steps.filter((_, i) => saved.steps[`${p.id}-${i}`]).length;
+      status.textContent = t(done === 0 ? UI.notStarted : done === p.steps.length ? UI.finished : UI.doing);
+    };
+    const rows = p.steps.map((step, i) => {
+      const key = `${p.id}-${i}`;
+      const box = el("input", { type: "checkbox", checked: !!saved.steps[key], onchange: () => { saved.steps[key] = box.checked; save(); drawStatus(); } });
+      return el("li", {}, el("label", {}, box, el("span", { textContent: t(step) })));
+    });
+    drawStatus();
+    return el("div", {}, el("h3", { textContent: t(p.name) }), status, el("ul", {}, ...rows));
+  }));
+}
 function drawMissions() {
   const rows = saved.missions.flatMap((m) => {
-    const call = CALLS.find((c) => c.id === m.id);
+    const call = [...CALLS, ...SMALL].find((c) => c.id === m.id);
     if (!call) return [];
     const box = el("input", { type: "checkbox", checked: m.done, onchange: () => { m.done = box.checked; save(); } });
     return [el("li", {}, el("label", {}, box, el("span", { textContent: t(call.mission) })))];
@@ -107,11 +159,13 @@ function draw() {
   $("nexus").replaceChildren(...NEXUS.map(([q, a]) => el("details", {}, el("summary", { textContent: t(q) }), el("p", { textContent: t(a) }))));
   $("parents").replaceChildren(...UI.parents.map((p) => el("li", { textContent: t(p) })));
   $("cleared").textContent = "";
+  drawHero();
+  drawProjects();
   drawMissions();
   drawMix();
 }
 $("lang").onclick = () => { saved.lang = saved.lang === "ar" ? "en" : "ar"; save(); draw(); };
 $("sound").onclick = () => { saved.sound = !saved.sound; save(); draw(); };
-$("clear").onclick = () => { saved.missions = []; saved.next = 0; save(); drawMissions(); $("cleared").textContent = t(UI.cleared); };
+$("clear").onclick = () => { saved.missions = []; saved.steps = {}; saved.next = 0; save(); drawMissions(); drawProjects(); $("cleared").textContent = t(UI.cleared); };
 window.speechSynthesis?.getVoices(); // asks the browser to load its voices early
 draw();
