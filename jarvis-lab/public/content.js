@@ -5,9 +5,8 @@ export const UI = {
   title: ["What will you build today?", "ماذا ستبني اليوم؟"],
   intro: ["Jarvis has a mission for you. Answer the call to hear it.", "لدى جارفيس مهمة لك. أجب عن المكالمة لتسمعها."],
   call: ["Call Jarvis", "اتصل بجارفيس"],
-  morningTitle: ["Good morning, inventor!", "صباح الخير أيها المبتكر!"],
+  morningTitle: ["Good morning, sir!", "صباح الخير يا سيدي!"],
   morningIntro: ["Jarvis has your plan for today.", "لدى جارفيس خطتك لهذا اليوم."],
-  ready: ["All systems are ready.", "كل الأنظمة جاهزة."],
   morningCall: ["Morning call", "مكالمة الصباح"],
   nextStep: ["Your next step:", "خطوتك التالية:"],
   allDone: ["You finished every step. Time for a new idea!", "أنهيت كل الخطوات. حان وقت فكرة جديدة!"],
@@ -42,40 +41,49 @@ export const UI = {
   soundOff: ["Sound is off", "الصوت مغلق"],
 };
 
+// Jarvis's five special lines, one for each moment.
+export const LINES = {
+  morning: ["All systems are ready, sir. Even the sleepy ones.", "كل الأنظمة جاهزة يا سيدي. حتى النعسانة منها."],
+  mission: ["Mission accepted, sir. Pencils ready!", "قُبلت المهمة يا سيدي. جهّز الأقلام!"],
+  step: ["Step complete, sir. My circuits are doing a happy dance.", "اكتملت الخطوة يا سيدي. دوائري ترقص فرحًا."],
+  project: ["Project finished, sir! That deserves a robot high five.", "اكتمل المشروع يا سيدي! هذا يستحق تصفيقة كف من روبوت."],
+  notNow: ["No problem, sir. I will guard your ideas from space pirates.", "لا مشكلة يا سيدي. سأحرس أفكارك من قراصنة الفضاء."],
+};
+
 // ask: what Jarvis says first. Each option is [button text, Jarvis's reply]. mission: what goes on the list.
 export const CALLS = [
   { id: "hot-day",
-    ask: ["Hello, inventor! It is a very hot day in your pretend city. What should the screen show first?", "مرحبًا أيها المبتكر! اليوم شديد الحرارة في مدينتك الافتراضية. ماذا يجب أن تعرض الشاشة أولًا؟"],
+    ask: ["Hello, sir! It is a very hot day in your pretend city. What should the screen show first?", "مرحبًا يا سيدي! اليوم شديد الحرارة في مدينتك الافتراضية. ماذا يجب أن تعرض الشاشة أولًا؟"],
     options: [
       [["Where to find shade and water", "أماكن الظل والماء"], ["Good thinking. You started with what people need.", "تفكير جيد. بدأت بما يحتاجه الناس."]],
       [["How much power is used", "كمية الكهرباء المستخدمة"], ["Interesting. Many air conditioners use a lot of power.", "مثير للاهتمام. كثرة المكيفات تستهلك كهرباء كثيرة."]]],
     mission: ["Draw the hot-day screen on paper. Make the most important thing the biggest.", "ارسم شاشة اليوم الحار على الورق. اجعل أهم شيء هو الأكبر."] },
   { id: "tester",
-    ask: ["Hello, inventor! Every app has a hidden problem. How shall we find one in yours?", "مرحبًا أيها المبتكر! في كل تطبيق مشكلة مخفية. كيف نجد واحدة في تطبيقك؟"],
+    ask: ["Hello, sir! Every app has a hidden problem. How shall we find one in yours?", "مرحبًا يا سيدي! في كل تطبيق مشكلة مخفية. كيف نجد واحدة في تطبيقك؟"],
     options: [
       [["Watch someone use it", "أراقب شخصًا يستخدمه"], ["That is what professional designers do.", "هذا ما يفعله المصممون المحترفون."]],
       [["Press every button", "أضغط كل الأزرار"], ["Testers do that too. Try pressing them in a strange order.", "المختبِرون يفعلون ذلك أيضًا. جرّب الضغط بترتيب غريب."]]],
     mission: ["Ask someone at home to try your app. Stay quiet, and write down where they get stuck.", "اطلب من شخص في البيت أن يجرّب تطبيقك. ابقَ صامتًا واكتب أين يتعثّر."] },
   { id: "weather",
-    ask: ["Hello, inventor! A forecast is a guess about tomorrow. How can we tell if it is a good guess?", "مرحبًا أيها المبتكر! توقعات الطقس تخمين عن الغد. كيف نعرف إن كان التخمين جيدًا؟"],
+    ask: ["Hello, sir! A forecast is a guess about tomorrow. How can we tell if it is a good guess?", "مرحبًا يا سيدي! توقعات الطقس تخمين عن الغد. كيف نعرف إن كان التخمين جيدًا؟"],
     options: [
       [["Check it the next day", "أتحقق في اليوم التالي"], ["Yes. That is how scientists test an idea.", "نعم. هكذا يختبر العلماء الأفكار."]],
       [["Compare two forecasts", "أقارن بين توقعين"], ["Clever. If they disagree, you have found a mystery.", "فكرة ذكية. إذا اختلفا فقد وجدت لغزًا."]]],
     mission: ["For 7 days, write tomorrow's forecast. Then write what really happened. Count how often it was right.", "لمدة 7 أيام، اكتب توقعات الغد ثم اكتب ما حدث فعلًا. احسب كم مرة كانت صحيحة."] },
   { id: "one-button",
-    ask: ["Hello, inventor! Imagine an app with only one button. Who is it for?", "مرحبًا أيها المبتكر! تخيّل تطبيقًا فيه زر واحد فقط. لمن هو؟"],
+    ask: ["Hello, sir! Imagine an app with only one button. Who is it for?", "مرحبًا يا سيدي! تخيّل تطبيقًا فيه زر واحد فقط. لمن هو؟"],
     options: [
       [["For grandparents", "للأجداد"], ["Lovely. Make the button big and the words clear.", "رائع. اجعل الزر كبيرًا والكلمات واضحة."]],
       [["For someone in a hurry", "لشخص مستعجل"], ["Then every second counts. What can you remove?", "إذن كل ثانية مهمة. ماذا يمكنك أن تحذف؟"]]],
     mission: ["Draw a one-button app. Write what happens before, during and after the tap.", "ارسم تطبيقًا بزر واحد. اكتب ماذا يحدث قبل الضغط وأثناءه وبعده."] },
   { id: "helper-rules",
-    ask: ["Hello, inventor! If Nexus had a real AI helper, what matters most?", "مرحبًا أيها المبتكر! لو كان لدى Nexus مساعد ذكاء اصطناعي حقيقي، فما الأهم؟"],
+    ask: ["Hello, sir! If Nexus had a real AI helper, what matters most?", "مرحبًا يا سيدي! لو كان لدى Nexus مساعد ذكاء اصطناعي حقيقي، فما الأهم؟"],
     options: [
       [["It tells the truth", "أن يقول الحقيقة"], ["Yes. A good helper can also say: I don't know.", "نعم. المساعد الجيد يستطيع أن يقول أيضًا: لا أعرف."]],
       [["It asks a person first", "أن يسأل إنسانًا أولًا"], ["Yes. People should make the important decisions.", "نعم. يجب أن يتخذ الناس القرارات المهمة."]]],
     mission: ["Write 10 questions a Nexus helper should answer, and 3 things it must always refuse.", "اكتب 10 أسئلة يجب أن يجيب عنها مساعد Nexus، و3 أشياء يجب أن يرفضها دائمًا."] },
   { id: "smaller",
-    ask: ["Hello, inventor! Your idea is big. How do we start small?", "مرحبًا أيها المبتكر! فكرتك كبيرة. كيف نبدأ بخطوة صغيرة؟"],
+    ask: ["Hello, sir! Your idea is big. How do we start small?", "مرحبًا يا سيدي! فكرتك كبيرة. كيف نبدأ بخطوة صغيرة؟"],
     options: [
       [["Build one screen", "أبني شاشة واحدة"], ["One finished screen beats ten unfinished ones.", "شاشة واحدة مكتملة أفضل من عشر غير مكتملة."]],
       [["Make a paper version", "أصنع نسخة ورقية"], ["Paper is fast, and mistakes are cheap.", "الورق سريع والأخطاء فيه سهلة الإصلاح."]]],
@@ -91,7 +99,7 @@ export const PROJECTS = [
     ["Choose one thing to make even better this time.", "اختر شيئًا واحدًا لتجعله أفضل هذه المرة."]] },
   { id: "jarvis", name: ["Design Jarvis", "تصميم جارفيس"], steps: [
     ["Draw how Jarvis should look.", "ارسم كيف يجب أن يبدو جارفيس."],
-    ["Write five things Jarvis should say.", "اكتب خمسة أشياء يجب أن يقولها جارفيس."],
+    ["Choose your favourite Jarvis line. Then invent a funnier one.", "اختر جملة جارفيس المفضلة لديك، ثم ابتكر جملة أطرف."],
     ["Write three things Jarvis must never do.", "اكتب ثلاثة أشياء يجب ألا يفعلها جارفيس أبدًا."]] },
   { id: "new-app", name: ["A brand new app", "تطبيق جديد تمامًا"], steps: [
     ["Mix ideas below until one makes you smile.", "اخلط الأفكار في الأسفل حتى تجد فكرة تجعلك تبتسم."],

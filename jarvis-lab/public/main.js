@@ -1,4 +1,4 @@
-import { UI, CALLS, SMALL, PROJECTS, MIX, NEXUS } from "./content.js";
+import { UI, LINES, CALLS, SMALL, PROJECTS, MIX, NEXUS } from "./content.js";
 import { orb } from "./orb.js";
 
 const $ = (id) => document.getElementById(id);
@@ -36,6 +36,15 @@ function speak(text) {
   if (voice) u.voice = voice;
   speechSynthesis.speak(u);
 }
+/* One of Jarvis's special lines: spoken, and shown for a few seconds. */
+let lineTimer;
+function say(line) {
+  $("line").textContent = t(line);
+  $("line").classList.add("show");
+  clearTimeout(lineTimer);
+  lineTimer = setTimeout(() => $("line").classList.remove("show"), 5000);
+  speak(t(line));
+}
 let audio, ringTimer;
 function ring() {
   stopRing();
@@ -68,6 +77,7 @@ function takeMission(id) {
   saved.missions = [{ id, done: false }, ...saved.missions.filter((m) => m.id !== id)];
   save();
   drawMissions();
+  goodbye = LINES.mission;
   $("phone").close();
   $("missions").scrollIntoView({ block: "center" });
 }
@@ -105,7 +115,7 @@ function morningCall() {
     drawHero();
     const project = PROJECTS.find((p) => p.steps.some((_, i) => !saved.steps[`${p.id}-${i}`]));
     const step = project?.steps.find((_, i) => !saved.steps[`${project.id}-${i}`]);
-    const plan = `${t(UI.ready)} ` + (project ? `${t(project.name)}. ${t(UI.nextStep)} ${t(step)}` : t(UI.allDone));
+    const plan = `${t(LINES.morning)} ` + (project ? `${t(project.name)}. ${t(UI.nextStep)} ${t(step)}` : t(UI.allDone));
     const small = SMALL[new Date().getDay()];
     screen(t(UI.morningTitle), plan, [[t(UI.challenge), () => {
       screen(t(small.mission), "", [[t(UI.accept), () => takeMission(small.id), true]], t(UI.hangUp));
@@ -117,7 +127,14 @@ function morningCall() {
 $("morning").onclick = morningCall;
 $("call").onclick = startCall;
 $("hang-up").onclick = () => $("phone").close();
-$("phone").onclose = () => { stopRing(); window.speechSynthesis?.cancel(); };
+let goodbye = null; // said once the call has closed, because closing stops any speech
+$("phone").onclose = () => {
+  stopRing();
+  window.speechSynthesis?.cancel();
+  const line = $("phone").className === "ringing" ? LINES.notNow : goodbye;
+  goodbye = null;
+  if (line) say(line);
+};
 
 /* The page */
 function drawHero() {
@@ -136,7 +153,7 @@ function drawProjects() {
     };
     const rows = p.steps.map((step, i) => {
       const key = `${p.id}-${i}`;
-      const box = el("input", { type: "checkbox", checked: !!saved.steps[key], onchange: () => { saved.steps[key] = box.checked; save(); drawStatus(); } });
+      const box = el("input", { type: "checkbox", checked: !!saved.steps[key], onchange: () => { saved.steps[key] = box.checked; save(); drawStatus(); if (box.checked) say(p.steps.every((_, j) => saved.steps[`${p.id}-${j}`]) ? LINES.project : LINES.step); } });
       return el("li", {}, el("label", {}, box, el("span", { textContent: t(step) })));
     });
     drawStatus();

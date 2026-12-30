@@ -44,3 +44,6 @@ dialog .orb { flex: 0 1 340px; min-height: 110px; }
 .choices { display: grid; gap: 12px; width: 100%; max-width: 460px; }
 .choices button { min-height: 60px; font-size: 20px; }
 .red { background: #b51e3c; border-color: #ff8fa3; color: #fff; }
+
+.line { position: fixed; inset-inline: 16px; bottom: max(20px, env(safe-area-inset-bottom)); width: fit-content; max-width: min(560px, calc(100% - 32px)); margin: 0 auto; padding: 14px 22px; border: 1px solid var(--glow); border-radius: 6px; background: #04202b; font-weight: 600; text-align: center; visibility: hidden; }
+.line.show { visibility: visible; }
