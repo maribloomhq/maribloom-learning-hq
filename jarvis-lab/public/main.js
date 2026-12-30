@@ -1,4 +1,5 @@
 import { UI, CALLS, SMALL, PROJECTS, MIX, NEXUS } from "./content.js";
+import { orb } from "./orb.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -167,5 +168,10 @@ function draw() {
 $("lang").onclick = () => { saved.lang = saved.lang === "ar" ? "en" : "ar"; save(); draw(); };
 $("sound").onclick = () => { saved.sound = !saved.sound; save(); draw(); };
 $("clear").onclick = () => { saved.missions = []; saved.steps = {}; saved.next = 0; save(); drawMissions(); drawProjects(); $("cleared").textContent = t(UI.cleared); };
+/* The glowing ring, on the page and in the call */
+const talking = () => (window.speechSynthesis?.speaking ? 0.7 : 0);
+orb($("sky"), $("orb"), { active: () => !$("phone").open && $("top").getBoundingClientRect().bottom > 0, energy: () => 0 });
+orb($("phone-sky"), $("phone-orb"), { active: () => $("phone").open, energy: () => ($("phone").className === "ringing" ? 1 : talking()) });
+
 window.speechSynthesis?.getVoices(); // asks the browser to load its voices early
 draw();

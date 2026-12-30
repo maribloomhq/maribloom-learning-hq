@@ -19,7 +19,7 @@ test("only public files can be reached, and nothing can be sent in", async () =>
   assert.equal((await fetch(base, { method: "POST", body: "x" })).status, 405);
 });
 test("the app has no text inputs and calls no other site", () => {
-  const files = ["index.html", "main.js", "content.js", "style.css"].map((f) => fs.readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8")).join("\n");
+  const files = ["index.html", "main.js", "orb.js", "content.js", "style.css"].map((f) => fs.readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8")).join("\n");
   assert.doesNotMatch(files, /https?:\/\/|fetch\(|<textarea|type="text"|WebSocket|getUserMedia/);
 });
 test("every text has English and Arabic", () => {
