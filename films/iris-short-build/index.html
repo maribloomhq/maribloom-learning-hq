@@ -108,16 +108,19 @@
       #end-line em { color: var(--red); font-size: 116px; font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: 0; }
       #end-by { position: absolute; left: 140px; width: 720px; top: 760px; text-align: center; font-size: 30px; color: var(--grey); font-weight: 600; }
 
-      .mascot { position: absolute; height: 700px; left: 60px; top: 1040px; }
-      #m-wave { height: 780px; left: 340px; top: 830px; }
+      .mascot { position: absolute; left: 60px; top: 1040px; height: 700px; width: 560px; }
+      .mascot-end { left: 330px; top: 830px; height: 780px; }
+      .mbody { position: relative; display: inline-block; height: 100%; }
+      .mbody .pose { height: 100%; display: block; }
+      .mouth { position: absolute; opacity: 0; }
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="60" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="75" data-width="1080" data-height="1920">
       <div id="glow" data-layout-ignore></div>
 
       <!-- 1 · hook -->
-      <div id="s1" class="scene clip" data-start="0" data-duration="6" data-track-index="1" data-track-kind="graphics">
+      <div id="s1" class="scene clip" data-start="0" data-duration="6.23" data-track-index="1" data-track-kind="graphics">
         <div class="label">Every morning</div>
         <div id="s1-head" class="head">47 new messages. One is an <span class="r">angry customer.</span></div>
         <div class="stage">
@@ -133,7 +136,7 @@
       </div>
 
       <!-- 2 · problem -->
-      <div id="s2" class="scene clip" data-start="6" data-duration="6.5" data-track-index="1" data-track-kind="graphics">
+      <div id="s2" class="scene clip" data-start="6.23" data-duration="6.85" data-track-index="1" data-track-kind="graphics">
         <div class="label">The problem</div>
         <div id="s2-head" class="head">All mixed together. The urgent one gets <span class="r">buried.</span></div>
         <div class="stage">
@@ -148,7 +151,7 @@
       </div>
 
       <!-- 3 · meet Iris -->
-      <div id="s3" class="scene clip" data-start="12.5" data-duration="5.5" data-track-index="1" data-track-kind="graphics">
+      <div id="s3" class="scene clip" data-start="13.08" data-duration="7.24" data-track-index="1" data-track-kind="graphics">
         <div class="label">So I built</div>
         <div id="s3-head" class="head">Iris, my AI <span class="r">support agent.</span></div>
         <div class="stage">
@@ -164,7 +167,7 @@
       </div>
 
       <!-- 4 · privacy -->
-      <div id="s4" class="scene clip" data-start="18" data-duration="7" data-track-index="1" data-track-kind="graphics">
+      <div id="s4" class="scene clip" data-start="20.32" data-duration="7.36" data-track-index="1" data-track-kind="graphics">
         <div class="label">Step 1 · Privacy</div>
         <div id="s4-head" class="head">She hides private details <span class="r">before the AI sees them.</span></div>
         <div class="stage">
@@ -180,7 +183,7 @@
       </div>
 
       <!-- 5 · sort -->
-      <div id="s5" class="scene clip" data-start="25" data-duration="6.5" data-track-index="1" data-track-kind="graphics">
+      <div id="s5" class="scene clip" data-start="27.68" data-duration="6.92" data-track-index="1" data-track-kind="graphics">
         <div class="label">Step 2 · Sort</div>
         <div id="s5-head" class="head">Urgent? Upset? Spam? Or a <span class="r">new client?</span></div>
         <div class="stage">
@@ -194,7 +197,7 @@
       </div>
 
       <!-- 6 · reply -->
-      <div id="s6" class="scene clip" data-start="31.5" data-duration="7.5" data-track-index="1" data-track-kind="graphics">
+      <div id="s6" class="scene clip" data-start="34.6" data-duration="11.0" data-track-index="1" data-track-kind="graphics">
         <div class="label">Step 3 · Reply</div>
         <div id="s6-head" class="head">She replies with the business's <span class="r">own info.</span></div>
         <div class="stage">
@@ -208,7 +211,7 @@
       </div>
 
       <!-- 7 · approve -->
-      <div id="s7" class="scene clip" data-start="39" data-duration="7" data-track-index="1" data-track-kind="graphics">
+      <div id="s7" class="scene clip" data-start="45.6" data-duration="9.48" data-track-index="1" data-track-kind="graphics">
         <div class="label">My favourite part</div>
         <div id="s7-head" class="head">She never sends on her own. <span class="r">One tap</span> from the owner.</div>
         <div class="stage">
@@ -226,7 +229,7 @@
       </div>
 
       <!-- 8 · tested -->
-      <div id="s8" class="scene clip" data-start="46" data-duration="7" data-track-index="1" data-track-kind="graphics">
+      <div id="s8" class="scene clip" data-start="55.08" data-duration="9.94" data-track-index="1" data-track-kind="graphics">
         <div class="label">Tested</div>
         <div id="s8-head" class="head">25 tricky messages. <span class="r">Every time.</span></div>
         <div class="stage">
@@ -239,21 +242,21 @@
       </div>
 
       <!-- 9 · end -->
-      <div id="s9" class="scene clip" data-start="53" data-duration="7" data-track-index="1" data-track-kind="graphics">
+      <div id="s9" class="scene clip" data-start="65.02" data-duration="9.98" data-track-index="1" data-track-kind="graphics">
         <div id="cta" class="card"><span class="btn">Live demo</span><span class="txt">Try Iris yourself. Link in the comments.</span></div>
         <div id="end-line">Built So You Can <em>Rest</em></div>
         <div id="end-by">Maribeth · automations</div>
       </div>
-
-      <img id="m-idle" class="mascot clip" src="assets/mascot/idle.png" data-start="0" data-duration="6" data-track-index="2" alt="" />
-      <img id="m-think" class="mascot clip" src="assets/mascot/think.png" data-start="6" data-duration="6.5" data-track-index="2" alt="" />
-      <img id="m-present" class="mascot clip" src="assets/mascot/present.png" data-start="12.5" data-duration="5.5" data-track-index="2" alt="" />
-      <img id="m-point" class="mascot clip" src="assets/mascot/point.png" data-start="18" data-duration="7" data-track-index="2" alt="" />
-      <img id="m-present2" class="mascot clip" src="assets/mascot/present.png" data-start="25" data-duration="6.5" data-track-index="2" alt="" />
-      <img id="m-idle2" class="mascot clip" src="assets/mascot/idle.png" data-start="31.5" data-duration="7.5" data-track-index="2" alt="" />
-      <img id="m-thumbs" class="mascot clip" src="assets/mascot/thumbs-up.png" data-start="39" data-duration="7" data-track-index="2" alt="" />
-      <img id="m-celebrate" class="mascot clip" src="assets/mascot/celebrate.png" data-start="46" data-duration="7" data-track-index="2" alt="" />
-      <img id="m-wave" class="mascot clip" src="assets/mascot/wave.png" data-start="53" data-duration="7" data-track-index="2" alt="" />
+      <div id="m1" class="mascot clip" data-start="0" data-duration="6.23" data-track-index="2"><div class="mbody"><img class="pose" src="assets/mascot/idle.png" alt="" /><img class="mouth" data-shape="1" src="assets/mouths/idle/small.png" style="left:33.636%;top:16.73%;width:33.473%" alt="" /><img class="mouth" data-shape="2" src="assets/mouths/idle/open.png" style="left:33.636%;top:16.73%;width:33.473%" alt="" /><img class="mouth" data-shape="3" src="assets/mouths/idle/wide.png" style="left:33.636%;top:16.73%;width:33.473%" alt="" /><img class="mouth" data-shape="4" src="assets/mouths/idle/round.png" style="left:33.636%;top:16.73%;width:33.473%" alt="" /><img class="mouth" data-shape="5" src="assets/mouths/idle/fv.png" style="left:33.636%;top:16.73%;width:33.473%" alt="" /></div></div>
+      <div id="m2" class="mascot clip" data-start="6.23" data-duration="6.85" data-track-index="2"><div class="mbody"><img class="pose" src="assets/mascot/point.png" alt="" /><img class="mouth" data-shape="1" src="assets/mouths/point/small.png" style="left:30.325%;top:16.135%;width:17.985%" alt="" /><img class="mouth" data-shape="2" src="assets/mouths/point/open.png" style="left:30.325%;top:16.135%;width:17.985%" alt="" /><img class="mouth" data-shape="3" src="assets/mouths/point/wide.png" style="left:30.325%;top:16.135%;width:17.985%" alt="" /><img class="mouth" data-shape="4" src="assets/mouths/point/round.png" style="left:30.325%;top:16.135%;width:17.985%" alt="" /><img class="mouth" data-shape="5" src="assets/mouths/point/fv.png" style="left:30.325%;top:16.135%;width:17.985%" alt="" /></div></div>
+      <div id="m3" class="mascot clip" data-start="13.08" data-duration="7.24" data-track-index="2"><div class="mbody"><img class="pose" src="assets/mascot/present.png" alt="" /><img class="mouth" data-shape="1" src="assets/mouths/present/small.png" style="left:28.328%;top:14.924%;width:17.622%" alt="" /><img class="mouth" data-shape="2" src="assets/mouths/present/open.png" style="left:28.328%;top:14.924%;width:17.622%" alt="" /><img class="mouth" data-shape="3" src="assets/mouths/present/wide.png" style="left:28.328%;top:14.924%;width:17.622%" alt="" /><img class="mouth" data-shape="4" src="assets/mouths/present/round.png" style="left:28.328%;top:14.924%;width:17.622%" alt="" /><img class="mouth" data-shape="5" src="assets/mouths/present/fv.png" style="left:28.328%;top:14.924%;width:17.622%" alt="" /></div></div>
+      <div id="m4" class="mascot clip" data-start="20.32" data-duration="7.36" data-track-index="2"><div class="mbody"><img class="pose" src="assets/mascot/point.png" alt="" /><img class="mouth" data-shape="1" src="assets/mouths/point/small.png" style="left:30.325%;top:16.135%;width:17.985%" alt="" /><img class="mouth" data-shape="2" src="assets/mouths/point/open.png" style="left:30.325%;top:16.135%;width:17.985%" alt="" /><img class="mouth" data-shape="3" src="assets/mouths/point/wide.png" style="left:30.325%;top:16.135%;width:17.985%" alt="" /><img class="mouth" data-shape="4" src="assets/mouths/point/round.png" style="left:30.325%;top:16.135%;width:17.985%" alt="" /><img class="mouth" data-shape="5" src="assets/mouths/point/fv.png" style="left:30.325%;top:16.135%;width:17.985%" alt="" /></div></div>
+      <div id="m5" class="mascot clip" data-start="27.68" data-duration="6.92" data-track-index="2"><div class="mbody"><img class="pose" src="assets/mascot/present.png" alt="" /><img class="mouth" data-shape="1" src="assets/mouths/present/small.png" style="left:28.328%;top:14.924%;width:17.622%" alt="" /><img class="mouth" data-shape="2" src="assets/mouths/present/open.png" style="left:28.328%;top:14.924%;width:17.622%" alt="" /><img class="mouth" data-shape="3" src="assets/mouths/present/wide.png" style="left:28.328%;top:14.924%;width:17.622%" alt="" /><img class="mouth" data-shape="4" src="assets/mouths/present/round.png" style="left:28.328%;top:14.924%;width:17.622%" alt="" /><img class="mouth" data-shape="5" src="assets/mouths/present/fv.png" style="left:28.328%;top:14.924%;width:17.622%" alt="" /></div></div>
+      <div id="m6" class="mascot clip" data-start="34.6" data-duration="11.0" data-track-index="2"><div class="mbody"><img class="pose" src="assets/mascot/idle.png" alt="" /><img class="mouth" data-shape="1" src="assets/mouths/idle/small.png" style="left:33.636%;top:16.73%;width:33.473%" alt="" /><img class="mouth" data-shape="2" src="assets/mouths/idle/open.png" style="left:33.636%;top:16.73%;width:33.473%" alt="" /><img class="mouth" data-shape="3" src="assets/mouths/idle/wide.png" style="left:33.636%;top:16.73%;width:33.473%" alt="" /><img class="mouth" data-shape="4" src="assets/mouths/idle/round.png" style="left:33.636%;top:16.73%;width:33.473%" alt="" /><img class="mouth" data-shape="5" src="assets/mouths/idle/fv.png" style="left:33.636%;top:16.73%;width:33.473%" alt="" /></div></div>
+      <div id="m7" class="mascot clip" data-start="45.6" data-duration="9.48" data-track-index="2"><div class="mbody"><img class="pose" src="assets/mascot/thumbs-up.png" alt="" /><img class="mouth" data-shape="1" src="assets/mouths/thumbs-up/small.png" style="left:34.678%;top:16.709%;width:31.841%" alt="" /><img class="mouth" data-shape="2" src="assets/mouths/thumbs-up/open.png" style="left:34.678%;top:16.709%;width:31.841%" alt="" /><img class="mouth" data-shape="3" src="assets/mouths/thumbs-up/wide.png" style="left:34.678%;top:16.709%;width:31.841%" alt="" /><img class="mouth" data-shape="4" src="assets/mouths/thumbs-up/round.png" style="left:34.678%;top:16.709%;width:31.841%" alt="" /><img class="mouth" data-shape="5" src="assets/mouths/thumbs-up/fv.png" style="left:34.678%;top:16.709%;width:31.841%" alt="" /></div></div>
+      <div id="m8" class="mascot clip" data-start="55.08" data-duration="9.94" data-track-index="2"><div class="mbody"><img class="pose" src="assets/mascot/celebrate.png" alt="" /><img class="mouth" data-shape="1" src="assets/mouths/celebrate/small.png" style="left:39.512%;top:14.953%;width:23.856%" alt="" /><img class="mouth" data-shape="2" src="assets/mouths/celebrate/open.png" style="left:39.512%;top:14.953%;width:23.856%" alt="" /><img class="mouth" data-shape="3" src="assets/mouths/celebrate/wide.png" style="left:39.512%;top:14.953%;width:23.856%" alt="" /><img class="mouth" data-shape="4" src="assets/mouths/celebrate/round.png" style="left:39.512%;top:14.953%;width:23.856%" alt="" /><img class="mouth" data-shape="5" src="assets/mouths/celebrate/fv.png" style="left:39.512%;top:14.953%;width:23.856%" alt="" /></div></div>
+      <div id="m9" class="mascot clip mascot-end" data-start="65.02" data-duration="9.98" data-track-index="2"><div class="mbody"><img class="pose" src="assets/mascot/wave.png" alt="" /><img class="mouth" data-shape="1" src="assets/mouths/wave/small.png" style="left:46.082%;top:16.73%;width:24.043%" alt="" /><img class="mouth" data-shape="2" src="assets/mouths/wave/open.png" style="left:46.082%;top:16.73%;width:24.043%" alt="" /><img class="mouth" data-shape="3" src="assets/mouths/wave/wide.png" style="left:46.082%;top:16.73%;width:24.043%" alt="" /><img class="mouth" data-shape="4" src="assets/mouths/wave/round.png" style="left:46.082%;top:16.73%;width:24.043%" alt="" /><img class="mouth" data-shape="5" src="assets/mouths/wave/fv.png" style="left:46.082%;top:16.73%;width:24.043%" alt="" /></div></div>
+      <audio id="vo" class="clip" src="assets/audio/vo.mp3" data-start="0" data-duration="73" data-track-index="3" data-volume="1"></audio>
     </div>
     <script>
       const tl = gsap.timeline({ paused: true });
@@ -262,70 +265,80 @@
       const up = (sel, t) => tl.fromTo(sel, { y: 70, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, t);
       const head = (s, t) => { tl.fromTo(s + " .label", { opacity: 0 }, { opacity: 1, duration: 0.3 }, t); tl.fromTo(s + " .head", rise, land, t + 0.1); };
 
-      // 1 hook: on screen from frame 0
+      // 1 hook
       tl.fromTo("#inbox .mail", { x: 40, opacity: 0.25 }, { x: 0, opacity: 1, stagger: 0.15, duration: 0.3, ease: "power2.out" }, 0);
-      tl.fromTo("#s1-live", { scale: 1 }, { scale: 1.12, duration: 0.25, yoyo: true, repeat: 3, ease: "sine.inOut" }, 1.2);
-      tl.to("#mail-angry", { backgroundColor: "rgba(232,57,77,0.18)", duration: 0.3 }, 3.0);
-      tl.fromTo("#inbox", { rotation: 0 }, { rotation: -1.2, duration: 0.08, yoyo: true, repeat: 5, ease: "none" }, 3.4);
+      tl.fromTo("#s1-live", { scale: 1 }, { scale: 1.12, duration: 0.25, yoyo: true, repeat: 3, ease: "sine.inOut" }, 1.5);
+      tl.to("#mail-angry", { backgroundColor: "rgba(232,57,77,0.18)", duration: 0.3 }, 4.7);
+      tl.fromTo("#inbox", { rotation: 0 }, { rotation: -1.2, duration: 0.08, yoyo: true, repeat: 5, ease: "none" }, 5.0);
 
-      // 2 problem: chips pile up, urgent sinks under
-      head("#s2", 6.05);
-      tl.fromTo(".mchip:not(#mc-urgent)", { y: -120, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.3, duration: 0.45, ease: "power3.out" }, 6.4);
-      tl.fromTo("#mc-urgent", { y: -120, opacity: 0, scale: 1 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 6.25);
-      tl.to("#mc-urgent", { opacity: 0.25, scale: 0.85, duration: 0.8, ease: "power2.inOut" }, 9.0);
+      // 2 problem
+      head("#s2", 6.28);
+      tl.fromTo("#mc-urgent", { y: -120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 6.4);
+      tl.fromTo(".mchip:not(#mc-urgent)", { y: -120, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.55, duration: 0.45, ease: "power3.out" }, 6.6);
+      tl.to("#mc-urgent", { opacity: 0.25, scale: 0.85, duration: 0.8, ease: "power2.inOut" }, 11.4);
 
       // 3 meet Iris
-      head("#s3", 12.55);
-      up("#iris-card", 12.8);
-      up("#reads", 14.0);
+      head("#s3", 13.13);
+      up("#iris-card", 14.0);
+      up("#reads", 18.1);
 
       // 4 privacy
-      head("#s4", 18.05);
-      up("#p1", 18.4); up("#p2", 18.8);
-      tl.fromTo("#p1-hid", { scaleX: 0, opacity: 0, transformOrigin: "left center" }, { scaleX: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, 20.3);
-      tl.to("#p1-raw", { opacity: 0, duration: 0.2 }, 20.4);
-      tl.fromTo("#p2-hid", { scaleX: 0, opacity: 0, transformOrigin: "left center" }, { scaleX: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, 21.3);
-      tl.to("#p2-raw", { opacity: 0, duration: 0.2 }, 21.4);
+      head("#s4", 20.37);
+      up("#p1", 20.8); up("#p2", 21.2);
+      tl.fromTo("#p1-hid", { scaleX: 0, opacity: 0, transformOrigin: "left center" }, { scaleX: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, 25.7);
+      tl.to("#p1-raw", { opacity: 0, duration: 0.2 }, 25.8);
+      tl.fromTo("#p2-hid", { scaleX: 0, opacity: 0, transformOrigin: "left center" }, { scaleX: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, 26.5);
+      tl.to("#p2-raw", { opacity: 0, duration: 0.2 }, 26.6);
 
-      // 5 sort
-      head("#s5", 25.05);
-      tl.fromTo(".tag", { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, stagger: 0.55, duration: 0.4, ease: "power3.out" }, 25.6);
+      // 5 sort, each tag on its word
+      head("#s5", 27.73);
+      [["#tag-urgent",29.8],["#tag-upset",31.3],["#tag-spam",32.5],["#tag-lead",33.6]].forEach(([id,t]) =>
+        tl.fromTo(id, { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, t));
 
       // 6 reply
-      head("#s6", 31.55);
-      up("#draft", 31.8);
-      tl.fromTo("#draft-text", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.4, ease: "none" }, 32.3);
-      tl.fromTo(".fact", { y: 16, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.2, duration: 0.3 }, 33.8);
-      up("#noguess", 35.0);
+      head("#s6", 34.65);
+      up("#draft", 35.0);
+      tl.fromTo("#draft-text", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.6, ease: "none" }, 35.5);
+      tl.fromTo(".fact", { y: 16, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.5, duration: 0.3 }, 38.5);
+      up("#noguess", 41.2);
 
       // 7 approve
-      head("#s7", 39.05);
-      up("#tg", 39.4);
-      tl.fromTo("#finger", { x: 260, y: 160, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, 41.2);
-      tl.to("#finger", { scale: 0.8, duration: 0.12, yoyo: true, repeat: 1 }, 41.85);
-      tl.to("#btn-approve", { backgroundColor: "#4be3bd", color: "#0b2a22", borderColor: "#4be3bd", duration: 0.15 }, 41.9);
-      tl.fromTo("#tg-sent", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 42.3);
-      tl.to("#finger", { opacity: 0, duration: 0.3 }, 42.4);
+      head("#s7", 45.65);
+      up("#tg", 47.0);
+      tl.fromTo("#finger", { x: 260, y: 160, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, 52.5);
+      tl.to("#finger", { scale: 0.8, duration: 0.12, yoyo: true, repeat: 1 }, 53.15);
+      tl.to("#btn-approve", { backgroundColor: "#4be3bd", color: "#0b2a22", borderColor: "#4be3bd", duration: 0.15 }, 53.2);
+      tl.fromTo("#tg-sent", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 54.3);
+      tl.to("#finger", { opacity: 0, duration: 0.3 }, 54.5);
 
-      // 8 tested: 20 -> 25
-      head("#s8", 46.05);
-      up("#s8 .score", 46.3);
-      tl.fromTo(".chip", { y: 16, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.08, duration: 0.3 }, 46.8);
+      // 8 tested: 20 -> 25 on "all 25"
+      head("#s8", 55.13);
+      up("#s8 .score", 55.6);
+      tl.fromTo(".chip", { y: 16, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.12, duration: 0.3 }, 56.4);
       const n = { v: 20 };
-      tl.to(n, { v: 25, duration: 1.2, ease: "power2.out", onUpdate: () => { document.getElementById("score-n").textContent = Math.round(n.v); } }, 49.0);
-      tl.to("#score-n", { color: "#4be3bd", duration: 0.3 }, 50.1);
-      tl.fromTo("#score-n", { scale: 1 }, { scale: 1.08, duration: 0.18, yoyo: true, repeat: 1 }, 50.2);
+      tl.to(n, { v: 25, duration: 1.2, ease: "power2.out", onUpdate: () => { document.getElementById("score-n").textContent = Math.round(n.v); } }, 62.6);
+      tl.to("#score-n", { color: "#4be3bd", duration: 0.3 }, 63.7);
+      tl.fromTo("#score-n", { scale: 1 }, { scale: 1.08, duration: 0.18, yoyo: true, repeat: 1 }, 63.8);
 
       // 9 end
-      up("#cta", 53.1);
-      tl.fromTo("#end-line", rise, land, 53.6);
-      tl.fromTo("#end-line em", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 54.3);
-      tl.fromTo("#end-by", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 54.8);
-      tl.fromTo("#m-wave", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 53.4);
+      up("#cta", 65.1);
+      tl.fromTo("#end-line", rise, land, 68.6);
+      tl.fromTo("#end-by", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 69.6);
+      tl.fromTo("#end-line em", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 71.9);
+      tl.fromTo("#m9 .mbody", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 65.1);
 
-      // gentle idle motion on every pose
-      [["#m-idle",0,6],["#m-think",6,6.5],["#m-present",12.5,5.5],["#m-point",18,7],["#m-present2",25,6.5],["#m-idle2",31.5,7.5],["#m-thumbs",39,7],["#m-celebrate",46,7]]
-        .forEach(([id, s, d]) => tl.fromTo(id, { y: 0 }, { y: -10, duration: d / 2, yoyo: true, repeat: 1, ease: "sine.inOut" }, s));
+      // gentle idle motion
+      [["#m1",0,6.23],["#m2",6.23,6.85],["#m3",13.08,7.24],["#m4",20.32,7.36],["#m5",27.68,6.92],["#m6",34.6,11.0],["#m7",45.6,9.48],["#m8",55.08,9.94]]
+        .forEach(([id, st, d]) => tl.fromTo(id + " .mbody", { y: 0 }, { y: -10, duration: d / 2, yoyo: true, repeat: 1, ease: "sine.inOut" }, st));
+
+      // lip sync: one mouth shape per frame (30 fps) from the voice's loudness; 0 = her own closed mouth
+      const MOUTH = "003333222112222222211133333333112222111111000001110000001111111111000011111111111222222111000000000000000000000000000033333333333333222222222223333000033333332222000111000111000000000000000000000003331100111222222220011111111111222222220000000000000222222200000000000000002222110011000000000033333333333300001111111000000000000000000000003333333332222222111111111111000002222110000000000000000000000000000333332211111222222110002221111000000000000000333333111222222222222222200000111111111111111000003333000022221112222211110000000000000000000000111122222222110000222111122222211000110000000000000000000000000000000000000333222110000000000000000000002222222222333311222222222000000001111111100011111110000000000011222111111111110000000222222200111111100000000000000000000000000000002211111111111111111100022220000000000000000000000000000000333331111100000011111111110000000000000000000000000000000001111111110000000000000000033111111111000222222200000111100000000000000000033333000000022221111110000000000223333333000111111000000000000000000000000000000003333300011111100000000111111222222233333322211111111222110000022222222211111221111110000000000000000033300000002211001111000112222222211111111111000000000000000000000000000111133333222222110000000000000000000000000000000000011222333111112222221111110000000002211222200221111122222222111112220011100000000000000000000000000000333330000333311110000000000000000000000000000033222222200003333333332222222223333300003333330011111111111111111000000000000000000000033333333333322222200022222211111111100000000000000000000000033333333322220002222221122200001111111111100000000022222000000110000000000000000000000000003331111222000222111111111000000000222211000222222220000001111122211100111000000000000000000000000011111111112211111110000000022222000000000332221111000000000000000000000003330022111100000022221111000111111000000000000003333322221111001112222220000022221111000022222200111000000000000000000000000003333333333222111111000000000000000000333333333111113333322111111111111222211111111100000000000000000000000000333333333333333111000000000000333333322222222222222222222222111110000000000000000000000003322222222211110000000000000000";
+      const mouths = document.querySelectorAll(".mouth");
+      const lip = { t: 0 };
+      tl.to(lip, { t: 75, duration: 75, ease: "none", onUpdate: () => {
+        const code = MOUTH[Math.floor(lip.t * 30)] || "0";
+        mouths.forEach((m) => { m.style.opacity = m.dataset.shape === code ? 1 : 0; });
+      } }, 0);
 
       window.__timelines = window.__timelines || {};
       window.__timelines["main"] = tl;
