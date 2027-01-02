@@ -29,17 +29,18 @@ const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'use a #rrggbb colour');
 const titleIn = z.object({ text: z.string().trim().min(1).max(80), say: S(300), place: S(60), seconds: z.number().min(1).max(10).default(1.6) }).strict();
 const endingIn = z.object({ type: z.enum(['question', 'call_to_action', 'none']), question: z.string().trim().min(1).max(80).optional(), options: z.array(z.string().trim().min(1).max(48)).max(2).default([]), text: z.string().trim().min(1).max(80).optional(), button: z.string().trim().min(1).max(32).optional(), say: S(320) }).strict()
   .refine((e) => e.type !== 'question' || e.question, { message: 'a question ending needs "question"' }).refine((e) => e.type !== 'call_to_action' || e.text, { message: 'a call_to_action ending needs "text"' });
-const briefSchema = z.object({
+export const briefSchema = z.object({
   preset: z.string().default('none'), file_name: z.string().trim().min(1).max(120), voice_id: z.string().trim().max(60).default(''), voice_speed: z.number().min(0.7).max(1.2).default(1.1), language: z.enum(Object.keys(C.LANGUAGES)).default('en'),
   characters: z.array(z.union([z.string().max(40), z.record(z.string(), z.unknown())])).max(8).default([]), scenes: z.array(sceneIn).min(1).max(20),
   title_card: titleIn.nullish(), ending: endingIn.nullish(), captions: z.boolean().default(true), length_seconds: z.number().min(5).max(600).optional(), shots: z.number().int().min(1).max(100).optional(),
   look: z.enum(Object.keys(C.LOOKS)).default('stickman'), aspect: z.enum(Object.keys(C.ASPECTS)).default('9:16'), music: z.enum(C.MUSIC).default('playful'),
-  brand: z.object({ name: S(40), color: hex.default('#2b2350'), accent: hex.default('#ffdd2e') }).strict().optional(), avoid_questions: z.boolean().default(false),
+  brand: z.object({ name: S(40), color: hex.default('#2b2350'), accent: hex.default('#ffdd2e') }).strict().optional(), avoid_questions: z.boolean().default(false), caption: S(2200),
 }).strict();
 /** Saved defaults first, then everything the request sends. Blank and null mean "not given", except null on title_card and ending, which means none. */
 function withPreset(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw new UserError('The body must be a JSON object.'); const name = String(body.preset || 'none').toLowerCase(), base = Object.hasOwn(BRAND_PRESETS, name) ? BRAND_PRESETS[name] : null; if (!base) throw new UserError(`preset: "${name.slice(0, 40)}" is not saved here. Use one of: ${Object.keys(BRAND_PRESETS).join(', ')}.`);
   const given = Object.fromEntries(Object.entries(body).filter(([k, v]) => v !== '' && v !== undefined && (v !== null || ['title_card', 'ending'].includes(k)))), b = { ...base, ...given, preset: name };
+  if (given.style) { b.look = given.style; } delete b.style; if (/^(blocky|roblox|3d)$/i.test(b.look ?? '')) b.look = 'toy'; // "style" is another name for "look"
   if (typeof b.title_card === 'string') b.title_card = { text: b.title_card }; if (b.ending === 'none') b.ending = null; else if (typeof b.ending === 'string') b.ending = { type: 'call_to_action', text: b.ending }; else if (b.ending && !b.ending.type) b.ending = { ...b.ending, type: b.ending.question ? 'question' : 'call_to_action' };
   return b;
 }
@@ -62,12 +63,12 @@ const plain = (s) => s.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{
 function line(text, speaker, lang) { const say0 = text.replace(/(?<![\p{L}\p{N}])P(\d[\d,.]*\d|\d)(?![\p{L}\p{N}])/gu, '$1-pesos'); const spell = lang === 'fil' ? say0.replace(/\bA (o|or) B\b/g, 'Ey $1 Bii').replace(/(^|[\s(])A(?=\)|…|\.\.\.)/g, '$1Ey').replace(/(^|[\s(])B(?=\)|…|\.\.\.)/g, '$1Bii') : say0, say = spell; return { speaker, text, ...(say !== text ? { say } : {}), pause_after: 0.12 }; }
 function split(text, speaker, lang) { const out = []; for (const part of plain(text).match(/[^.!?]+[.!?…"')\]]*\s*|[.!?]+\s*/g) ?? []) { const p = part.trim(); if (!p) continue; if (out.length && (out.at(-1) + p).length < 240) out[out.length - 1] += ` ${p}`; else out.push(p); } const rows = out.filter((x) => /[\p{L}\p{N}]/u.test(x)); if (rows.some((r) => r.length > 320) || rows.length > 6) throw new UserError('One scene says too much. Keep "say" under about 300 characters, or split it into two scenes.'); return rows.map((r) => line(r, speaker, lang)); }
 
-function buildCast(list, voice, notes) {
+function buildCast(list, voice, notes, voiceOf) {
   const cast = []; for (const [i, c] of (list.length ? list : ['host']).entries()) {
-    const raw = typeof c === 'string' ? { id: slug(c), name: c } : { ...c, id: slug(String(c.id ?? c.name ?? '')) }, base = CAST[raw.id];
-    if (!raw.id) throw new UserError(`characters.${i}: give it a name or an id.`);
+    const raw = typeof c === 'string' ? { id: slug(c), name: c } : { ...c, id: slug(String(c.id ?? c.name ?? '')) }, own = raw.voice_id, base = CAST[raw.id];
+    delete raw.voice_id; if (!raw.id) throw new UserError(`characters.${i}: give it a name or an id.`);
     if (typeof c === 'string' && !base) notes.push(`characters.${i}: "${c}" is not a ready-made character, so it was given a default look. Ready-made: ${Object.keys(CAST).join(', ')}.`);
-    const name = typeof c === 'string' && base ? base.name : raw.name ?? base?.name ?? raw.id, r = characterSchema.safeParse({ ...base, ...raw, name, voice });
+    const name = typeof c === 'string' && base ? base.name : raw.name ?? base?.name ?? raw.id, r = characterSchema.safeParse({ ...base, ...raw, name, voice: own ? voiceOf(own, `characters.${i}.voice_id`) : voice });
     if (!r.success) throw new UserError(`characters.${i}: ${r.error.issues.slice(0, 5).map((x) => `${x.path.join('.')} ${x.message}`).join('; ')}`); cast.push(r.data);
   } return cast;
 }
@@ -107,16 +108,19 @@ function buildScene(s, i, cast, prev, notes, look, lang) {
   return { scene, set, lighting, who };
 }
 
+/** Used when the request brings no caption: only words already in the request. */
+function plainCaption(b) { const e = b.ending; return [b.file_name.replace(/\.mp4$/i, ''), ...(!e || e.type === 'none' ? [] : e.type === 'question' ? [e.question, ...e.options] : [e.text, e.button])].filter(Boolean).join('\n'); }
 /** Shares a wanted number of shots over the scenes by length. Every scene has at least one. */
 function shareShots(scenes, total, secs) { const n = scenes.map(() => 1); for (let left = total - scenes.length; left > 0; left--) { const i = secs.map((s, k) => s / n[k]).reduce((best, v, k, all) => (v > all[best] ? k : best), 0); if (n[i] >= 12) break; n[i]++; } scenes.forEach((s, i) => { s.shot_count = n[i]; }); }
 
 /** Returns { file_name, story, notes, seconds }. Throws a readable error when the request cannot become a video. */
 export function readBrief(body) {
   const r = briefSchema.safeParse(withPreset(body)); if (!r.success) throw new UserError(r.error.issues.slice(0, 8).map((x) => `${x.path.join('.') || 'body'}: ${x.message}`).join('; '));
-  const { voice_id, ...rest } = r.data, b = tidyPrices(rest), notes = [], known = C.voices(config); let voice = voice_id; if (b.avoid_questions) noQuestions(b);
+  const { voice_id, caption, ...rest } = r.data, b = tidyPrices(rest), notes = [], known = C.voices(config); let voice = voice_id; if (b.avoid_questions) noQuestions(b);
   if (!voice) { voice = config.studioVoiceId || Object.keys(known).find((k) => known[k].provider !== 'local') || (C.LANGUAGES[b.language].premium ? '' : 'viral_narrator'); if (!voice) throw new UserError('voice_id: give an ElevenLabs voice id.'); }
-  if (!known[voice]) { if (!/^[A-Za-z0-9]{10,40}$/.test(voice)) throw new UserError(`voice_id: "${voice}" is not an ElevenLabs voice id or a studio voice name.`); if (!config.elevenLabsKey) throw Object.assign(new UserError('ELEVENLABS_API_KEY is not set on the server, so this voice cannot be used.'), { status: 503 }); voice = C.directVoice(voice); }
-  const cast = buildCast(b.characters, voice, notes), scenes = [], accent = b.brand?.accent ?? '#ffdd2e'; let prev = null, home = null;
+  const voiceOf = (v, where) => { if (known[v]) return v; if (typeof v !== 'string' || !/^[A-Za-z0-9]{10,40}$/.test(v)) throw new UserError(`${where}: "${String(v).slice(0, 60)}" is not an ElevenLabs voice id or a studio voice name.`); if (!config.elevenLabsKey) throw Object.assign(new UserError('ELEVENLABS_API_KEY is not set on the server, so this voice cannot be used.'), { status: 503 }); return C.directVoice(v); };
+  voice = voiceOf(voice, 'voice_id');
+  const cast = buildCast(b.characters, voice, notes, voiceOf), scenes = [], accent = b.brand?.accent ?? '#ffdd2e'; let prev = null, home = null;
   for (const [i, s] of b.scenes.entries()) { prev = buildScene(s, i, cast, prev, notes, b.look, b.language); scenes.push(prev.scene); if (!['story_sign', 'sari_sari_store', 'bathroom'].includes(prev.set)) home = prev; }
   for (const s of scenes) { // a cooking shot frames only the cook, so cut to the other person too
     const cook = s.characters.find((c) => c.action === 'cook'), mate = cook && s.characters.find((c) => c !== cook); if (mate) { if (s.characters.length === 2) { cook.position = 'right'; s.props.forEach((p) => { p.position = 'right'; }); mate.position = 'far_left'; mate.facing = 'camera'; } s.camera.focus = cook.id; s.cuts = [{ shot: 'close_up', move: 'push_in', focus: mate.id }]; }
@@ -140,5 +144,5 @@ export function readBrief(body) {
   if (want && secs < want * 0.7) notes.push(`length_seconds: the script fills about ${Math.round(secs)} of ${want} seconds, so shots will hold after the voice. Write more narration for a fuller video.`);
   if (b.shots) { if (b.shots < story.scenes.length) notes.push(`shots: there are ${story.scenes.length} scenes, and each needs at least one shot.`); const least = Math.ceil((want ?? secs) / MAX_SHOT); if (b.shots < least) notes.push(`shots: about ${least} will be used, because shots stay under 3 seconds.`); shareShots(story.scenes, b.shots, each); }
   story.style.target_seconds = Math.min(600, Math.max(5, Math.round(want ?? secs)));
-  return { file_name: b.file_name, story, notes, seconds: Math.round(want ? Math.max(want, secs) : secs) };
+  return { file_name: b.file_name, story, notes, script: story.scenes.flatMap((s) => s.lines.map((l) => l.text)).join(' '), caption: caption.trim() || plainCaption(b), seconds: Math.round(want ? Math.max(want, secs) : secs) };
 }

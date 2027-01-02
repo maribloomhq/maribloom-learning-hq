@@ -104,12 +104,17 @@ async function local(text, voiceId, speed, other) {
   return { pcm: Float32Array.from(raw), words: spans.map(([w, a, b]) => ({ text: w, start: time(a), end: time(b) })) };
 }
 
+/** A short reason a person can act on. */
+export function voiceProblem(status, body) {
+  const why = /quota|credit|payment_required/i.test(body) || status === 402 ? 'Not enough ElevenLabs credits for this narration.' : status === 429 ? 'ElevenLabs is busy or the plan limit was reached. Try again in a few minutes.' : status === 404 || /voice_not_found/.test(body) ? 'ElevenLabs does not know this voice_id, or it is not in the account.' : status === 401 || status === 403 ? 'ElevenLabs refused the key. Check ELEVENLABS_API_KEY.' : status >= 500 ? 'ElevenLabs has a problem right now. Try again later.' : 'ElevenLabs could not make this narration.';
+  return `${why} (Premium voice service returned HTTP ${status}.)`;
+}
 async function elevenlabs(text, voiceId, speed) {
   const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}/with-timestamps?output_format=pcm_24000`, {
     method: 'POST', headers: { 'xi-api-key': config.elevenLabsKey, 'content-type': 'application/json' }, signal: AbortSignal.timeout(60000),
     body: JSON.stringify({ text, model_id: config.elevenLabsModel, voice_settings: { stability: 0.45, similarity_boost: 0.8, speed } }),
   });
-  if (!res.ok) throw new Error(`Premium voice service returned HTTP ${res.status}.`);
+  if (!res.ok) throw new Error(voiceProblem(res.status, await res.text().catch(() => '')));
   const d = await res.json(), b = Buffer.from(d.audio_base64, 'base64'), pcm = new Float32Array(b.length >> 1);
   for (let i = 0; i < pcm.length; i++) pcm[i] = b.readInt16LE(i * 2) / 32768;
   const A = d.alignment, words = []; let w = null;

@@ -36,6 +36,7 @@ CREATE INDEX IF NOT EXISTS les_acct ON lessons(account_id, created_at);
 CREATE TABLE IF NOT EXISTS studio_jobs(id TEXT PRIMARY KEY, status TEXT NOT NULL, file_name TEXT NOT NULL, body_hash TEXT NOT NULL, story_json TEXT NOT NULL, error TEXT, attempts INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, finished_at INTEGER);
 CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL);
 `);
+if (!db.prepare("SELECT 1 FROM pragma_table_info('studio_jobs') WHERE name='info_json'").get()) db.exec('ALTER TABLE studio_jobs ADD COLUMN info_json TEXT');
 const stmts = new Map();
 const st = (q) => { if (!stmts.has(q)) stmts.set(q, db.prepare(q)); return stmts.get(q); };
 export const one = (q, ...a) => st(q).get(...a);

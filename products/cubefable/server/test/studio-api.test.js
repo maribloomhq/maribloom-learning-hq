@@ -13,6 +13,7 @@ let gate, mode = 'ok', now = 0, most = 0, calls = 0;
 useStudioRenderer(async ({ outDir, signal }) => { calls++; now++; most = Math.max(most, now); try { if (gate) await Promise.race([gate, new Promise((_, no) => signal.addEventListener('abort', () => no(signal.reason)))]); if (mode === 'fail') throw new Error(`Premium voice service returned HTTP 401. ${'x'.repeat(3000)}\nstack`); fs.mkdirSync(outDir, { recursive: true }); fs.writeFileSync(path.join(outDir, 'video.mp4'), 'fake mp4 bytes'); } finally { now--; } });
 test.after(async () => { stopStudio(); await stop(); });
 
+const { voiceProblem } = await import('../src/render/tts.js');
 test('health is open; everything else needs the key', async () => {
   const h = await call('/health', { key: null }); assert.equal(h.status, 200); assert.deepEqual(await h.json(), { ok: true });
   for (const key of [null, 'wrong']) for (const [u, o] of [['/studio', { method: 'POST', body: sample }], ['/jobs/x', {}], ['/jobs/x/file', {}]]) { const r = await call(u, { ...o, key }); assert.equal(r.status, 401); assert.match((await r.json()).error, /X-Render-Key/); }
@@ -24,7 +25,7 @@ test('start, poll, download: exactly the agreed shapes', async () => {
   assert.deepEqual(await (await call(`/jobs/${j.job}`)).json(), { job: j.job, status: 'running', error: null }); assert.equal((await call(`/jobs/${j.job}/file`)).status, 409);
   assert.equal((await (await call('/studio', { method: 'POST', body: sample })).json()).job, j.job, 'a repeated request joins the running job');
   const two = await (await call('/studio', { method: 'POST', body: { ...sample, file_name: 'Ano ang / nasa "noo"?' } })).json(); assert.notEqual(two.job, j.job); assert.equal((await (await call(`/jobs/${two.job}`)).json()).status, 'running', 'a waiting job also says running');
-  open(); gate = null; assert.deepEqual(await settle(j.job, 'done'), { job: j.job, status: 'done', error: null }); await settle(two.job, 'done'); assert.equal(most, 1, 'one video at a time');
+  open(); gate = null; const d = await settle(j.job, 'done'); assert.deepEqual([d.job, d.status, d.error, d.file_name], [j.job, 'done', null, 'Brownout - Isang Linggo.mp4']); assert.match(d.script, /^Unang araw.*KAYA MO BA/s); assert.match(d.caption, /^Brownout - Isang Linggo\nIKAW/); assert.deepEqual(d.notes, []); await settle(two.job, 'done'); assert.equal(most, 1, 'one video at a time');
   const f = await call(`/jobs/${j.job}/file`); assert.equal(f.status, 200); assert.equal(f.headers.get('content-type'), 'video/mp4'); assert.match(f.headers.get('content-disposition'), /Brownout.*\.mp4/); assert.equal(await f.text(), 'fake mp4 bytes');
   assert.equal((await call(`/jobs/${two.job}/file`)).status, 200);
 });
@@ -70,4 +71,14 @@ test('title card, captions, length, shots and endings come from the request', ()
 test('quality rules fit every video', () => {
   const s = brief({ scenes: [{ say: "Ice is ₱50 now. Rice is P'1,200 now.", text: 'ICE: ₱ 80' }] }), a = s.scenes[0]; assert.equal(a.lines[0].text, 'Ice is P50 now. Rice is P1,200 now.'); assert.match(a.lines[0].say, /50-pesos now.*1,200-pesos now/); assert.equal(a.on_screen_text, 'ICE: P80');
   assert.equal(a.camera.move, 'rush_in'); assert.ok(a.sfx[0].at < 1); assert.ok(s.style.max_shot_seconds < 3); assert.equal(brief({ scenes: [{ say: 'Hi.', camera: 'static' }] }).scenes[0].camera.move, 'static', 'a camera the request chose is kept');
+});
+test('a job can be cancelled while it runs, and deleted after', async () => {
+  let open; gate = new Promise((r) => (open = r)); const post = async (x) => (await (await call('/studio', { method: 'POST', body: bare(x) })).json()).job, del = (id, o) => call(`/jobs/${id}`, { method: 'DELETE', ...o });
+  const a = await post({ file_name: 'a' }), b = await post({ file_name: 'b', caption: 'Paano kung… ₱5?' }); assert.equal((await del(a, { key: 'wrong' })).status, 401); assert.deepEqual(await (await del(a)).json(), { job: a, status: 'deleted' }); assert.equal((await call(`/jobs/${a}`)).status, 404);
+  open(); gate = null; const d = await settle(b, 'done'); assert.equal(d.caption, 'Paano kung… ₱5?', 'a caption that was sent comes back unchanged'); const dir = path.join(config.dataDir, 'studio', b); assert.ok(fs.existsSync(dir)); assert.equal((await del(b)).status, 200); assert.ok(!fs.existsSync(dir)); assert.ok(!fs.existsSync(path.join(config.dataDir, 'studio', a))); assert.equal((await del(b)).status, 404);
+});
+test('style names, character voices and ElevenLabs problems', () => {
+  assert.equal(brief({ style: 'blocky' }).style.look, 'toy'); assert.equal(brief({ style: 'stickman' }).style.look, 'stickman'); assert.throws(() => brief({ style: 'oil paint' }), /look/);
+  const s = brief({ characters: [{ id: 'lola', voice_id: 'AAAAAAAAAAAAAAAAAAAA' }, 'pako'], scenes: [{ say: 'Hay naku.', speaker: 'lola' }] }); assert.equal(s.cast[0].voice, 'id_AAAAAAAAAAAAAAAAAAAA'); assert.equal(s.cast[1].voice, s.style.narrator_voice); assert.equal(s.scenes[0].lines[0].speaker, 'lola'); assert.throws(() => brief({ characters: [{ id: 'lola', voice_id: 'x' }] }), /characters\.0\.voice_id/);
+  assert.match(voiceProblem(401, '{"detail":{"status":"quota_exceeded"}}'), /^Not enough ElevenLabs credits/); assert.match(voiceProblem(401, '{"detail":{"status":"invalid_api_key"}}'), /refused the key/); assert.match(voiceProblem(404, ''), /voice_id/);
 });

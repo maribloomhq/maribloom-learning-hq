@@ -7,12 +7,14 @@ A small private API that turns one JSON request into a finished MP4. It uses no 
 | `GET /health` | no | `{ "ok": true }` |
 | `POST /studio` | yes | 202 `{ "job": "<id>", "status": "running" }` |
 | `GET /jobs/<id>` | yes | `{ "job": "<id>", "status": "running" \| "done" \| "error", "error": null }` |
+| `DELETE /jobs/<id>` | yes | Cancels a running job, or deletes a finished one and its file. `{ "job": "<id>", "status": "deleted" }` |
 | `GET /jobs/<id>/file` | yes | the MP4 (409 while it is not ready) |
 | `POST /studio/check` | yes | free dry run: how the request was understood, with `notes` on anything guessed. Makes no video |
 
 The key goes in the header `X-Render-Key`. Problems come back as `{ "error": "what to fix" }`: 400 bad request, 401 wrong key, 404 unknown job, 429 too many, 503 a setting is missing on the server.
 
 Good to know:
+- When a job is `done`, the answer also has `file_name`, `script` (the narration), `caption`, `notes`, `seconds` and `elevenlabs_characters`.
 - One video is made at a time. Waiting jobs also say `running`.
 - Sending the identical request while it is still running returns the same job, so a retry costs nothing extra.
 - Error text is at most 400 characters, so it fits in a Notion field.
@@ -23,7 +25,7 @@ Good to know:
 
 Everything comes from the request. The studio has no topic or brand of its own. Working examples: `samples/studio-request.json` (uses the `paanokung` preset) and `samples/studio-request-explainer.json` (an ad for a made-up shop, no preset).
 
-Only `file_name` and `scenes` are required.
+Only `file_name` and `scenes` are required. The full JSON Schema is `samples/studio-request.schema.json`.
 
 | Field | Default | Notes |
 |---|---|---|
@@ -39,6 +41,8 @@ Only `file_name` and `scenes` are required.
 | `title_card` | none | `{ "text": "SALE: DAY 1", "say": "", "place": "sign", "seconds": 1.6 }`, or just the text. `place`: `sign`, `sari-sari store`, or `plain card` in the brand colour |
 | `ending` | none | One of the three shapes below |
 | `look` | `stickman` | `stickman`, `toy`, `block`, `toon`, `clay`, `comic`, `cinematic` |
+| `style` | | Another name for `look`. `blocky` means `toy` |
+| `caption` | made from the request | The post caption, returned unchanged in the finished job. Left out: the file name and ending words, because the studio uses no AI to write one |
 | `aspect`, `music` | `9:16`, `playful` | |
 | `brand` | none | `{ "name": "Bean Corner", "color": "#4a2c1a", "accent": "#ffc845" }`. Colours the captions, plain card and button |
 | `avoid_questions` | `false` | `true` refuses questions, "paano kung" and "what if" before the ending |
@@ -111,7 +115,7 @@ All are plain text, in English or simple Tagalog. Use the words below; anything 
 | `animation` | One short sentence per character, starting with the name: "Lola cooks, happy. Pako looks up, shocked." Actions: run, sprint, chase, walk in, walk away, wave, point, laugh, dance, celebrate, jump, hug, cook, yawn, think, nod, shake head, shrug, sit, look around/up/down/away, cover forehead, cower, faint, hold up, talk. Feelings: happy, excited, shocked, scared, sad, angry, worried, proud, shy, playful, sleepy, serious, bored. Things to hold: phone, list, bag, pan, ladle, letter, coffee, flowers, gift, book, photo |
 | `text` | `"PAKO: P50"` puts the words on that character's forehead (up to 40 characters). Anything else is a title, or the words on the sign when `shot` says "sign". `""` for none |
 
-Optional: `characters` (list of ids, to say exactly who is in the scene, up to 6) and `speaker` (a character id, for captions tinted to that character).
+Optional: `characters` (list of ids, to say exactly who is in the scene, up to 6) and `speaker` (a character id: that character says the line, and the captions take their colour). Give the character a `voice_id` for their own voice; otherwise the narrator voice is used.
 
 It cannot draw things outside these lists (a flood, a dinosaur, an explosion in the sky). The narration still tells them, but the picture shows the nearest place and characters.
 
