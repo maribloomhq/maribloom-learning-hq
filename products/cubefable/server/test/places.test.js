@@ -16,10 +16,18 @@ test('every new place draws with its actions', async () => {
     one({ set: 'filipino_kitchen', characters: [{ id: 'b', position: 'left', action: 'cook' }, { id: 'a', position: 'right', action: 'look_away', emotion: 'embarrassed' }], props: [{ name: 'stove', position: 'left' }] }),
     one({ set: 'bathroom', characters: [{ id: 'a', facing: 'away', forehead: { text: 'P50', at: 0.3 } }], camera: { shot: 'mirror', focus: 'a' } }),
     one({ set: 'barangay_house', characters: [{ id: 'a', position: 'hug_left', facing: 'right', action: 'hug', emotion: 'touched' }, { id: 'b', position: 'hug_right', facing: 'left', action: 'hug' }], camera: { shot: 'close_up', move: 'reveal', focus: 'a' }, on_screen_text: 'MAGKANO? 👇', text_at: 1 }),
+    one({ set: 'filipino_kitchen', lighting: 'golden_hour', characters: [{ id: 'a', position: 'hug_left', facing: 'right', action: 'hug_then_point', emotion: 'playful' }, { id: 'b', position: 'hug_right', facing: 'left', action: 'hug' }], camera: { shot: 'close_up', move: 'push_in', focus: 'a' }, lines: [{ text: 'A… wala.', say: 'Ey… wala.' }, { text: 'B… oo.' }], bubbles: [{ text: 'A) WALA 😇', at_line: 0 }, { text: 'B) MERON 😅', side: 'right', at_line: 1 }], on_screen_text: 'IKAW? A o B? 👇' }),
   ];
   for (const s of scenes) { assert.deepEqual(check(s), [], s.set); const jpg = await previewScene({ story: { cast, scenes: [s], style }, sceneId: 's1', at: 0.6, seed: 't', dir: '/nonexistent' }); assert.ok(jpg.length > 12000, `${s.set} ${jpg.length}`); }
 });
 test('the mirror shot is refused where there is no mirror', () => assert.match(check(one({ set: 'kitchen', characters: [{ id: 'a' }], camera: { shot: 'mirror', focus: 'a' } })).join(), /needs set bathroom/));
+test('a respelled line keeps its captions and must match word for word', async () => {
+  const { timeline, lineRequest } = await import('../src/render/pipeline.js'), s = one({ set: 'stage', lines: [{ text: 'A… wala.', say: 'Ey… wala.' }] });
+  assert.equal(lineRequest(s.lines[0], { cast, style }).text, 'Ey… wala.');
+  const tl = timeline(s, [{ pcm: new Float32Array(24000), words: [{ text: 'Ey…', start: 0, end: 0.4 }, { text: 'wala.', start: 0.5, end: 0.9 }] }], { lead: 0, tail: 0 }); assert.deepEqual(tl.words.map((w) => w.text), ['A…', 'wala.']);
+  assert.match(check(one({ set: 'stage', lines: [{ text: 'A… wala.', say: 'Ey' }] })).join(), /same number of words/);
+  assert.match(check(one({ set: 'stage', bubbles: [{ text: 'A', at_line: 2 }] })).join(), /does not exist/);
+});
 test('music can change part way', () => {
   const at = (b, t) => b.subarray(44 + Math.round(t * 48000) * 4, 44 + Math.round((t + 0.5) * 48000) * 4), o = { length: 6, voices: [], fx: [], musicVolume: 0.5, seed: 'x' };
   const both = mix({ ...o, moods: [{ mood: 'playful', at: 0 }, { mood: 'none', at: 3 }] }); assert.ok(at(both, 1).some((v) => v)); assert.ok(at(both, 5).every((v) => !v));

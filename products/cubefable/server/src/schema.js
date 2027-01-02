@@ -74,6 +74,7 @@ export const sceneSchema = z.object({
   lines: z.array(z.object({
     speaker: z.string().max(32).default('narrator').describe('"narrator" or a character id'),
     text: z.string().min(1).max(320),
+    say: z.string().min(1).max(320).optional().describe('Only when the voice misreads something: the same line respelled for the voice, with the same number of words. Captions keep showing text'),
     pause_after: z.number().min(0).max(3).default(0.2),
     language: enumOf(Object.keys(C.LINE_LANGUAGES)).optional().describe('Only when this line is in a different language from the video'),
   }).strict()).max(6).default([]),
@@ -85,6 +86,11 @@ export const sceneSchema = z.object({
   }).strict()).max(6).default([]),
   effects: z.array(enumOf(C.EFFECTS)).max(3).default([]),
   on_screen_text: z.string().max(80).optional(),
+  bubbles: z.array(z.object({
+    text: z.string().min(1).max(48), side: z.enum(['left', 'right']).default('left'),
+    at: z.number().min(0).max(30).default(0).describe('Seconds from scene start, or from the start of a line when at_line is set'),
+    at_line: z.number().int().min(0).max(5).optional().describe('0-based index into lines'),
+  }).strict()).max(2).optional().describe('Big answer bubbles that bounce in on each side, for example choices A and B. Use shot close_up'),
   text_at: z.number().min(0).max(30).optional().describe('Seconds into the scene when on_screen_text appears'),
   music: enumOf(C.MUSIC).optional().describe('Change the music from this scene on, for example tender for an emotional ending'),
   transition: enumOf(C.TRANSITIONS).default('cut'),
@@ -158,8 +164,11 @@ export function checkStoryboard({ cast, scenes, style }, config, assets) {
     for (const k of [s.camera, ...(s.cuts ?? [])]) if (k.shot === 'insert' && !s.characters.find((c) => c.id === k.focus)?.holding) problems.push(`Scene "${s.id}": shot insert needs focus on a character who is holding something.`);
     s.lines.forEach((l, i) => {
       if (l.speaker !== 'narrator' && !ids.has(l.speaker)) problems.push(`Scene "${s.id}" line ${i} has unknown speaker "${l.speaker}".`);
+      if (l.say && l.say.trim().split(/\s+/).length !== l.text.trim().split(/\s+/).length) problems.push(`Scene "${s.id}" line ${i}: say must have the same number of words as text.`);
       if (!cleanText.test(l.text)) problems.push(`Scene "${s.id}" line ${i} has no speakable text.`);
     });
+    for (const x of s.bubbles ?? []) if (x.at_line !== undefined && x.at_line >= s.lines.length) problems.push(`Scene "${s.id}" times a bubble to line ${x.at_line}, which does not exist.`);
+    if (new Set((s.bubbles ?? []).map((b) => b.side)).size !== (s.bubbles ?? []).length) problems.push(`Scene "${s.id}" puts two bubbles on the same side.`);
     for (const x of s.sfx) if (x.at_line !== undefined && x.at_line >= s.lines.length) problems.push(`Scene "${s.id}" times "${x.name}" to line ${x.at_line}, which does not exist.`);
   }
   return problems;

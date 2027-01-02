@@ -33,8 +33,8 @@ export const LIGHTING = ['day', 'sunset', 'dusk', 'golden_hour', 'dawn', 'night'
 export const WEATHER = ['none', 'rain', 'snow', 'fog', 'dust', 'embers', 'fireflies'];
 export const SHOTS = ['wide', 'full', 'medium', 'close_up', 'extreme_close_up', 'two_shot', 'over_shoulder', 'low_angle', 'high_angle', 'dutch', 'top_down', 'insert', 'mirror'];
 export const MOVES = ['static', 'push_in', 'pull_out', 'pan_left', 'pan_right', 'orbit_left', 'orbit_right', 'crane_up', 'crane_down', 'handheld', 'creep_in', 'snap_zoom', 'reveal'];
-export const EMOTIONS = ['neutral', 'happy', 'excited', 'sad', 'worried', 'scared', 'surprised', 'angry', 'smug', 'sleepy', 'determined', 'embarrassed', 'touched'];
-export const ACTIONS = ['idle', 'talk', 'walk_in_left', 'walk_in_right', 'walk_away', 'walk_forward', 'run', 'wave', 'point', 'think', 'nod', 'shake_head', 'jump', 'cower', 'dance', 'sit', 'look_around', 'look_up', 'reach', 'shrug', 'celebrate', 'laugh', 'faint', 'creep', 'hold_up', 'offer', 'look_down', 'look_away', 'hug', 'cook', 'hide_forehead', 'run_left', 'run_right', 'hide_run_left', 'hide_run_right'];
+export const EMOTIONS = ['neutral', 'happy', 'excited', 'sad', 'worried', 'scared', 'surprised', 'angry', 'smug', 'sleepy', 'determined', 'embarrassed', 'touched', 'playful'];
+export const ACTIONS = ['idle', 'talk', 'walk_in_left', 'walk_in_right', 'walk_away', 'walk_forward', 'run', 'wave', 'point', 'think', 'nod', 'shake_head', 'jump', 'cower', 'dance', 'sit', 'look_around', 'look_up', 'reach', 'shrug', 'celebrate', 'laugh', 'faint', 'creep', 'hold_up', 'offer', 'look_down', 'look_away', 'hug', 'hug_then_point', 'cook', 'hide_forehead', 'run_left', 'run_right', 'hide_run_left', 'hide_run_right'];
 /** Things a character can carry in the right hand. Shot `insert` is a close-up of it. */
 export const ITEMS = ['cupcake', 'cupcakes', 'envelope', 'letter', 'photo', 'phone', 'coffee', 'flowers', 'gift', 'book', 'parcel', 'list'];
 export const POSITIONS = ['far_left', 'left', 'center', 'right', 'far_right', 'back_left', 'back_center', 'back_right', 'front_left', 'front_right', 'hug_left', 'hug_right'];

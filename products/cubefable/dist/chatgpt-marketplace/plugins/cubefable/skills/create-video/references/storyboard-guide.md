@@ -79,6 +79,8 @@ Set `style.look`. Any style suits any genre.
 - Hug: two characters at `hug_left` (facing right) and `hug_right` (facing left), both with action `hug`. Cooking: action `cook` plus prop `stove` in the same position.
 - Chase: actions `run_left`, `run_right`, and `hide_run_left` or `hide_run_right` to run covering the forehead. The camera follows the focused runner.
 - `music` on a scene changes the music from there on. Move `reveal` starts close and ends wide. `text_at` delays on_screen_text.
+- Ending that asks for comments: `bubbles` pops in two answers, one on each side, each timed with `at_line`. Use `close_up` on one character, emotion `playful`, and action `hug_then_point` after a hug. Add sfx `pop` with the same `at_line`.
+- If the voice misreads a word or a single letter, respell the line in `say` with the same number of words. Captions keep showing `text`.
 - `holding` puts a small object in the character's hand (cupcake, envelope, letter, photo, phone and others). If the story depends on an object, give it an `insert` shot, as the scene camera or as a cut, with `focus` on the holder.
 - Seated pair: give both `sit`, put a `chair` at each position, and use `high_angle`.
 - `facing` turns the body: use `camera` for most lines, `left` or `right` for a glance, `away` to show what someone sees.

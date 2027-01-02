@@ -587,15 +587,15 @@
   },
   {
    "id": "s7",
-   "set": "barangay_house",
+   "set": "filipino_kitchen",
    "lighting": "golden_hour",
    "characters": [
     {
      "id": "pako",
      "position": "hug_left",
-     "action": "hug",
+     "action": "hug_then_point",
      "facing": "right",
-     "emotion": "happy",
+     "emotion": "playful",
      "forehead": {
       "text": "UTANG NA LOOB: HINDI MABILANG",
       "at": 0
@@ -615,19 +615,61 @@
    ],
    "camera": {
     "shot": "close_up",
-    "move": "reveal",
-    "focus": "group",
-    "intensity": 1
+    "move": "push_in",
+    "focus": "pako",
+    "intensity": 0.45
    },
-   "on_screen_text": "MAGKANO ANG NASA NOO MO? 👇",
-   "text_at": 2.1,
+   "cuts": [],
+   "on_screen_text": "IKAW, ANO ANG NASA NOO MO? A o B? 👇",
+   "text_at": 1.5,
+   "bubbles": [
+    {
+     "text": "A) P0 - MALINIS AKO 😇",
+     "side": "left",
+     "at": 0,
+     "at_line": 1
+    },
+    {
+     "text": "B) HUWAG NA NATING PAG-USAPAN 😅",
+     "side": "right",
+     "at": 0,
+     "at_line": 2
+    }
+   ],
    "lines": [
     {
-     "text": "Ikaw… magkano ang nasa noo mo?",
+     "text": "Ikaw… ano ang lalabas sa noo mo?",
+     "pause_after": 0.15
+    },
+    {
+     "text": "A… wala akong utang.",
+     "say": "Ey… wala akong utang.",
+     "pause_after": 0.12
+    },
+    {
+     "text": "O B… huwag na nating pag-usapan.",
+     "say": "O, Bii… huwag na nating pag-usapan.",
+     "pause_after": 0.15
+    },
+    {
+     "text": "I-comment mo… at i-tag mo ang may utang sa'yo!",
      "pause_after": 0.5
     }
    ],
-   "min_duration": 4.3,
+   "sfx": [
+    {
+     "name": "pop",
+     "at": 0,
+     "at_line": 1,
+     "volume": 0.9
+    },
+    {
+     "name": "pop",
+     "at": 0,
+     "at_line": 2,
+     "volume": 0.9
+    }
+   ],
    "transition": "fade_out"
   }
  ]

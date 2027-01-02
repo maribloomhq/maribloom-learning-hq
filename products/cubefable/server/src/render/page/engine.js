@@ -85,12 +85,13 @@ function aim(T) { // camera solver: picks framing from who is on screen, then ap
   let ly = { wide: topY * 0.62, full: topY * 0.5, medium: head - 0.34, close_up: head - 0.2, extreme_close_up: head - 0.02, two_shot: head - 0.42, over_shoulder: head - 0.3, low_angle: head - 0.35, high_angle: head - 0.55, dutch: head - 0.28, top_down: 0.7, insert: head, mirror: head - 0.16 }[shot];
   if (!how.big && set.length) ly += { close_up: 0.03, extreme_close_up: -0.03, medium: 0.02 }[shot] ?? 0;
   if (job.scene.on_screen_text && !SIGNS.has(job.scene.set) && move !== 'reveal' && ['medium', 'close_up', 'two_shot', 'low_angle', 'dutch'].includes(shot)) { v *= 1.16; ly += v * 0.09; } // headroom for the title
+  if (job.scene.bubbles?.length && subj) { v = Math.max(2.72, 1.5 / ASPECT); ly = head + (ASPECT < 0.9 ? 0.13 : 0.1) * v / 2.72; } // the face sits below the bubbles
   const tray = job.scene.picture?.layout === 'inset', side = ASPECT > 1.2; if (tray && !side) { v *= 1.3; ly += v * 0.15; } // leave room for the framed picture
   let d = v / VK, az = { medium: 0.14, close_up: 0.1, dutch: 0.3, low_angle: -0.16, wide: 0.06, mirror: 0.58 }[shot] ?? 0, el = { wide: 0.1, low_angle: -0.32, high_angle: 0.62, top_down: 1.12, full: 0.05 }[shot] ?? 0.03, roll = shot === 'dutch' ? 0.2 : 0;
   let tx = cx + (tray && side ? v * ASPECT * 0.1 : 0), tz = cz, px = 0, py = 0;
   if (shot === 'over_shoulder' && people.length > 1) { const a = subj ?? people[0], b = people.find((p) => p !== a); az = Math.atan2(b.x - a.x, b.z - a.z) * 0.74; const gap = Math.hypot(a.x - b.x, a.z - b.z); d = Math.max(gap + 2.5, d * 0.95); tx = lerp(a.x, b.x, 0.28); tz = lerp(a.z, b.z, 0.28); }
   if (job.scene.set === 'sari_sari_store' && !set.length) { ly = 1.82; az = 0; el = 0.02; v = Math.max(5.2, 3.3 / ASPECT); d = v / VK; }
-  if (subj && !['hug', 'look_away'].includes(subj.action) && !/run_/.test(subj.action) && ['close_up', 'extreme_close_up', 'medium'].includes(shot)) az += { left: -0.75, right: 0.75 }[subj.facing] ?? 0; // come round to see the face
+  if (subj && !['hug', 'look_away', 'hug_then_point'].includes(subj.action) && !/run_/.test(subj.action) && ['close_up', 'extreme_close_up', 'medium'].includes(shot)) az += { left: -0.75, right: 0.75 }[subj.facing] ?? 0; // come round to see the face
   let hand = 0.25, close = null; if (shot === 'insert' && subj?.rig.item) { close = subj.rig.item.children[0].localToWorld(new THREE.Vector3(0, 0.19, 0)); tx = close.x; ly = close.y; tz = close.z; if (subj.holding === 'cupcakes') v *= 1.5; d = v / VK; az = { left: -0.75, right: 0.75 }[subj.facing] ?? 0.08; el = 0.14; }
   switch (move) {
     case 'reveal': { const q = ease((t / dur - 0.24) / 0.76) * Math.min(1, k); d = lerp(d, Math.max(8.4, 5.4 / ASPECT) / VK, q); ly = lerp(ly, 1.75, q); tx = lerp(tx, 0, q); el = lerp(el, 0.1, q); break; }

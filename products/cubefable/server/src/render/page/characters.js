@@ -27,7 +27,7 @@ const FACES = { // brow lift, brow tilt (+ = worried), eye openness, pupil scale
   sad: [0.1, 0.75, 0.75, 1.05, -0.7, 0], worried: [0.3, 0.6, 1.02, 0.9, -0.35, 0], scared: [0.7, 0.6, 1.3, 0.55, -0.5, 0.35],
   surprised: [0.9, 0, 1.32, 0.8, 0, 0.6], angry: [-0.5, -0.8, 0.78, 0.85, -0.6, 0], smug: [0.1, -0.25, 0.62, 1, 0.6, 0],
   sleepy: [-0.1, 0.25, 0.32, 1, 0, 0], determined: [-0.35, -0.5, 0.85, 0.95, 0.05, 0],
-  embarrassed: [0.35, 0.6, 0.72, 1, -0.3, 0], touched: [0.3, 0.45, 0.3, 1, 0.85, 0],
+  playful: [0.05, -0.1, 0.95, 1, 0.95, 0], embarrassed: [0.35, 0.6, 0.72, 1, -0.3, 0], touched: [0.3, 0.45, 0.3, 1, 0.85, 0],
 };
 
 export function buildCharacter(spec, look) {
@@ -137,7 +137,7 @@ export function buildCharacter(spec, look) {
   const glowFace = robot || shadeKind;
   const fm = glowFace ? new THREE.MeshBasicMaterial({ map: tex, transparent: true }) : new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.55 });
   const plane = new THREE.Mesh(new THREE.PlaneGeometry(hw * 0.9, hh * 0.9), fm); plane.position.z = hd / 2 + (critter ? 0.066 : 0.008); plane.position.y = fy; head.add(plane);
-  let tag = null, lid = null;
+  let tag = null, lid = null, finger = null;
   let lastFace = '';
 
   function drawFace(emotion, t, mouth) {
@@ -224,6 +224,7 @@ export function buildCharacter(spec, look) {
       case 'run_left': case 'run_right': case 'hide_run_left': case 'hide_run_right': { walk(13, 0.95); P.dx = travel(action, t, dur); P.ry = action.endsWith('left') ? -0.85 : 0.85; P.tx = 0.16; P.y *= 1.7; P.eL = P.eR = 1.4; if (api.item) { P.aR = 2.35 + Math.sin(T * 11) * 0.3; P.eR = 0.3; } if (action.startsWith('hide')) { P.aL = P.aR = 2.15; P.eL = P.eR = 1.25; P.zL = P.zR = -0.42; } break; }
       case 'look_away': { const k = ease((t - dur * 0.42) / 0.3), s = base <= 0 ? 1 : -1; P.hy = s * 1.25 * k; P.hx = 0.1 * k; P.hz = s * 0.1 * k; P.aR = 0.25 * k; P.zR = 0.3 * k; P.eR = 0.5 * k; P.tz = s * 0.05 * k; break; }
       case 'hug': { const k = ease(t / 0.55), s = base <= 0 ? -1 : 1, q = Math.sin(T * 1.8) * 0.03; P.aL = P.aR = (spec.build === 'kid' ? 0.82 : 0.5) * k; P.eL = P.eR = 0.42 * k; P.zL = P.zR = -0.24 * k; P.hy = -s * 0.78 * k; P.hz = -s * 0.15 * k + q; P.tz = q; P.dx = s * 0.1 * k; break; }
+      case 'hug_then_point': { const k = ease(t / 0.3), o = ease((t - 0.95) / 0.45), p = easeOut((t - 1.55) / 0.3), s = base <= 0 ? -1 : 1, tap = p * Math.exp(-((t - 1.55) % 1.9) * 3) * Math.sin(((t - 1.55) % 1.9) * 14) * 0.14; P.ry = base * (1 - o); P.aR = lerp(0.82, 0.12, o) * k; P.eR = lerp(0.42, 0.25, o); P.zR = lerp(-0.24, 0.12, o); P.aL = lerp(0.82, 1.3 + tap, p) * k; P.eL = lerp(0.42, 0.85, p); P.zL = lerp(-0.24, 0.14, p); finger ??= box(arms[0].el, [0.13, 0.34, 0.13], [0.06, -armLen * 0.46 - 0.2, 0.05], skin, { r: 0.05, seg: 3 }); finger.scale.y = Math.max(0.01, p); finger.visible = p > 0.05; P.hy = -s * 0.78 * k * (1 - o); P.hz = -s * 0.15 * k * (1 - o) + o * (0.07 + Math.sin(T * 1.7) * 0.035); P.dx = s * 0.1 * (1 - o); break; }
       case 'cook': { P.aR = 1.15 + Math.sin(T * 4) * 0.1; P.eR = 0.75 + Math.cos(T * 4) * 0.1; P.zR = -0.12 + Math.sin(T * 4) * 0.14; P.aL = 0.75; P.eL = 1.1; P.zL = -0.1; P.hx = 0.05 + Math.sin(T * 2) * 0.02; break; }
       case 'hide_forehead': { const k = ease((t - dur * 0.3) / 0.28); P.aL = 2.5 * k; P.eL = 0.95 * k; P.zL = -0.3 * k; P.hx = 0.16 * k; P.hy = (k < 1 ? Math.sin(T * 9) * 0.3 * (1 - k) : Math.sin(T * 5) * 0.08); break; }
       case 'hold_up': P.aR = 1.75; P.eR = 0.65; P.zR = 0.05; break;
@@ -293,7 +294,7 @@ function boldFace(g, spec, { emotion, lift, tilt, open, m, curve, lookX, t, size
     else { g.save(); g.translate(x, ey); g.scale(size, size * 0.96); g.translate(-x, -ey); const h = 39 * open; g.fillStyle = ink; g.beginPath(); g.ellipse(x, ey, 25, h, 0, 0, 7); g.fill(); g.save(); g.clip(); g.fillStyle = spec.eye_color; g.globalAlpha = 0.75; g.beginPath(); g.ellipse(x, ey + h * 0.62, 21, h * 0.5, 0, 0, 7); g.fill(); g.restore(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x - 7, ey - h * 0.38, 8.5, 10.5, 0, 0, 7); g.fill(); g.beginPath(); g.arc(x + 9, ey + h * 0.36, 4, 0, 7); g.fill(); g.restore(); }
     if (emotion === 'embarrassed') { g.fillStyle = 'rgba(255,70,80,.42)'; g.beginPath(); g.ellipse(x + s * 38, ey + 72, 40, 22, 0, 0, 7); g.fill(); }
     if (emotion === 'touched' && s > 0) { g.fillStyle = 'rgba(110,200,255,.95)'; const d = Math.min(1, (t * 0.35) % 1.6); g.beginPath(); g.ellipse(x + 22, ey + 34 + d * 78, 11, 17, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 18, ey + 28 + d * 78, 4, 0, 7); g.fill(); }
-    g.save(); g.translate(x, ey - 64 - lift * 20 - (size - 1) * 22); g.rotate(s * (tilt * 0.42 - 0.02)); g.strokeStyle = spec.hair === 'none' || spec.kind === 'critter' ? '#3a2a22' : shade(spec.hair_color, -0.5); g.lineWidth = 11; g.lineCap = 'round'; g.beginPath(); g.moveTo(-26, 3); g.quadraticCurveTo(0, -7, 26, 3); g.stroke(); g.restore();
+    g.save(); g.translate(x, ey - 64 - (emotion === 'playful' ? (s > 0 ? 0.95 + 0.4 * Math.sin(t * 6) : -0.45) : lift) * (emotion === 'playful' ? 30 : 20) - (size - 1) * 22); g.rotate(s * (tilt * 0.42 - 0.02)); g.strokeStyle = spec.hair === 'none' || spec.kind === 'critter' ? '#3a2a22' : shade(spec.hair_color, -0.5); g.lineWidth = 11; g.lineCap = 'round'; g.beginPath(); g.moveTo(-26, 3); g.quadraticCurveTo(0, -7, 26, 3); g.stroke(); g.restore();
     if (emotion === 'sad') { g.fillStyle = 'rgba(120,200,255,.95)'; const d = (t * 0.7 + (s > 0 ? 0.4 : 0)) % 1; g.beginPath(); g.ellipse(x + s * 10, ey + 45 + d * 100, 9, 15, 0, 0, 7); g.fill(); }
   }
   const y = spec.kind === 'critter' ? 376 : 350; g.strokeStyle = ink; g.lineCap = 'round';

@@ -1,6 +1,6 @@
 import { cards } from './cards.js';
-import { clamp, easeOut, rng } from './util.js';
-import { capY, fontOf, inset, watermark, wrap } from './flat.js';
+import { clamp, easeOut, rng, shade } from './util.js';
+import { capY, fontOf, inset, watermark, wrap as wrapText } from './flat.js';
 /** Sets that paint on_screen_text on a sign instead. */
 export const SIGNS = new Set(['story_sign', 'sari_sari_store']);
 export function drawOverlay(g, job, t, flash) {
@@ -15,12 +15,22 @@ export function drawOverlay(g, job, t, flash) {
   if (sc.effects.includes('blackout') && dur - t < 0.45) black = 1;
   if (black) { g.fillStyle = `rgba(0,0,0,${black})`; g.fillRect(0, 0, W, H); }
   g.textBaseline = 'middle'; g.lineJoin = 'round';
-  if (sc.on_screen_text && !SIGNS.has(sc.set) && t >= (sc.text_at ?? 0)) title(g, sc.on_screen_text, t - (sc.text_at ?? 0), W, H, S, st);
+  if (sc.on_screen_text && !SIGNS.has(sc.set) && t >= (sc.text_at ?? 0)) title(g, sc.on_screen_text, t - (sc.text_at ?? 0), W, H, S, st, !!sc.bubbles?.length);
+  for (const b of sc.bubbles ?? []) bubble(g, b, t - b.at - (job.starts?.[b.at_line] ?? 0), W, H, S);
   caption(g, job, t, W, H, S, st);
 }
-function title(g, text, t, W, H, S, st) {
-  const k = easeOut(t / 0.4); let fs = 96 * S; g.font = fontOf(fs, 'Lilita'); g.textAlign = 'center'; let L = wrap(g, text, W * 0.82); while (L.some((l) => g.measureText(l).width > W * 0.84) && fs > 40 * S) { fs *= 0.92; g.font = fontOf(fs, 'Lilita'); L = wrap(g, text, W * 0.82); }
-  g.globalAlpha = k; L.forEach((l, i) => { const y = H * (H > W * 1.5 ? 0.145 : 0.13) + i * fs * 1.08 - (1 - k) * 40 * S; g.lineWidth = fs * 0.2; g.strokeStyle = '#14121c'; g.strokeText(l, W / 2, y); g.fillStyle = st.caption_accent; g.fillText(l, W / 2, y); }); g.globalAlpha = 1;
+/** A speech bubble that bounces in beside the character. */
+function bubble(g, { text, side }, t, W, H, S) {
+  if (t < 0) return; const left = side === 'left', k = 1 + Math.exp(-t * 7) * Math.sin(t * 19) * 0.45 - Math.exp(-t * 13), bw = Math.min(W * 0.478, 560 * S), cx = left ? W * 0.252 : W * 0.748, cy = H * (H > W * 1.2 ? 0.325 : 0.3);
+  let fs = 74 * S, L; for (; fs > 24 * S; fs *= 0.95) { g.font = fontOf(fs, 'Lilita'); L = wrapText(g, text, bw - 44 * S); if (L.length <= 3 && L.every((l) => g.measureText(l).width <= bw - 44 * S)) break; }
+  const lh = fs * 1.08, bh = L.length * lh + 52 * S, c = left ? '#18a86b' : '#f2643d'; g.save(); g.translate(cx, cy + Math.sin(t * 2.4 + (left ? 0 : 1.5)) * 6 * S); g.scale(Math.max(0.01, k), Math.max(0.01, k)); g.rotate(left ? -0.035 : 0.035);
+  const tail = (o) => { g.beginPath(); const s = left ? 1 : -1; g.moveTo(s * 40 * S - o, bh / 2 - 12 * S); g.lineTo(s * 120 * S, bh / 2 + 52 * S + o); g.lineTo(s * 125 * S + o, bh / 2 - 12 * S); g.closePath(); g.fill(); }, body = (o) => { g.beginPath(); g.roundRect(-bw / 2 - o, -bh / 2 - o, bw + o * 2, bh + o * 2, 46 * S + o); g.fill(); };
+  g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 24 * S; g.shadowOffsetY = 10 * S; g.fillStyle = c; body(9 * S); g.shadowColor = 'transparent'; tail(9 * S); g.fillStyle = '#ffffff'; tail(0); body(0);
+  g.fillStyle = shade(c, -0.25); g.textAlign = 'center'; L.forEach((l, i) => g.fillText(l, 0, (i - (L.length - 1) / 2) * lh + fs * 0.04)); g.restore();
+}
+function title(g, text, t, W, H, S, st, tight) { // tight: answer bubbles sit underneath, so break after sentences and stay higher
+  const k = easeOut(t / 0.4); let fs = (tight ? 88 : 96) * S; const wrap = (c, x, w) => (tight ? x.split(/(?<=[?!.])\s+(?=[\p{L}\p{N}])/u) : [x]).flatMap((q) => wrapText(c, q, w)); g.font = fontOf(fs, 'Lilita'); g.textAlign = 'center'; let L = wrap(g, text, W * 0.82); while (L.some((l) => g.measureText(l).width > W * 0.84) && fs > 40 * S) { fs *= 0.92; g.font = fontOf(fs, 'Lilita'); L = wrap(g, text, W * 0.82); }
+  g.globalAlpha = k; L.forEach((l, i) => { const y = H * (tight ? 0.085 : H > W * 1.5 ? 0.145 : 0.13) + i * fs * 1.08 - (1 - k) * 40 * S; g.lineWidth = fs * 0.2; g.strokeStyle = '#14121c'; g.strokeText(l, W / 2, y); g.fillStyle = st.caption_accent; g.fillText(l, W / 2, y); }); g.globalAlpha = 1;
 }
 function caption(g, job, t, W, H, S, st) {
   if (st.caption_style === 'word') return oneWord(g, job, t, W, H, S, st);
