@@ -1,7 +1,7 @@
 import { THREE, clamp, lerp, ease, easeOut, wob, rng, box, setRound } from './util.js';
 import { drawFlat, finish } from './flat.js';
 import { buildCharacter } from './characters.js';
-import { buildSet, prop } from './sets.js';
+import { buildSet, prop, item } from './sets.js';
 import { drawOverlay } from './overlay.js';
 
 const SPOT = { far_left: [-1.75, -0.4], left: [-0.72, 0], center: [0, 0], right: [0.72, 0], far_right: [1.75, -0.4], back_left: [-1.35, -2], back_center: [0, -2.3], back_right: [1.35, -2], front_left: [-1.15, 1.05], front_right: [1.15, 1.05] };
@@ -25,8 +25,8 @@ window.loadScene = async (job) => {
   if (FLAT.has(job.scene.set)) { cur = { job, flat: true, scene: new THREE.Scene(), shots: shotList(job) }; return true; }
   const how = LOOK[job.style.look]; setRound(how.round ?? 1);
   const sc = job.scene, scene = new THREE.Scene(), env = buildSet(scene, sc.set, sc.lighting, job.seed + sc.set, sc.on_screen_text);
-  const people = sc.characters.map((c, i) => { const spec = job.cast.find((k) => k.id === c.id), rig = buildCharacter(spec, job.style.look); scene.add(rig.root); let [x, z] = SPOT[c.position]; if (sc.set === 'hallway') x = clamp(x, -1.15, 1.15); return { ...c, spec, rig, x, z, phase: i * 1.37 }; });
-  for (const p of sc.props) { let [x, z] = SPOT[p.position]; if (people.some((q) => q.position === p.position)) { x += x >= 0 ? 0.85 : -0.85; z -= 0.5; } const n = scene.children.length; prop(scene, p.name, x, z, p.text); if (p.position.startsWith('front')) for (const o of scene.children.slice(n)) o.userData.front = true; }
+  const people = sc.characters.map((c, i) => { const spec = job.cast.find((k) => k.id === c.id), rig = buildCharacter(spec, job.style.look); scene.add(rig.root); if (c.holding) { rig.item = new THREE.Group(); rig.item.position.set(0, rig.handY - 0.02, 0.17); const q = new THREE.Group(); q.position.y = 0.04; rig.item.add(q); item(q, c.holding); rig.hand.add(rig.item); } let [x, z] = SPOT[c.position]; if (sc.set === 'hallway') x = clamp(x, -1.15, 1.15); return { ...c, spec, rig, x, z, phase: i * 1.37 }; });
+  for (const p of sc.props) { let [x, z] = SPOT[p.position]; const seat = p.name === 'chair' && people.find((q) => q.position === p.position && q.action === 'sit'); if (seat) z = seat.z - 0.06; else if (people.some((q) => q.position === p.position)) { x += x >= 0 ? 0.85 : -0.85; z -= 0.5; } const n = scene.children.length; prop(scene, p.name, x, z, p.text); if (p.position.startsWith('front')) for (const o of scene.children.slice(n)) o.userData.front = true; }
   cur = { job, how, scene, env, people, points: weather(scene, sc, job.seed), lights: [] };
   scene.traverse((o) => { if (o.isPointLight) cur.lights.push(o); });
   R.toneMapping = how.vivid ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping; // neutral keeps colours strong
@@ -75,11 +75,11 @@ function aim(T) { // camera solver: picks framing from who is on screen, then ap
   const subj = people.find((p) => p.id === focus), set = subj ? [subj] : people, settle = (p) => (p.action === 'walk_away' ? -0.4 * dur * 0.75 : p.action === 'creep' ? 0.5 : 0);
   const xs = set.map((p) => p.x), cx = set.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : 0, cz = set.length ? set.reduce((a, p) => a + p.z + settle(p), 0) / set.length : -0.5;
   const head = set.length ? Math.max(...set.map((p) => p.rig.headY * (p.action === 'sit' ? 0.82 : 1))) : 1.3, topY = set.length ? Math.max(...set.map((p) => p.rig.height)) : 1.8, span = set.length ? Math.max(...xs) - Math.min(...xs) + (set.length > 1 ? 1.55 : 1.35) : 1.5;
-  let v = { wide: 6, full: 3.9, medium: 2.95, close_up: 2.15, extreme_close_up: 1.4, two_shot: 3.2, over_shoulder: 2.9, low_angle: 3.2, high_angle: 3.8, dutch: 2.8, top_down: 4.8 }[shot];
+  let v = { wide: 6, full: 3.9, medium: 2.95, close_up: 2.15, extreme_close_up: 1.4, two_shot: 3.2, over_shoulder: 2.9, low_angle: 3.2, high_angle: 3.8, dutch: 2.8, top_down: 4.8, insert: 1.02 }[shot];
   v *= lerp(1, { close_up: how.big ? 1 : 0.92, extreme_close_up: 0.95, medium: how.big ? 0.98 : 0.8, over_shoulder: 0.82 }[shot] ?? 0.76, wide); // landscape frames are short, so move in
   if (!how.big && set.length) v *= { close_up: 0.76, extreme_close_up: 0.84, medium: 0.8, dutch: 0.8, low_angle: 0.85 }[shot] ?? 1; // smaller heads, so move in
-  if (!['extreme_close_up', 'close_up', 'over_shoulder'].includes(shot) || set.length > 1) v = Math.max(v, span / ASPECT);
-  let ly = { wide: topY * 0.62, full: topY * 0.5, medium: head - 0.34, close_up: head - 0.2, extreme_close_up: head - 0.02, two_shot: head - 0.42, over_shoulder: head - 0.3, low_angle: head - 0.35, high_angle: head - 0.55, dutch: head - 0.28, top_down: 0.7 }[shot];
+  if (!['extreme_close_up', 'close_up', 'over_shoulder', 'insert'].includes(shot) || set.length > 1) v = Math.max(v, span / ASPECT);
+  let ly = { wide: topY * 0.62, full: topY * 0.5, medium: head - 0.34, close_up: head - 0.2, extreme_close_up: head - 0.02, two_shot: head - 0.42, over_shoulder: head - 0.3, low_angle: head - 0.35, high_angle: head - 0.55, dutch: head - 0.28, top_down: 0.7, insert: head }[shot];
   if (!how.big && set.length) ly += { close_up: 0.03, extreme_close_up: -0.03, medium: 0.02 }[shot] ?? 0;
   if (job.scene.on_screen_text && job.scene.set !== 'story_sign' && ['medium', 'close_up', 'two_shot', 'low_angle', 'dutch'].includes(shot)) { v *= 1.16; ly += v * 0.09; } // headroom for the title
   const tray = job.scene.picture?.layout === 'inset', side = ASPECT > 1.2; if (tray && !side) { v *= 1.3; ly += v * 0.15; } // leave room for the framed picture
@@ -87,7 +87,7 @@ function aim(T) { // camera solver: picks framing from who is on screen, then ap
   let tx = cx + (tray && side ? v * ASPECT * 0.1 : 0), tz = cz, px = 0, py = 0;
   if (shot === 'over_shoulder' && people.length > 1) { const a = subj ?? people[0], b = people.find((p) => p !== a); az = Math.atan2(b.x - a.x, b.z - a.z) * 0.74; const gap = Math.hypot(a.x - b.x, a.z - b.z); d = Math.max(gap + 2.5, d * 0.95); tx = lerp(a.x, b.x, 0.28); tz = lerp(a.z, b.z, 0.28); }
   if (subj && ['close_up', 'extreme_close_up', 'medium'].includes(shot)) az += { left: -0.75, right: 0.75 }[subj.facing] ?? 0; // come round to see the face
-  let hand = 0.25;
+  let hand = 0.25, close = null; if (shot === 'insert' && subj?.rig.item) { close = subj.rig.item.children[0].localToWorld(new THREE.Vector3(0, 0.19, 0)); tx = close.x; ly = close.y; tz = close.z; if (subj.holding === 'cupcakes') v *= 1.5; d = v / VK; az = { left: -0.75, right: 0.75 }[subj.facing] ?? 0.08; el = 0.14; }
   switch (move) {
     case 'push_in': d *= 1 - 0.24 * k * e; break; case 'pull_out': d *= 1 - 0.2 * k * (1 - e); break; case 'creep_in': d *= 1 - 0.13 * k * (t / dur); hand = 0.7; break;
     case 'pan_left': px = lerp(0.55, -0.55, e) * k; break; case 'pan_right': px = lerp(-0.55, 0.55, e) * k; break;
@@ -123,7 +123,7 @@ function frame(i) {
   drawOverlay(og, job, real, flash);
 }
 const feel = (p, t) => cur.shots.filter((s) => s.emotion && s.focus === p.id && t >= s.from).at(-1)?.emotion ?? p.emotion;
-const CLOSE = new Set(['close_up', 'extreme_close_up', 'medium', 'low_angle', 'dutch']);
+const CLOSE = new Set(['insert', 'close_up', 'extreme_close_up', 'medium', 'low_angle', 'dutch']);
 let soft;
 /** Close shots in some looks get a soft background: the set is drawn small and blurred, then people are drawn sharp on top. */
 function paint(scene, cam, t) {

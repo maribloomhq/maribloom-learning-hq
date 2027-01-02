@@ -83,6 +83,7 @@ export function buildCharacter(spec, look) {
     case 'spiky': cap(0.16); back(0.45); { const r = rng(spec.id); for (let i = 0; i < 9; i++) box(head, [0.2, 0.34, 0.2], [-hw * 0.4 + (i % 3) * hw * 0.4, hh / 2 + 0.07, -hd * 0.34 + Math.floor(i / 3) * hd * 0.36], H, { r: 0.05, rot: [0.5 - Math.floor(i / 3) * 0.1, 0, 0.35 - (i % 3) * 0.35 + r() * 0.2] }); } break;
     case 'curly': { const r = rng(spec.id); for (let i = 0; i < 30; i++) { const a = r() * 6.28, u = r(); const x = Math.cos(a) * hw * 0.5 * Math.sqrt(u), z = Math.sin(a) * hd * 0.5 * Math.sqrt(u); box(head, [0.27, 0.25, 0.27], [x, hh / 2 + 0.06 - u * 0.1 + r() * 0.06, z], H, { r: 0.1, seg: 2, rot: [r(), r(), r()] }); } for (const s of [-1, 1]) for (let i = 0; i < 3; i++) box(head, [0.22, 0.24, 0.24], [s * hw * 0.5, 0.26 - i * 0.18, -0.06 - i * 0.07], H, { r: 0.09, seg: 2, rot: [i, i, 0] }); back(0.82); } break;
     case 'ponytail': cap(); back(0.45); box(head, [0.2, 0.16, 0.2], [0, hh * 0.32, -hd / 2 - 0.13], acc, { r: 0.05 }); box(head, [0.26, 0.72, 0.22], [0, -0.06, -hd / 2 - 0.26], H, { r: 0.09, seg: 2, rot: [0.25, 0, 0] }); box(head, [hw * 0.8, 0.14, 0.12], [0.06, hh * 0.41, hd / 2], H, { ...hr, rot: [0, 0, -0.1] }); break;
+    case 'helmet': box(head, [hw * 1.2, hh * 0.5, hd * 1.2], [0, hh * 0.47, -0.03], acc, { r: 0.2, seg: 4 }); box(head, [hw * 1.16, hh * 0.7, hd * 0.7], [0, hh * 0.15, -hd * 0.27], acc, { r: 0.12, seg: 3 }); box(head, [hw * 1.22, 0.1, hd * 1.22], [0, hh * 0.27, -0.03], shade(acc, -0.35), { r: 0.04 }); box(head, [hw * 1.0, 0.13, 0.1], [0, hh * 0.44, hd * 0.58], '#20242e', { r: 0.03 }); box(head, [0.2, 0.1, hd * 1.0], [0, hh * 0.72, -0.03], '#ffffff', { r: 0.06, seg: 2 }); break;
     case 'cap': box(head, [hw * 1.08, 0.26, hd * 1.08], [0, hh / 2 - 0.01, 0], acc, { r: 0.1, seg: 3 }); box(head, [hw * 0.8, 0.06, 0.34], [0, hh / 2 - 0.1, hd / 2 + 0.17], shade(acc, -0.15), { r: 0.03 }); back(0.5); break;
     case 'beanie': box(head, [hw * 1.08, 0.3, hd * 1.08], [0, hh / 2 + 0.02, 0], acc, { r: 0.13, seg: 3 }); box(head, [hw * 1.12, 0.12, hd * 1.12], [0, hh / 2 - 0.12, 0], shade(acc, -0.2), { r: 0.05 }); box(head, [0.2, 0.18, 0.2], [0, hh / 2 + 0.24, 0], '#f4f1ea', { r: 0.08, seg: 2 }); back(0.55); break;
     case 'hood': box(head, [hw * 1.16, 0.2, hd * 1.14], [0, hh / 2 + 0.01, -0.03], top, { r: 0.09, seg: 2 }); box(head, [hw * 1.14, hh * 0.98, 0.2], [0, 0, -hd / 2], top, { r: 0.08 }); for (const s of [-1, 1]) box(head, [0.14, hh * 0.98, hd * 0.95], [s * (hw / 2 + 0.03), 0, -0.05], top, { r: 0.06 }); break;
@@ -173,6 +174,7 @@ export function buildCharacter(spec, look) {
     const T = t + phase, breathe = Math.sin(T * 2.1) * 0.012; P.y = 0; P.hz = wob(T * 0.55, phase) * 0.03; P.aL += breathe; P.aR -= breathe;
     const walk = (sp, amp = 0.62) => { const s = Math.sin(T * sp); P.lL = s * amp; P.lR = -s * amp; P.aL = -s * amp * 0.9; P.aR = s * amp * 0.9; P.eL = P.eR = 0.45; P.y = Math.abs(Math.cos(T * sp)) * 0.05; P.tz = s * 0.03; };
     if (speaking) { const s = Math.sin(T * 5.1), q = Math.sin(T * 3.3 + 1); P.hx = mouth * 0.07; P.hz += s * 0.03; P.aR = 0.45 + q * 0.25; P.eR = 1.25 + s * 0.3; P.aL = 0.25 - q * 0.18; P.eL = 0.9 - s * 0.25; }
+    const rest = api.item && !['offer', 'hold_up', 'wave', 'point', 'think', 'reach'].includes(action); // carry it in front of the chest
     const arrive = Math.min(dur * 0.55, 1.7), a = clamp(t / arrive);
     switch (action) {
       case 'walk_in_left': case 'walk_in_right': { const s = action === 'walk_in_left' ? -1 : 1; if (a < 1) { walk(9); P.dx = s * 3.1 * (1 - easeOut(a) * 0.3 - a * 0.7); P.ry = lerp(-s * 1.35, base, ease((a - 0.75) * 4)); } break; }
@@ -196,21 +198,26 @@ export function buildCharacter(spec, look) {
       case 'laugh': P.hx = -0.16 + Math.sin(T * 17) * 0.05; P.y = Math.abs(Math.sin(T * 8.5)) * 0.035; P.aR = 0.85; P.eR = 1.75; P.zR = -0.25; P.tx = -0.05; break;
       case 'faint': { const k = ease((t - dur * 0.3) / 0.7); P.fall = k; P.zL = P.zR = 0.2 + k * 1.1; break; }
       case 'creep': { const s = Math.sin(T * 1.6); P.aL = P.aR = 1.15 + s * 0.08; P.eL = P.eR = 0.55; P.tx = 0.14; P.hz = s * 0.14; P.dz = Math.min(t * 0.22, 1.1); P.lL = Math.sin(T * 2.2) * 0.2; P.lR = -P.lL; break; }
+      case 'offer': { const k = ease(t / 0.7); P.aR = 0.45 + 0.75 * k; P.eR = 0.9 - 0.65 * k; P.tx = 0.08 * k; break; }
+      case 'look_down': P.hx = 0.3 * ease(t / 0.5); break;
       case 'hold_up': P.aR = 1.75; P.eR = 0.65; P.zR = 0.05; break;
     }
     if (emotion === 'scared' && action === 'idle') { P.aL = P.aR = 0.6; P.eL = P.eR = 1.7; P.zL = P.zR = -0.15; P.dx += Math.sin(T * 34) * 0.008; }
     if (emotion === 'sad' && action === 'idle') { P.hx += 0.16; P.tx += 0.06; }
     if (lookAt !== null && Math.abs(P.hy) < 0.01) P.hy = clamp(lookAt - P.ry, -0.6, 0.6) * ease(t / 0.4);
+    if (rest) { P.aR = 0.72 + wob(T, 7) * 0.02; P.eR = 0.95; P.zR = -0.5; }
     if (face === 'away' && action !== 'walk_away') P.dz = -P.dz; // forward means the way the character faces
     root.position.set(x + P.dx, 0, z + P.dz); root.rotation.y = P.ry;
     body.position.y = P.y; body.rotation.x = -P.fall * 1.5; body.position.z = -P.fall * 0.2; if (P.fall) body.position.y = P.fall * 0.22;
     torso.rotation.set(P.tx, 0, P.tz); neck.rotation.set(P.hx - P.tx * 0.5, P.hy, P.hz);
     legs[0].rotation.x = P.lL; legs[1].rotation.x = P.lR;
     for (const [i, aa, zz, ee] of [[0, P.aL, P.zL, P.eL], [1, P.aR, P.zR, P.eR]]) { arms[i].sh.rotation.set(-aa, 0, arms[i].s * zz); arms[i].el.rotation.x = -ee; }
+    if (api.item) api.item.quaternion.copy(torso.quaternion).multiply(arms[1].sh.quaternion).multiply(arms[1].el.quaternion).invert(); // things stay upright
     torso.scale.y = 1 + breathe * 0.6;
     drawFace(emotion, T, mouth);
   }
-  return { root, head, hand: arms[1].el, handY: -armLen * 0.5, update, headY, height: headY + (hh / 2) * hs * B.s, scale: B.s };
+  const api = { root, head, hand: arms[1].el, handY: -armLen * 0.5, update, headY, height: headY + (hh / 2) * hs * B.s, scale: B.s, item: null };
+  return api;
 }
 
 // ---- parts used only by the bold look ----

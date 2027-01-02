@@ -12,11 +12,11 @@ import { mix, envelope } from './audio.js';
 import { openRenderer } from './browser.js';
 import { cards } from './page/cards.js';
 
-const ENGINE = 'e7'; // bump when drawing code changes so old clips are not reused
+const ENGINE = 'e8'; // bump when drawing code changes so old clips are not reused
 const gaps = (story) => (story.style.pace === 'fast' ? { lead: 0.06, tail: 0.1 } : { lead: 0.25, tail: 0.35 });
 const sha = (x) => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 40);
 
-export const lineRequest = (line, story) => { const c = story.cast.find((k) => k.id === line.speaker); const language = story.style.language; return c ? { text: line.text, voice: c.voice, speed: c.voice_speed, language } : { text: line.text, voice: story.style.narrator_voice, speed: story.style.narrator_speed, language }; };
+export const lineRequest = (line, story) => { const c = story.cast.find((k) => k.id === line.speaker); const language = line.language ?? story.style.language; return c ? { text: line.text, voice: c.voice, speed: c.voice_speed, language } : { text: line.text, voice: story.style.narrator_voice, speed: story.style.narrator_speed, language }; };
 export const frameSize = (story) => ASPECTS[story.style.aspect] ?? ASPECTS['9:16'];
 /** Uploaded pictures a scene needs, as data the drawing page can read. Files never change once uploaded. */
 export const assetFile = (dir, id) => path.join(dir, 'assets', `${path.basename(id)}.webp`);

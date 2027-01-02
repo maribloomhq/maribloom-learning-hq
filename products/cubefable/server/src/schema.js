@@ -63,6 +63,7 @@ export const sceneSchema = z.object({
     facing: enumOf(C.FACING).default('camera'),
     action: enumOf(C.ACTIONS).default('idle'),
     emotion: enumOf(C.EMOTIONS).default('neutral'),
+    holding: enumOf(C.ITEMS).optional().describe('Carried in the right hand. Show it with shot insert'),
   }).strict()).max(5).default([]),
   props: z.array(z.object({
     name: enumOf(C.PROPS),
@@ -73,6 +74,7 @@ export const sceneSchema = z.object({
     speaker: z.string().max(32).default('narrator').describe('"narrator" or a character id'),
     text: z.string().min(1).max(320),
     pause_after: z.number().min(0).max(3).default(0.2),
+    language: enumOf(Object.keys(C.LINE_LANGUAGES)).optional().describe('Only when this line is in a different language from the video'),
   }).strict()).max(6).default([]),
   sfx: z.array(z.object({
     name: enumOf(C.SFX),
@@ -148,6 +150,7 @@ export function checkStoryboard({ cast, scenes, style }, config, assets) {
     if (new Set(spots).size !== spots.length) problems.push(`Scene "${s.id}" puts two characters in the same position.`);
     if (s.camera.focus !== 'group' && !here.has(s.camera.focus)) problems.push(`Scene "${s.id}" focuses on "${s.camera.focus}", who is not in the scene.`);
     for (const k of s.cuts ?? []) if (k.focus !== 'group' && !here.has(k.focus)) problems.push(`Scene "${s.id}" has a cut to "${k.focus}", who is not in the scene.`);
+    for (const k of [s.camera, ...(s.cuts ?? [])]) if (k.shot === 'insert' && !s.characters.find((c) => c.id === k.focus)?.holding) problems.push(`Scene "${s.id}": shot insert needs focus on a character who is holding something.`);
     s.lines.forEach((l, i) => {
       if (l.speaker !== 'narrator' && !ids.has(l.speaker)) problems.push(`Scene "${s.id}" line ${i} has unknown speaker "${l.speaker}".`);
       if (!cleanText.test(l.text)) problems.push(`Scene "${s.id}" line ${i} has no speakable text.`);
@@ -159,14 +162,14 @@ export function checkStoryboard({ cast, scenes, style }, config, assets) {
 
 /** Spoken-time guess used before narration exists (about 2.6 words per second). */
 // Measured from the included voices: seconds = (letters x 0.069 + 0.38) x pace. Re-measure if the voices change.
-const PACE = { viral_narrator: 0.64, viral_deep: 0.65, viral_quick: 0.58, viral_bright: 0.68, kid_boy: 0.84, kid_girl: 0.88, tiny_squeak: 0.88, nightmare: 0.98, horror_whisper: 1.28, movie_trailer: 1.12, arena_announcer: 0.92, broken_radio: 1.05, robot: 1, old_wizard: 1.17, sea_captain: 0.91, narrator_warm: 0.89, narrator_bright: 0.9, narrator_calm: 0.92, narrator_deep: 1.01, narrator_grave: 1.03, youth_light: 1.31, youth_bold: 0.87, adult_gruff: 0.9, adult_crisp: 0.94, elder_soft: 1.07 };
-const LANG_PACE = { es: 1.15, fr: 0.85, it: 1, pt: 1.08, hi: 2.1 }; // measured the same way
+const PACE = { viral_narrator: 0.64, viral_deep: 0.65, viral_quick: 0.58, viral_bright: 0.68, kid_boy: 0.84, kid_girl: 0.88, tiny_squeak: 0.88, nightmare: 0.98, horror_whisper: 1.28, movie_trailer: 1.12, arena_announcer: 0.92, broken_radio: 1.05, robot: 1, old_wizard: 1.17, sea_captain: 0.91, narrator_warm: 0.89, narrator_bright: 0.9, narrator_calm: 0.92, narrator_deep: 1.01, narrator_grave: 1.03, youth_light: 1.31, youth_bold: 0.87, adult_gruff: 0.9, adult_crisp: 0.94, elder_soft: 1.07, elder_warm: 1.05 };
+const LANG_PACE = { es: 1.15, fr: 0.85, it: 1, pt: 1.08, hi: 2.1, fil: 1.1 }; // measured the same way
 const tempo = (voice, lang) => (LANG_PACE[lang] && C.VOICES[voice] ? LANG_PACE[lang] / (C.voiceIn(voice, C.VOICES[voice], lang).pace ?? 1) : PACE[voice] ?? 1);
 /** Expected length of a scene before its narration exists. */
 export function guessSceneSeconds(scene, story) {
   const said = scene.lines.reduce((n, l) => {
     const c = story?.cast.find((k) => k.id === l.speaker), voice = c ? c.voice : story?.style?.narrator_voice, speed = (c ? c.voice_speed : story?.style?.narrator_speed) || 1;
-    return n + ((l.text.match(/[\p{L}\p{N}]/gu) ?? []).length * 0.069 + 0.38) * tempo(voice, story?.style?.language) / speed + l.pause_after;
+    return n + ((l.text.match(/[\p{L}\p{N}]/gu) ?? []).length * 0.069 + 0.38) * tempo(voice, l.language ?? story?.style?.language) / speed + l.pause_after;
   }, 0);
   return Math.max(scene.min_duration, said + (scene.lines.length ? (story?.style?.pace === 'fast' ? 0.16 : 0.6) : 0));
 }

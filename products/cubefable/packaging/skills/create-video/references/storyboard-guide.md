@@ -46,6 +46,7 @@ Set `style.look`. Any style suits any genre.
 
 - Write every line, card and `on_screen_text` in `style.language`. Use natural phrasing for that audience, not a word-for-word translation.
 - Every included voice name works in every included language. Accents differ by language, so listen or ask the user to.
+- One line in another language: set `language` on that line. The speaker keeps their own voice. `fil` (Filipino) works this way for short lines; ask the user to listen to it.
 - Languages marked premium need premium voices for the narrator and every speaker.
 
 ## Scenes without a 3D set
@@ -71,6 +72,8 @@ Set `style.look`. Any style suits any genre.
 
 - `left` and `right` suit two people talking. `center` suits one. `back_center` puts something behind them.
 - Two characters in one scene need different positions.
+- `holding` puts a small object in the character's hand (cupcake, envelope, letter, photo, phone and others). If the story depends on an object, give it an `insert` shot, as the scene camera or as a cut, with `focus` on the holder.
+- Seated pair: give both `sit`, put a `chair` at each position, and use `high_angle`.
 - `facing` turns the body: use `camera` for most lines, `left` or `right` for a glance, `away` to show what someone sees.
 - With `facing: away`, a tall figure at `back_center` can still be seen over a small character at `center`.
 - Use `talk` or `idle` for the speaker. Arms and mouth move with the voice on their own.

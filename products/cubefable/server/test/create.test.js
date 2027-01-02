@@ -56,3 +56,9 @@ test('card and picture mistakes are explained', async () => {
   assert.match(await bad({ set: 'title_card' }), /needs card/); assert.match(await bad({ set: 'picture' }), /needs picture/); assert.match(await bad({ set: 'park', card: { headline: 'x' } }), /title_card/); assert.match(await bad({ set: 'title_card', card: { headline: 'x' }, characters: [{ id: 'pip' }] }), /cannot hold characters/);
   assert.deepEqual(Object.values(ASPECTS).every(([w, h]) => w % 2 === 0 && h % 2 === 0), true);
 });
+test('held things, insert shots and a line in another language', async () => {
+  const p = (await a.m.call('create_project', { title: 'h', genre: 'drama', idea: 'abc' })).data.project_id, save = async (who, line) => (await a.m.call('save_storyboard', { project_id: p, cast: H.cast, scenes: [{ id: 's1', set: 'park', camera: { shot: 'insert', focus: who.id }, characters: [who], lines: [line] }] })).error;
+  const who = H.cast[0].id, line = { text: 'May pangalan ba sa order?', language: 'fil' };
+  assert.equal(await save({ id: who, holding: 'envelope' }, line), null); assert.match(await save({ id: who }, line), /holding something/); assert.match(await save({ id: who, holding: 'envelope' }, { text: 'Hallo', language: 'de' }), /language/);
+  const { tagalog } = await import('../src/render/tts.js'); assert.equal(tagalog('May pangalan ba sa order'), 'maj paˈŋalan ba sa ˈoɾdeɾ'); assert.equal(voiceIn('elder_warm', VOICES.elder_warm, 'fil').id, VOICES.elder_warm.id);
+});

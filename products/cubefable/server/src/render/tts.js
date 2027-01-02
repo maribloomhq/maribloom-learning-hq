@@ -41,7 +41,17 @@ export function spoken(word) {
 }
 const fix = (p) => p.replace(/ʲ/g, 'j').replace(/r/g, 'ɹ').replace(/x/g, 'k').replace(/ɬ/g, 'l').replace(/[\u0303\u0329]/g, '');
 const lone = new Map();
-async function phones(text, lang) { const k = lang + text; if (!lone.has(k)) lone.set(k, lang.startsWith('en') ? fix((await phonemize(text, lang)).join(' ')).trim() : (await foreign([text], lang))[0]); return lone.get(k); }
+async function phones(text, lang) { const k = lang + text; if (!lone.has(k)) lone.set(k, lang === 'fil' ? tagalog(text) : lang.startsWith('en') ? fix((await phonemize(text, lang)).join(' ')).trim() : (await foreign([text], lang))[0]); return lone.get(k); }
+/** Filipino is spelled close to how it sounds, so a few rules cover it. Stress falls on the second-last syllable unless listed. */
+const FINAL = new Set('ako ikaw kayo kami anak po opo hindi ngayon ulan'.split(' '));
+export function tagalog(text) {
+  return text.toLowerCase().normalize('NFC').split(/\s+/).filter(Boolean).map((w) => {
+    if (w === 'ng') return 'nɐŋ'; if (w === 'mga') return 'mɐˈŋa';
+    const syl = w.replace(/ng/g, 'ŋ').replace(/[^a-zñŋ]/g, '').match(/[^aeiou]*[aeiou](?:[^aeiou]+$|[^aeiou](?=[^aeiou]))?/g) ?? [w], hit = syl.length === 1 ? -1 : FINAL.has(w) ? syl.length - 1 : syl.length - 2;
+    const ipa = (s) => s.replace(/ts/g, 'ʧ').replace(/dy/g, 'ʤ').replace(/sy/g, 'ʃ').replace(/ñ/g, 'nj').replace(/r/g, 'ɾ').replace(/g/g, 'ɡ').replace(/y/g, 'j').replace(/c/g, 'k');
+    return syl.map((s, i) => (i === hit ? 'ˈ' : '') + ipa(s)).join('');
+  }).join(' ');
+}
 const TIES = { 'a‍ɪ': 'I', 'a‍ʊ': 'W', 'd‍z': 'ʣ', 'd‍ʒ': 'ʤ', 'e‍ɪ': 'A', 'o‍ʊ': 'O', 's‍s': 'S', 't‍s': 'ʦ', 't‍ʃ': 'ʧ', 'ɔ‍ɪ': 'Y' };
 /** Other languages: several phrases in one run of the speech engine, one result per phrase. */
 async function foreign(list, lang) {
@@ -75,7 +85,7 @@ async function local(text, voiceId, speed, other) {
     const clean = (w) => (other ? w.replace(/’/g, "'").replace(/[^\p{L}\p{M}\p{N}'%€$£.,-]/gu, ' ').replace(/[.,-]+$/, '') : spoken(w).replace(/[^\p{L}\p{N}' ]/gu, ' ')).trim();
     const p = await phones(c.words.map(clean).join(' '), lang), groups = p.split(/\s+/), base = str.length;
     str += p;
-    const own = groups.length === c.words.length ? c.words.map(() => null) : other ? await foreign(c.words.map(clean), lang) : await Promise.all(c.words.map(async (w) => phones(clean(w), lang)));
+    const own = groups.length === c.words.length ? c.words.map(() => null) : other && other !== 'fil' ? await foreign(c.words.map(clean), lang) : await Promise.all(c.words.map(async (w) => phones(clean(w), lang)));
     const counts = own.map((o) => (o === null ? 1 : o.split(/\s+/).length));
     if (counts.reduce((a, b) => a + b, 0) === groups.length) { let q = base, g = 0; c.words.forEach((w, i) => { const n = groups.slice(g, (g += counts[i])).join(' ').length; spans.push([w, q, q + n]); q += n + 1; }); }
     else { const L = own.map((o) => Math.max(1, o.length)), sum = L.reduce((a, b) => a + b, 0); let q = base; c.words.forEach((w, i) => { const n = (L[i] / sum) * p.length; spans.push([w, q, q + n]); q += n; }); } // the phonemiser sometimes fuses words ("of the")
@@ -130,6 +140,7 @@ const FX = {
   radio: 'highpass=f=420,lowpass=f=2900,acrusher=bits=7:mix=0.45:mode=log:aa=1,vibrato=f=3.2:d=0.12,tremolo=f=7:d=0.25',
   robot: "afftfilt=real='hypot(re,im)*sin(0)':imag='hypot(re,im)*cos(0)':win_size=512:overlap=0.75,highpass=f=120,treble=g=4:f=3500",
   aged: 'vibrato=f=5.2:d=0.16,tremolo=f=5:d=0.2,aecho=0.9:0.5:60:0.2',
+  mature: 'vibrato=f=4.6:d=0.05,equalizer=f=2800:t=q:w=1:g=-2,bass=g=2:f=180',
   gravel: 'bass=g=4:f=120,tremolo=f=32:d=0.4,acompressor=threshold=0.1:ratio=3:makeup=1.5',
 };
 /** Pitch and effects for styled voices. Length stays the same, so word timings stay right. */

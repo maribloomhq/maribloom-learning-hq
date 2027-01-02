@@ -147,10 +147,30 @@ const build = {
   },
 };
 
+/** Small things for hands and table tops. Origin is the bottom centre. */
+export function item(g, name) {
+  const B = (d, p, c, o) => box(g, d, p, c, { r: 0.02, ...o }), cup = (x) => { B([0.2, 0.17, 0.2], [x, 0.09, 0], '#e8a05c', { r: 0.03 }); for (let i = -2; i < 3; i++) B([0.016, 0.16, 0.01], [x + i * 0.042, 0.09, 0.1], '#c47a3c', { r: 0.003 }); B([0.27, 0.11, 0.27], [x, 0.21, 0], '#ff9ec0', { r: 0.05, seg: 3 }); B([0.19, 0.1, 0.19], [x, 0.29, 0], '#ffb6d0', { r: 0.045, seg: 3 }); B([0.1, 0.08, 0.1], [x, 0.36, 0], '#ffd0e0', { r: 0.035, seg: 3 }); B([0.07, 0.07, 0.07], [x, 0.42, 0], '#e0304a', { r: 0.033, seg: 4 }); for (const [a, b, c] of [[-0.09, 0.05, '#fff3a0'], [0.07, 0.02, '#8fe0ff'], [0.0, -0.03, '#ffffff'], [-0.02, 0.07, '#a0f0b0']]) B([0.035, 0.014, 0.014], [x + a, 0.25 + b, 0.13], c, { r: 0.005 }); };
+  const sheet = (w, h, draw) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: canvasTex(512, Math.round((512 * h) / w), draw), roughness: 0.9 })); m.position.set(0, h / 2, 0.013); g.add(m); };
+  switch (name) {
+    case 'cupcake': cup(0); break;
+    case 'cupcakes': B([0.66, 0.05, 0.36], [0, 0.02, 0], '#f4ead6'); for (const k of [-0.16, 0.16]) { const n = g.children.length; cup(k); for (const o of g.children.slice(n)) o.position.y += 0.045; } break;
+    case 'envelope': B([0.46, 0.31, 0.02], [0, 0.155, 0], '#f3e3c0'); sheet(0.45, 0.3, (c, w, h) => { c.fillStyle = '#f6e8c8'; c.fillRect(0, 0, w, h); c.strokeStyle = '#c9ab78'; c.lineWidth = 7; c.beginPath(); c.moveTo(0, 0); c.lineTo(w / 2, h * 0.58); c.lineTo(w, 0); c.stroke(); c.lineWidth = 4; c.strokeRect(3, 3, w - 6, h - 6); c.fillStyle = '#c8384a'; c.beginPath(); c.arc(w / 2, h * 0.56, 36, 0, 7); c.fill(); c.fillStyle = '#ef8a94'; c.font = '44px sans-serif'; c.textAlign = 'center'; c.fillText('♥', w / 2, h * 0.56 + 16); }); break;
+    case 'letter': B([0.36, 0.46, 0.012], [0, 0.23, 0], '#fbf4e0', { r: 0.005 }); sheet(0.35, 0.45, (c, w, h) => { c.fillStyle = '#fdf6e4'; c.fillRect(0, 0, w, h); c.strokeStyle = '#4a5678'; c.lineWidth = 7; c.lineCap = 'round'; for (let l = 0; l < 5; l++) { c.beginPath(); const y = h * (0.22 + l * 0.14), e = w * (l === 4 ? 0.5 : 0.86); for (let x = w * 0.13; x < e; x += 7) c.lineTo(x, y + Math.sin(x * 0.17 + l) * 13 + Math.sin(x * 0.43) * 7); c.stroke(); } }); break;
+    case 'photo': B([0.36, 0.42, 0.016], [0, 0.21, 0], '#ffffff', { r: 0.005 }); sheet(0.35, 0.41, (c, w, h) => { c.fillStyle = '#fffdf6'; c.fillRect(0, 0, w, h); c.fillStyle = '#efe4cc'; c.fillRect(w * 0.08, h * 0.07, w * 0.84, h * 0.72); }); break; // seen from behind
+    case 'phone': B([0.2, 0.38, 0.03], [0, 0.19, 0], '#15161c', { r: 0.015 }); B([0.17, 0.33, 0.01], [0, 0.19, 0.016], '#8fe0ff', { glow: 1.1, r: 0.004 }); break;
+    case 'coffee': B([0.18, 0.28, 0.18], [0, 0.14, 0], '#ffffff', { r: 0.04 }); B([0.19, 0.12, 0.19], [0, 0.14, 0], '#b5683f', { r: 0.04 }); B([0.2, 0.05, 0.2], [0, 0.3, 0], '#3a2c26'); break;
+    case 'flowers': for (let i = 0; i < 7; i++) { const a = i * 0.9, d = i ? 0.11 : 0; B([0.02, 0.34, 0.02], [Math.cos(a) * d * 0.5, 0.17, Math.sin(a) * d * 0.5], '#4f9a55'); B([0.13, 0.11, 0.13], [Math.cos(a) * d, 0.37 + (i % 3) * 0.05, Math.sin(a) * d], ['#f0587a', '#ffd24c', '#ff9ec4', '#ffffff'][i % 4], { r: 0.045, seg: 2 }); } B([0.2, 0.2, 0.2], [0, 0.1, 0], '#e8f0f6'); break;
+    case 'gift': B([0.34, 0.28, 0.34], [0, 0.14, 0], '#d8504a'); B([0.06, 0.29, 0.35], [0, 0.145, 0], '#ffd35c'); B([0.35, 0.29, 0.06], [0, 0.145, 0], '#ffd35c'); for (const k of [-1, 1]) B([0.13, 0.08, 0.06], [k * 0.06, 0.32, 0], '#ffd35c', { rot: [0, 0, k * 0.4] }); break;
+    case 'book': B([0.3, 0.4, 0.07], [0, 0.2, 0], '#3f6fa8'); B([0.28, 0.37, 0.05], [0.014, 0.2, 0], '#fbf3d8', { r: 0.005 }); break;
+    case 'parcel': B([0.46, 0.32, 0.36], [0, 0.16, 0], '#c69a64'); B([0.08, 0.325, 0.365], [0, 0.162, 0], '#e0c08c', { r: 0.005 }); break;
+  }
+}
+
 export function prop(s, name, x, z, text) {
   const g = group(s, x, 0, z), B = (d, p, c, o) => box(g, d, p, c, o);
   switch (name) {
     case 'phone': B([0.5, 0.6, 0.5], [0, 0.3, 0], '#8a6748'); B([0.3, 0.03, 0.5], [0, 0.63, 0], '#15161c'); B([0.25, 0.03, 0.43], [0, 0.645, 0], '#8fe0ff', { glow: 1.3, r: 0.01 }); break;
+    case 'cupcake': case 'envelope': { B([0.62, 0.08, 0.62], [0, 0.72, 0], '#a8734a'); B([0.12, 0.7, 0.12], [0, 0.35, 0], '#7c5334'); const q = group(g, 0, 0.76, 0); item(q, name); q.scale.setScalar(1.25); if (name === 'envelope') q.rotation.x = -0.25; break; }
     case 'lantern': B([0.34, 0.07, 0.34], [0, 0.04, 0], '#33363e'); B([0.24, 0.34, 0.24], [0, 0.25, 0], '#ffc866', { glow: 1.8, cast: false }); B([0.34, 0.08, 0.34], [0, 0.46, 0], '#33363e'); B([0.16, 0.1, 0.05], [0, 0.55, 0], '#33363e'); pt(s, '#ffb050', 9, 6, x, 0.6, z + 0.35); break;
     case 'door': B([1.5, 2.7, 0.16], [0, 1.35, 0], '#efe3cc'); B([1.2, 2.45, 0.2], [0, 1.23, 0.02], '#a8433a'); for (const y of [0.7, 1.75]) B([0.8, 0.75, 0.05], [0, y, 0.12], '#8f372f'); B([0.12, 0.12, 0.14], [0.44, 1.15, 0.17], '#ffd35c'); break;
     case 'chest': B([0.95, 0.45, 0.6], [0, 0.23, 0], '#8a5a34'); B([1, 0.28, 0.65], [0, 0.58, 0], '#9a6740', { r: 0.1, seg: 2 }); for (const k of [-0.34, 0.34]) B([0.1, 0.72, 0.68], [k, 0.37, 0], '#e0b04c'); B([0.16, 0.2, 0.06], [0, 0.46, 0.33], '#ffd35c'); break;

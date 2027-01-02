@@ -30,7 +30,7 @@ It makes animation, text cards and moving pictures. It does not generate live-ac
 | Rendering engine | `server/src/render/` |
 | License dashboard | `/admin` on your site |
 | Asset license inventory | [ASSET-LICENSES.md](ASSET-LICENSES.md) |
-| Sample videos | `samples/`: `sunfold` (commercial), `cafe` (romance, Spanish), `star` (cinematic), `ice` (educational), `one-door` (story), `the-one-rule` (horror) |
+| Sample videos | `samples/`: `sunfold` (commercial), `cafe` (romance, Spanish), `star` (cinematic), `ice` (educational), `one-door` (story), `two-cupcakes` (drama, with a Filipino line), `the-one-rule` (horror) |
 | Hosting and launch steps | [OWNER-GUIDE.md](OWNER-GUIDE.md) |
 | Platform rules checked, with sources | [PLATFORM-NOTES.md](PLATFORM-NOTES.md) |
 

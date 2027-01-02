@@ -25,13 +25,15 @@ export const SETS = {
 };
 export const LIGHTING = ['day', 'sunset', 'dusk', 'golden_hour', 'dawn', 'night', 'moonlit', 'lamplight', 'storm', 'neon', 'red_alert', 'studio'];
 export const WEATHER = ['none', 'rain', 'snow', 'fog', 'dust', 'embers', 'fireflies'];
-export const SHOTS = ['wide', 'full', 'medium', 'close_up', 'extreme_close_up', 'two_shot', 'over_shoulder', 'low_angle', 'high_angle', 'dutch', 'top_down'];
+export const SHOTS = ['wide', 'full', 'medium', 'close_up', 'extreme_close_up', 'two_shot', 'over_shoulder', 'low_angle', 'high_angle', 'dutch', 'top_down', 'insert'];
 export const MOVES = ['static', 'push_in', 'pull_out', 'pan_left', 'pan_right', 'orbit_left', 'orbit_right', 'crane_up', 'crane_down', 'handheld', 'creep_in', 'snap_zoom'];
 export const EMOTIONS = ['neutral', 'happy', 'excited', 'sad', 'worried', 'scared', 'surprised', 'angry', 'smug', 'sleepy', 'determined'];
-export const ACTIONS = ['idle', 'talk', 'walk_in_left', 'walk_in_right', 'walk_away', 'walk_forward', 'run', 'wave', 'point', 'think', 'nod', 'shake_head', 'jump', 'cower', 'dance', 'sit', 'look_around', 'look_up', 'reach', 'shrug', 'celebrate', 'laugh', 'faint', 'creep', 'hold_up'];
+export const ACTIONS = ['idle', 'talk', 'walk_in_left', 'walk_in_right', 'walk_away', 'walk_forward', 'run', 'wave', 'point', 'think', 'nod', 'shake_head', 'jump', 'cower', 'dance', 'sit', 'look_around', 'look_up', 'reach', 'shrug', 'celebrate', 'laugh', 'faint', 'creep', 'hold_up', 'offer', 'look_down'];
+/** Things a character can carry in the right hand. Shot `insert` is a close-up of it. */
+export const ITEMS = ['cupcake', 'cupcakes', 'envelope', 'letter', 'photo', 'phone', 'coffee', 'flowers', 'gift', 'book', 'parcel'];
 export const POSITIONS = ['far_left', 'left', 'center', 'right', 'far_right', 'back_left', 'back_center', 'back_right', 'front_left', 'front_right'];
 export const FACING = ['camera', 'left', 'right', 'away'];
-export const PROPS = ['phone', 'lantern', 'door', 'chest', 'table', 'chair', 'tree', 'car', 'sign', 'gift', 'book', 'tv', 'bed', 'note', 'cake', 'clock', 'mirror', 'telescope', 'robot_toy', 'campfire', 'globe', 'plant', 'box', 'flowers', 'coffee', 'laptop', 'shopping_bag'];
+export const PROPS = ['phone', 'lantern', 'door', 'chest', 'table', 'chair', 'tree', 'car', 'sign', 'gift', 'book', 'tv', 'bed', 'note', 'cake', 'clock', 'mirror', 'telescope', 'robot_toy', 'campfire', 'globe', 'plant', 'box', 'flowers', 'coffee', 'laptop', 'shopping_bag', 'cupcake', 'envelope'];
 export const TRANSITIONS = ['cut', 'fade_in', 'fade_out', 'fade_both', 'flash', 'glitch'];
 export const EFFECTS = ['light_flicker', 'lightning', 'blackout', 'slow_dim', 'screen_shake', 'sparkles'];
 export const SFX = ['whoosh', 'impact', 'boom', 'riser', 'heartbeat', 'door_creak', 'door_slam', 'footsteps', 'knock', 'wind', 'rain', 'thunder', 'static', 'glitch', 'ding', 'pop', 'boing', 'record_scratch', 'sad_trombone', 'drumroll', 'rimshot', 'phone_buzz', 'clock_tick', 'crickets', 'birds', 'chime', 'typing', 'whisper_noise', 'success', 'fail_buzz'];
@@ -57,9 +59,13 @@ export const LANGUAGES = {
   hi: { name: 'Hindi', espeak: 'hi', f: 'hf_alpha', m: 'hm_omega' },
   de: { name: 'German', premium: true }, nl: { name: 'Dutch', premium: true }, pl: { name: 'Polish', premium: true }, sv: { name: 'Swedish', premium: true }, tr: { name: 'Turkish', premium: true }, id: { name: 'Indonesian', premium: true },
 };
+/** Extra languages for single lines inside a video in another language. The speaker keeps their own voice. */
+export const LINE_LANGUAGES = { fil: 'Filipino (Tagalog), for short lines', ...Object.fromEntries(Object.entries(LANGUAGES).filter(([, L]) => !L.premium).map(([k, L]) => [k, L.name])) };
+
 /** The same named voice in another language: a native speaker of that language with this voice's pitch, pace and effects. */
 export function voiceIn(name, v, lang = 'en') {
-  const L = LANGUAGES[lang]; if (!v || lang === 'en' || v.provider !== 'local' || !L?.espeak) return v;
+  const L = LANGUAGES[lang]; if (v?.provider === 'local' && lang === 'fil') return { ...v, lang, pace: +((v.pace ?? 1) * 0.9).toFixed(3) }; // a little slower reads clearer
+  if (!v || lang === 'en' || v.provider !== 'local' || !L?.espeak) return v;
   const man = v.id[1] === 'm', shift = v.pitch ? 1 : 1 + (([...name].reduce((n, c) => n + c.charCodeAt(0), 0) % 5) - 2) * 0.03; // keeps same-base voices apart
   const pitch = +((v.pitch ?? 1) * shift * (man ? L.lower ?? 1 : 1)).toFixed(3);
   return { ...v, id: man ? L.m : L.f, lang, pitch: pitch === 1 ? undefined : pitch, pace: +(1 + ((v.pace ?? 1) - 1) * 0.5).toFixed(3) };
@@ -70,7 +76,7 @@ export const CAPTION_STYLES = ['word', 'pop', 'clean', 'eerie'];
 export const CHARACTER = {
   kinds: ['person', 'robot', 'critter', 'shade'],
   builds: ['kid', 'average', 'tall', 'broad'],
-  hair: ['none', 'short', 'shaggy', 'flame', 'bob', 'long', 'bun', 'spiky', 'curly', 'ponytail', 'cap', 'beanie', 'hood'],
+  hair: ['none', 'short', 'shaggy', 'flame', 'bob', 'long', 'bun', 'spiky', 'curly', 'ponytail', 'cap', 'beanie', 'hood', 'helmet'],
   outfits: ['tee', 'hoodie', 'dress', 'suit', 'coat', 'overalls', 'uniform'],
   accessories: ['glasses', 'backpack', 'scarf', 'headphones', 'crown', 'bow', 'moustache', 'beard', 'satchel', 'badge', 'antenna'],
   patterns: ['none', 'stripes', 'striped_sleeves', 'checks', 'flames', 'dots', 'varsity'],
@@ -105,6 +111,7 @@ export const VOICES = {
   youth_bold: { provider: 'local', id: 'am_puck', about: 'Lively, cheeky, US, masculine' },
   adult_gruff: { provider: 'local', id: 'am_fenrir', about: 'Gruff, forceful, US, masculine' },
   adult_crisp: { provider: 'local', id: 'bf_isabella', about: 'Crisp, poised, UK, feminine' },
+  elder_warm: { provider: 'local', id: 'af_heart:0.5+bf_emma:0.5', pace: 0.9, pitch: 0.9, fx: 'mature', about: 'Gentle older woman' },
   elder_soft: { provider: 'local', id: 'bm_fable', about: 'Gentle, older-sounding, UK, masculine' },
 };
 

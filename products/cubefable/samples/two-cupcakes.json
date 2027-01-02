@@ -1,0 +1,605 @@
+{
+ "title": "Two Cupcakes",
+ "assets": {
+  "son": "media/cupcake-son.png",
+  "note": "media/cupcake-note.png"
+ },
+ "style": {
+  "look": "cinematic",
+  "aspect": "9:16",
+  "pace": "normal",
+  "caption_style": "clean",
+  "caption_accent": "#ffd9a0",
+  "narrator_voice": "narrator_warm",
+  "narrator_speed": 0.94,
+  "music": "tender",
+  "music_volume": 0.4,
+  "target_seconds": 50
+ },
+ "cast": [
+  {
+   "id": "rider",
+   "name": "Jun",
+   "build": "tall",
+   "skin": "#b97d52",
+   "hair": "helmet",
+   "hair_color": "#1c1512",
+   "outfit": "hoodie",
+   "top_color": "#2fa36b",
+   "bottom_color": "#2b3348",
+   "accent_color": "#f2c230",
+   "accessories": [
+    "backpack"
+   ],
+   "voice": "youth_bold"
+  },
+  {
+   "id": "lola",
+   "name": "Lola",
+   "build": "average",
+   "skin": "#c8946a",
+   "hair": "bun",
+   "hair_color": "#e4e2e6",
+   "outfit": "dress",
+   "top_color": "#a85a78",
+   "bottom_color": "#a85a78",
+   "accent_color": "#f7e3cf",
+   "pattern": "dots",
+   "accessories": [],
+   "voice": "elder_warm"
+  },
+  {
+   "id": "jun_home",
+   "name": "Jun",
+   "build": "tall",
+   "skin": "#b97d52",
+   "hair": "short",
+   "hair_color": "#1c1512",
+   "outfit": "hoodie",
+   "top_color": "#2fa36b",
+   "bottom_color": "#2b3348",
+   "accent_color": "#f2c230",
+   "accessories": [],
+   "voice": "youth_bold"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s1",
+   "set": "neighborhood",
+   "lighting": "dusk",
+   "camera": {
+    "shot": "medium",
+    "move": "creep_in",
+    "focus": "rider",
+    "intensity": 1
+   },
+   "cuts": [
+    {
+     "shot": "insert",
+     "move": "push_in",
+     "focus": "rider",
+     "intensity": 0.6
+    }
+   ],
+   "characters": [
+    {
+     "id": "rider",
+     "position": "center",
+     "action": "idle",
+     "emotion": "neutral",
+     "facing": "camera",
+     "holding": "envelope"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "The delivery rider almost threw away the little envelope.",
+     "pause_after": 0.35
+    }
+   ],
+   "sfx": [
+    {
+     "name": "wind",
+     "volume": 0.25
+    }
+   ],
+   "transition": "fade_in"
+  },
+  {
+   "id": "s2",
+   "set": "neighborhood",
+   "lighting": "golden_hour",
+   "camera": {
+    "shot": "two_shot",
+    "move": "push_in",
+    "focus": "group",
+    "intensity": 1
+   },
+   "cuts": [
+    {
+     "shot": "insert",
+     "move": "creep_in",
+     "focus": "rider",
+     "intensity": 1
+    }
+   ],
+   "characters": [
+    {
+     "id": "rider",
+     "position": "left",
+     "action": "offer",
+     "emotion": "happy",
+     "facing": "camera",
+     "holding": "cupcake"
+    },
+    {
+     "id": "lola",
+     "position": "right",
+     "action": "idle",
+     "emotion": "happy",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Every afternoon, an old woman ordered exactly one cupcake.",
+     "pause_after": 0.35
+    }
+   ],
+   "sfx": [
+    {
+     "name": "chime",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "set": "neighborhood",
+   "lighting": "golden_hour",
+   "camera": {
+    "shot": "two_shot",
+    "move": "orbit_left",
+    "focus": "group",
+    "intensity": 0.6
+   },
+   "characters": [
+    {
+     "id": "rider",
+     "position": "left",
+     "action": "idle",
+     "emotion": "neutral",
+     "facing": "camera"
+    },
+    {
+     "id": "lola",
+     "position": "right",
+     "action": "idle",
+     "emotion": "neutral",
+     "facing": "camera",
+     "holding": "cupcake"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Every afternoon, she asked him the same question.",
+     "pause_after": 0.35
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "set": "neighborhood",
+   "lighting": "golden_hour",
+   "camera": {
+    "shot": "close_up",
+    "move": "creep_in",
+    "focus": "lola",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "lola",
+     "position": "center",
+     "action": "idle",
+     "emotion": "worried",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "lola",
+     "text": "May pangalan ba sa order?",
+     "pause_after": 0.5,
+     "language": "fil"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "set": "neighborhood",
+   "lighting": "golden_hour",
+   "camera": {
+    "shot": "close_up",
+    "move": "static",
+    "focus": "rider",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "rider",
+     "position": "center",
+     "action": "shake_head",
+     "emotion": "neutral",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "He always shook his head.",
+     "pause_after": 0.35
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "set": "neighborhood",
+   "lighting": "night",
+   "weather": "rain",
+   "camera": {
+    "shot": "two_shot",
+    "move": "push_in",
+    "focus": "group",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "rider",
+     "position": "left",
+     "action": "idle",
+     "emotion": "worried",
+     "facing": "camera"
+    },
+    {
+     "id": "lola",
+     "position": "right",
+     "action": "idle",
+     "emotion": "sad",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "One rainy evening, he finally asked why.",
+     "pause_after": 0.5
+    }
+   ],
+   "sfx": [
+    {
+     "name": "rain",
+     "at": 0,
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "set": "living_room",
+   "lighting": "lamplight",
+   "camera": {
+    "shot": "medium",
+    "move": "creep_in",
+    "focus": "lola",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "lola",
+     "position": "center",
+     "action": "look_down",
+     "emotion": "sad",
+     "facing": "camera",
+     "holding": "photo"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "She opened a photograph of her son.",
+     "pause_after": 0.35
+    }
+   ],
+   "sfx": [
+    {
+     "name": "rain",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "set": "picture",
+   "picture": {
+    "asset": "son",
+    "layout": "full"
+   },
+   "camera": {
+    "shot": "full",
+    "move": "push_in",
+    "focus": "group",
+    "intensity": 0.7
+   },
+   "lines": [
+    {
+     "speaker": "lola",
+     "text": "He used to bring me one every Friday.",
+     "pause_after": 0.7
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "set": "neighborhood",
+   "lighting": "night",
+   "weather": "rain",
+   "camera": {
+    "shot": "medium",
+    "move": "creep_in",
+    "focus": "rider",
+    "intensity": 1
+   },
+   "cuts": [
+    {
+     "shot": "insert",
+     "move": "push_in",
+     "focus": "rider",
+     "intensity": 0.6
+    }
+   ],
+   "characters": [
+    {
+     "id": "rider",
+     "position": "center",
+     "action": "look_down",
+     "emotion": "sad",
+     "facing": "camera",
+     "holding": "envelope"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "The rider looked down at the envelope she had given him.",
+     "pause_after": 0.35
+    }
+   ],
+   "sfx": [
+    {
+     "name": "rain",
+     "at": 0,
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "set": "neighborhood",
+   "lighting": "night",
+   "weather": "rain",
+   "camera": {
+    "shot": "insert",
+    "move": "creep_in",
+    "focus": "rider",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "rider",
+     "position": "center",
+     "action": "look_down",
+     "emotion": "surprised",
+     "facing": "camera",
+     "holding": "letter"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Inside was a handwritten note.",
+     "pause_after": 0.35
+    }
+   ],
+   "sfx": [
+    {
+     "name": "rain",
+     "at": 0,
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "set": "picture",
+   "picture": {
+    "asset": "note",
+    "layout": "full"
+   },
+   "camera": {
+    "shot": "full",
+    "move": "push_in",
+    "focus": "group",
+    "intensity": 0.6
+   },
+   "lines": [
+    {
+     "speaker": "lola",
+     "text": "Thank you for staying a little longer today.",
+     "pause_after": 0.9
+    }
+   ],
+   "sfx": [
+    {
+     "name": "chime",
+     "at": 0.1,
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "set": "neighborhood",
+   "lighting": "golden_hour",
+   "camera": {
+    "shot": "full",
+    "move": "push_in",
+    "focus": "rider",
+    "intensity": 1
+   },
+   "cuts": [
+    {
+     "shot": "insert",
+     "move": "creep_in",
+     "focus": "rider",
+     "intensity": 1
+    }
+   ],
+   "characters": [
+    {
+     "id": "rider",
+     "position": "center",
+     "action": "walk_forward",
+     "emotion": "happy",
+     "facing": "camera",
+     "holding": "cupcakes"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "The next Friday, he arrived carrying two cupcakes.",
+     "pause_after": 0.35
+    }
+   ],
+   "sfx": [
+    {
+     "name": "birds",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "set": "living_room",
+   "lighting": "golden_hour",
+   "camera": {
+    "shot": "medium",
+    "move": "static",
+    "focus": "lola",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "lola",
+     "position": "center",
+     "action": "idle",
+     "emotion": "happy",
+     "facing": "camera",
+     "holding": "cupcake"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "One for her.",
+     "pause_after": 0.3
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "set": "living_room",
+   "lighting": "golden_hour",
+   "camera": {
+    "shot": "medium",
+    "move": "static",
+    "focus": "rider",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "rider",
+     "position": "center",
+     "action": "idle",
+     "emotion": "happy",
+     "facing": "camera",
+     "holding": "cupcake"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "One for himself.",
+     "pause_after": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "set": "living_room",
+   "lighting": "golden_hour",
+   "camera": {
+    "shot": "high_angle",
+    "move": "pull_out",
+    "focus": "group",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "lola",
+     "position": "left",
+     "action": "sit",
+     "emotion": "happy",
+     "facing": "camera",
+     "holding": "cupcake"
+    },
+    {
+     "id": "jun_home",
+     "position": "right",
+     "action": "sit",
+     "emotion": "happy",
+     "facing": "camera",
+     "holding": "cupcake"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "And this time,",
+     "pause_after": 0.45
+    },
+    {
+     "speaker": "narrator",
+     "text": "he stayed.",
+     "pause_after": 2
+    }
+   ],
+   "transition": "fade_out",
+   "props": [
+    {
+     "name": "chair",
+     "position": "left"
+    },
+    {
+     "name": "chair",
+     "position": "right"
+    }
+   ]
+  }
+ ]
+}
