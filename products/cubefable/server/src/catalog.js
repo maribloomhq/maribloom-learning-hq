@@ -46,8 +46,24 @@ export const CHARACTER = {
   ears: ['cat', 'bear', 'fox', 'bunny'],
 };
 
-// Kokoro-82M v1.0 voices (Apache-2.0 weights). Included in every plan.
+// Kokoro-82M v1.0 voices (Apache-2.0 weights). Included in every plan. Styled voices blend them ("a:0.6+b:0.4")
+// and then shape the sound with our own pitch, pace and effect settings, so they imitate no person or character.
 export const VOICES = {
+  viral_narrator: { provider: 'local', id: 'am_michael:0.6+am_fenrir:0.4', pace: 1.42, fx: 'studio', about: 'Fast, clear story narrator, masculine; the default for shorts' },
+  viral_deep: { provider: 'local', id: 'am_michael:0.6+am_fenrir:0.4', pace: 1.38, pitch: 0.9, fx: 'studio', about: 'The same narrator, deeper' },
+  viral_quick: { provider: 'local', id: 'am_puck:0.6+am_michael:0.4', pace: 1.5, pitch: 1.05, fx: 'studio', about: 'Very fast and energetic, masculine' },
+  viral_bright: { provider: 'local', id: 'af_heart:0.6+af_bella:0.4', pace: 1.3, fx: 'studio', about: 'Fast, clear story narrator, feminine' },
+  kid_boy: { provider: 'local', id: 'am_puck', pace: 1.05, pitch: 1.62, about: 'Cartoon kid, boyish' },
+  kid_girl: { provider: 'local', id: 'af_bella', pace: 1.05, pitch: 1.24, about: 'Cartoon kid, girlish' },
+  tiny_squeak: { provider: 'local', id: 'af_heart', pace: 1.05, pitch: 1.6, about: 'Tiny creature, very high' },
+  nightmare: { provider: 'local', id: 'am_fenrir', pace: 0.95, pitch: 0.7, fx: 'cavern', about: 'Monster, very deep with echo' },
+  horror_whisper: { provider: 'local', id: 'af_nicole', pace: 1.1, pitch: 0.95, fx: 'whisper', about: 'Breathy, close whisper for scares' },
+  movie_trailer: { provider: 'local', id: 'bm_george:0.5+am_michael:0.5', pace: 0.95, pitch: 0.82, fx: 'trailer', about: 'Deep, epic trailer voice' },
+  arena_announcer: { provider: 'local', id: 'am_fenrir', pace: 1.05, pitch: 0.96, fx: 'arena', about: 'Loud stadium announcer' },
+  broken_radio: { provider: 'local', id: 'bm_george', pace: 0.98, pitch: 0.92, fx: 'radio', about: 'Old distorted broadcast, unsettling' },
+  robot: { provider: 'local', id: 'am_michael', pace: 1.02, fx: 'robot', about: 'Flat machine voice' },
+  old_wizard: { provider: 'local', id: 'bm_fable', pace: 0.94, pitch: 0.88, fx: 'aged', about: 'Ancient, wise and wobbly' },
+  sea_captain: { provider: 'local', id: 'am_fenrir', pace: 0.98, pitch: 0.84, fx: 'gravel', about: 'Rough old sailor' },
   narrator_warm: { provider: 'local', id: 'af_heart', about: 'Warm adult narrator, US, feminine' },
   narrator_bright: { provider: 'local', id: 'af_bella', about: 'Bright, energetic, US, feminine' },
   narrator_calm: { provider: 'local', id: 'bf_emma', about: 'Calm, measured, UK, feminine' },
@@ -72,19 +88,19 @@ export const TEMPLATES = {
   horror: {
     summary: 'Slow-burn block-world horror that ends on a turn, not gore.',
     structure: ['Hook: one wrong detail (0-3s)', 'Ordinary rule or routine', 'The rule is broken', 'Evidence that someone is close', 'False relief', 'Reveal that changes the hook', 'Last image or line'],
-    defaults: { music: 'dread', caption_style: 'word', narrator_voice: 'narrator_grave', lighting: ['night', 'moonlit', 'lamplight', 'storm'], moves: ['creep_in', 'static', 'push_in', 'handheld'], sfx: ['heartbeat', 'door_creak', 'riser', 'wind', 'boom', 'knock'] },
+    defaults: { music: 'dread', caption_style: 'word', narrator_voice: 'viral_deep', lighting: ['night', 'moonlit', 'lamplight', 'storm'], moves: ['creep_in', 'static', 'push_in', 'handheld'], sfx: ['heartbeat', 'door_creak', 'riser', 'wind', 'boom', 'knock'] },
     guidance: 'Hold still shots longer than feels safe. Keep the threat as a shade at the back of frame before any close-up. Put silence (pause_after) before the reveal. Suggest, do not show injury.',
   },
   comedy: {
     summary: 'Fast escalation with a button line.',
     structure: ['Hook: absurd claim or problem', 'Character wants something simple', 'First fix makes it worse', 'Second fix makes it much worse', 'Deadpan beat', 'Button'],
-    defaults: { music: 'playful', caption_style: 'word', narrator_voice: 'narrator_bright', lighting: ['day', 'studio', 'golden_hour'], moves: ['snap_zoom', 'static', 'pan_right', 'push_in'], sfx: ['boing', 'record_scratch', 'pop', 'rimshot', 'sad_trombone', 'whoosh'] },
+    defaults: { music: 'playful', caption_style: 'word', narrator_voice: 'viral_quick', lighting: ['day', 'studio', 'golden_hour'], moves: ['snap_zoom', 'static', 'pan_right', 'push_in'], sfx: ['boing', 'record_scratch', 'pop', 'rimshot', 'sad_trombone', 'whoosh'] },
     guidance: 'Short lines. Cut on the reaction, not the joke. Use snap_zoom once or twice only, and let one scene sit in silence.',
   },
   drama: {
     summary: 'A small human moment with a real choice.',
     structure: ['Hook: a line that implies a history', 'What they want and why it is hard', 'The gesture that fails', 'The thing nobody said', 'The choice', 'Quiet aftermath'],
-    defaults: { music: 'tender', caption_style: 'word', narrator_voice: 'narrator_warm', lighting: ['golden_hour', 'dawn', 'lamplight', 'moonlit'], moves: ['push_in', 'orbit_left', 'crane_up', 'static'], sfx: ['rain', 'wind', 'clock_tick', 'chime'] },
+    defaults: { music: 'tender', caption_style: 'word', narrator_voice: 'viral_narrator', lighting: ['golden_hour', 'dawn', 'lamplight', 'moonlit'], moves: ['push_in', 'orbit_left', 'crane_up', 'static'], sfx: ['rain', 'wind', 'clock_tick', 'chime'] },
     guidance: 'Let faces carry it: medium and close_up. One move per scene, slow. Avoid explaining the feeling in narration when the action shows it.',
   },
   educational: {

@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { spawn } from 'node:child_process';
 import ort from 'onnxruntime-node';
 import { phonemize } from 'phonemizer';
 import { config } from '../config.js';
@@ -43,7 +44,10 @@ async function phones(text, lang) { const k = lang + text; if (!lone.has(k)) lon
 
 async function local(text, voiceId, speed) {
   const sess = await model(), lang = voiceId[0] === 'b' ? 'en-gb' : 'en-us';
-  if (!styles.has(voiceId)) { const b = fs.readFileSync(path.join(config.modelDir, `voices/${voiceId}.bin`)); styles.set(voiceId, new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length))); }
+  if (!styles.has(voiceId)) { // one voice, or a weighted blend such as "am_michael:0.6+am_fenrir:0.4"
+    let mixed; for (const part of voiceId.split('+')) { const [id, w = '1'] = part.split(':'), b = fs.readFileSync(path.join(config.modelDir, `voices/${id}.bin`)), s = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); mixed ??= new Float32Array(s.length); for (let i = 0; i < s.length; i++) mixed[i] += s[i] * Number(w); }
+    styles.set(voiceId, mixed);
+  }
   const shown = text.trim().split(/\s+/).filter(Boolean);
   // Split into chunks at punctuation so pauses are voiced and word timing cannot drift across them.
   const chunks = []; let cur = { words: [], end: '' };
@@ -105,17 +109,45 @@ function tidy({ pcm, words }) {
   return { pcm: out, words: ws };
 }
 
+const keyOf = (v, text, speed) => crypto.createHash('sha256').update(JSON.stringify(['t3', text, v.provider, v.id, speed, v.pace, v.pitch, v.fx && FX[v.fx], v.provider === 'elevenlabs' ? config.elevenLabsModel : ''])).digest('hex').slice(0, 40);
+const FX = {
+  studio: 'bass=g=3:f=130,equalizer=f=3200:t=q:w=1:g=3,acompressor=threshold=0.1:ratio=3:attack=5:release=80:makeup=1.6',
+  cavern: 'bass=g=5:f=90,aecho=0.8:0.7:70|140|230:0.4|0.28|0.18',
+  whisper: 'highpass=f=220,treble=g=5:f=5000,aecho=0.8:0.6:45|95:0.3|0.2',
+  trailer: 'bass=g=6:f=100,acompressor=threshold=0.08:ratio=5:attack=4:release=90:makeup=2,aecho=0.85:0.6:90|180:0.25|0.15',
+  arena: 'highpass=f=140,acompressor=threshold=0.06:ratio=6:makeup=2,aecho=0.8:0.7:110|220:0.35|0.2',
+  radio: 'highpass=f=420,lowpass=f=2900,acrusher=bits=7:mix=0.45:mode=log:aa=1,vibrato=f=3.2:d=0.12,tremolo=f=7:d=0.25',
+  robot: "afftfilt=real='hypot(re,im)*sin(0)':imag='hypot(re,im)*cos(0)':win_size=512:overlap=0.75,highpass=f=120,treble=g=4:f=3500",
+  aged: 'vibrato=f=5.2:d=0.16,tremolo=f=5:d=0.2,aecho=0.9:0.5:60:0.2',
+  gravel: 'bass=g=4:f=120,tremolo=f=32:d=0.4,acompressor=threshold=0.1:ratio=3:makeup=1.5',
+};
+/** Pitch and effects for styled voices. Length stays the same, so word timings stay right. */
+async function styled({ pcm, words }, { pitch = 1, fx }) {
+  const len = pcm.length + Math.round(RATE * (/aecho/.test(FX[fx] ?? '') ? 0.14 : 0));
+  const af = ['apad=pad_dur=0.4', ...(pitch === 1 ? [] : [`asetrate=${Math.round(RATE * pitch)}`, `aresample=${RATE}`, `atempo=${(1 / pitch).toFixed(5)}`]), ...(fx ? [FX[fx]] : [])].join(',');
+  const p = spawn(config.ffmpeg, ['-v', 'error', '-f', 'f32le', '-ar', String(RATE), '-ac', '1', '-i', '-', '-af', af, '-f', 'f32le', '-ar', String(RATE), '-ac', '1', '-']), got = []; let err = '';
+  p.stdout.on('data', (d) => got.push(d)); p.stderr.on('data', (d) => (err += d)); p.stdin.on('error', () => {});
+  const done = new Promise((ok, no) => { p.on('error', no); p.on('close', (c) => (c ? no(new Error(`Voice effect failed: ${err.slice(-300)}`)) : ok())); });
+  p.stdin.end(Buffer.from(pcm.buffer, pcm.byteOffset, pcm.byteLength)); await done;
+  const b = Buffer.concat(got), all = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + (b.length & ~3))), out = new Float32Array(len); out.set(all.subarray(0, len));
+  let e = 0, n = 0; for (const v of out) if (Math.abs(v) > 0.01) { e += v * v; n++; }
+  const g = Math.min(8, 0.13 / Math.sqrt(e / Math.max(1, n) || 1e-6)), fade = RATE * 0.05; // same loudness as every other voice
+  for (let i = 0; i < len; i++) out[i] = (Math.tanh(out[i] * g * 1.05) / 1.05) * Math.min(1, (len - i) / fade);
+  return { pcm: out, words };
+}
+
 export async function speak({ text, voice, speed }, cacheDir) {
   const v = voices(config)[voice]; if (!v) throw new Error(`Unknown voice "${voice}".`);
-  const key = crypto.createHash('sha256').update(JSON.stringify(['t2', text, v.provider, v.id, speed, v.provider === 'elevenlabs' ? config.elevenLabsModel : ''])).digest('hex').slice(0, 40), file = path.join(cacheDir, `${key}.json`), raw = path.join(cacheDir, `${key}.f32`);
+  const key = keyOf(v, text, speed), file = path.join(cacheDir, `${key}.json`), raw = path.join(cacheDir, `${key}.f32`);
   if (fs.existsSync(file) && fs.existsSync(raw)) { const b = fs.readFileSync(raw); return { key, cached: true, provider: v.provider, pcm: new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), ...JSON.parse(fs.readFileSync(file)) }; }
-  const r = tidy(await (v.provider === 'local' ? local : elevenlabs)(text, v.id, speed));
+  let r = tidy(await (v.provider === 'local' ? local : elevenlabs)(text, v.id, speed * (v.pace ?? 1)));
+  if (v.pitch || v.fx) r = await styled(r, v);
   fs.mkdirSync(cacheDir, { recursive: true }); fs.writeFileSync(raw, Buffer.from(r.pcm.buffer)); fs.writeFileSync(file, JSON.stringify({ words: r.words }));
   return { key, cached: false, provider: v.provider, ...r };
 }
 /** True when this exact narration already exists, so it will not be charged again. */
 export function isSpoken({ text, voice, speed }, cacheDir) {
   const v = voices(config)[voice]; if (!v) return false;
-  const key = crypto.createHash('sha256').update(JSON.stringify(['t2', text, v.provider, v.id, speed, v.provider === 'elevenlabs' ? config.elevenLabsModel : ''])).digest('hex').slice(0, 40);
+  const key = keyOf(v, text, speed);
   return fs.existsSync(path.join(cacheDir, `${key}.json`));
 }

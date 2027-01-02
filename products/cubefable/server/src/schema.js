@@ -76,8 +76,8 @@ export const sceneSchema = z.object({
 }).strict();
 
 export const styleSchema = z.object({
-  narrator_voice: z.string().max(60).default('narrator_warm'),
-  narrator_speed: z.number().min(0.7).max(1.3).default(1.05),
+  narrator_voice: z.string().max(60).default('viral_narrator'),
+  narrator_speed: z.number().min(0.7).max(1.3).default(1),
   music: enumOf(C.MUSIC).default('curious'),
   music_volume: z.number().min(0).max(1).default(0.35),
   caption_style: enumOf(C.CAPTION_STYLES).default('word'),
@@ -128,7 +128,7 @@ export function checkStoryboard({ cast, scenes, style }, config) {
 
 /** Spoken-time guess used before narration exists (about 2.6 words per second). */
 // Measured from the included voices: seconds = (letters x 0.069 + 0.38) x pace. Re-measure if the voices change.
-const PACE = { narrator_warm: 0.85, narrator_bright: 1.08, narrator_calm: 0.96, narrator_deep: 0.96, narrator_grave: 1.14, youth_light: 1.2, youth_bold: 0.93, adult_gruff: 0.88, adult_crisp: 1, elder_soft: 1.06 };
+const PACE = { viral_narrator: 0.64, viral_deep: 0.65, viral_quick: 0.58, viral_bright: 0.68, kid_boy: 0.84, kid_girl: 0.88, tiny_squeak: 0.88, nightmare: 0.98, horror_whisper: 1.28, movie_trailer: 1.12, arena_announcer: 0.92, broken_radio: 1.05, robot: 1, old_wizard: 1.17, sea_captain: 0.91, narrator_warm: 0.89, narrator_bright: 0.9, narrator_calm: 0.92, narrator_deep: 1.01, narrator_grave: 1.03, youth_light: 1.31, youth_bold: 0.87, adult_gruff: 0.9, adult_crisp: 0.94, elder_soft: 1.07 };
 /** Expected length of a scene before its narration exists. */
 export function guessSceneSeconds(scene, story) {
   const said = scene.lines.reduce((n, l) => {

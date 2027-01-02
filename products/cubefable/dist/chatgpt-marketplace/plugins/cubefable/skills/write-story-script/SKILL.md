@@ -12,7 +12,7 @@ Read the reference for the genre before writing, and only that one:
 
 1. If the user has no idea yet, offer three one-sentence ideas that differ in situation, not just in wording. Let them choose.
 2. Decide the turn first: what does the viewer believe at the start that is wrong or incomplete by the end? Write the last line, then the first.
-3. Draft to length: about 2.6 spoken words a second, so 65 to 75 words for 30 seconds.
+3. Draft to length: the fast `viral_` narrators fit 115 to 130 words in 30 seconds; calm narrators fit 75 to 85.
 4. Read it as speech. Cut any word the picture will show. Cut greetings and set-up before the first interesting fact.
 5. Check the test list below, fix what fails, then show the script with speaker names and an estimated length.
 

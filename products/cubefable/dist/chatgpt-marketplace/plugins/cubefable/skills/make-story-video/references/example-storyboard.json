@@ -3,8 +3,8 @@
  "template": "drama",
  "idea": "Every kid gets one door to revisit a single day.",
  "style": {
-  "narrator_voice": "narrator_deep",
-  "narrator_speed": 1.15,
+  "narrator_voice": "viral_narrator",
+  "narrator_speed": 1,
   "music": "tender",
   "music_volume": 0.3,
   "caption_style": "word",
@@ -26,7 +26,7 @@
    "bottom_color": "#26304d",
    "accent_color": "#fff2dc",
    "emblem": "bolt",
-   "voice": "youth_bold"
+   "voice": "kid_boy"
   },
   {
    "id": "posy",
@@ -42,7 +42,7 @@
    "accent_color": "#ffd84a",
    "pattern": "stripes",
    "emblem": "heart",
-   "voice": "narrator_bright"
+   "voice": "kid_girl"
   },
   {
    "id": "ace",
@@ -395,8 +395,15 @@
    },
    "characters": [
     {
+     "id": "kip",
+     "position": "left",
+     "action": "idle",
+     "emotion": "sad",
+     "facing": "camera"
+    },
+    {
      "id": "nan",
-     "position": "center",
+     "position": "right",
      "action": "wave",
      "emotion": "happy",
      "facing": "camera"
@@ -406,7 +413,20 @@
     {
      "speaker": "nan",
      "text": "You're up early, love.",
-     "pause_after": 0.15
+     "pause_after": 0.1
+    },
+    {
+     "speaker": "kip",
+     "text": "I missed you, Nan.",
+     "pause_after": 0.2
+    }
+   ],
+   "cuts": [
+    {
+     "shot": "close_up",
+     "move": "push_in",
+     "focus": "kip",
+     "emotion": "sad"
     }
    ]
   },

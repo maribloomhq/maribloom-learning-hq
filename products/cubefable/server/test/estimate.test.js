@@ -18,7 +18,7 @@ test('the fast sample is estimated within 10%, and its cast, cuts and ready-made
   const story = { cast: raw.cast.map((c) => characterSchema.parse(c)), scenes: raw.scenes.map((s) => sceneSchema.parse(s)), style: styleSchema.parse(raw.style) };
   assert.deepEqual(checkStoryboard(story, config), []);
   const s = story.scenes.reduce((n, x) => n + guessSceneSeconds(x, story), 0);
-  assert.ok(Math.abs(s / 27.04 - 1) < 0.1, `estimated ${s.toFixed(1)} s, real 27.0 s`);
+  assert.ok(Math.abs(s / 21.250000 - 1) < 0.1, `estimated ${s.toFixed(1)} s, real 21.25 s`);
   assert.deepEqual(checkStoryboard({ cast: PRESETS.slice(0, 24).map((p) => characterSchema.parse(p)), scenes: [], style: story.style }, config), []);
   story.scenes[1].cuts[0].focus = 'nan';
   assert.match(checkStoryboard(story, config).join(), /cut to "nan"/);

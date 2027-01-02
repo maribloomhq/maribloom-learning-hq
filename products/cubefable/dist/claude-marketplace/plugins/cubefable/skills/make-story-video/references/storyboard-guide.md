@@ -2,7 +2,7 @@
 
 ## Length and rhythm
 
-- Narration runs about 2.6 words a second. A 30 second video is 65 to 75 spoken words.
+- The `viral_` narrators speak about 4.3 words a second, so a 30 second video is 115 to 130 words. Calm narrators run about 2.8 words a second, or 75 to 85.
 - One sentence per scene, 2 to 5 seconds each. 8 to 11 scenes suit 30 seconds.
 - The picture should change about every 1.5 to 2 seconds. Use `cuts` for this: each adds another camera angle inside the scene while the voice keeps going. A 3 second scene wants one cut, a 5 second scene two.
 - `style.pace: fast` runs scenes straight into each other. Use `normal` for slow horror or lessons.
@@ -45,6 +45,13 @@ Alternate faces and bodies: `close_up`, then `medium` or `full`, then `close_up`
 - `facing` turns the body: use `camera` for most lines, `left` or `right` for a glance, `away` to show what someone sees.
 - With `facing: away`, a tall figure at `back_center` can still be seen over a small character at `center`.
 - Use `talk` or `idle` for the speaker. Arms and mouth move with the voice on their own.
+
+## Voices
+
+- Use one narrator throughout: `viral_narrator` by default, `viral_deep` for scary or sad stories, `viral_quick` for comedy.
+- Give kids `kid_boy` or `kid_girl`, small creatures `tiny_squeak`, robots `robot`.
+- Save `nightmare`, `horror_whisper`, `broken_radio` and `movie_trailer` for one or two short lines. They lose their effect when they narrate everything.
+- If the user asks for a real person's or a known character's voice, offer the closest listed type instead.
 
 ## Camera
 

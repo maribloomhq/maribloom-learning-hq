@@ -9,7 +9,7 @@ const REV = 'dd4401a9add81ac692d20e240d22ec9dda82cc29';
 const BASE = `https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/${REV}/`;
 const lockFile = new URL('./voices.lock.json', import.meta.url);
 const lock = fs.existsSync(lockFile) ? JSON.parse(fs.readFileSync(lockFile)) : {};
-const files = ['tokenizer.json', 'onnx/model_quantized.onnx', ...new Set(Object.values(VOICES).map((v) => `voices/${v.id}.bin`))];
+const files = ['tokenizer.json', 'onnx/model_quantized.onnx', ...new Set(Object.values(VOICES).flatMap((v) => v.id.split('+').map((p) => `voices/${p.split(':')[0]}.bin`)))];
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const record = process.argv.includes('--record');
 await Promise.all(files.map(async (f) => {
