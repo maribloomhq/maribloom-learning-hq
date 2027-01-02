@@ -53,7 +53,7 @@ function shotList(job) {
 function shorten(s, n, max, job) {
   if (n < 2) return [s]; const end = s.from + s.dur, at = [s.from], sc = job.scene, folk = sc.characters, sign = SIGNS.has(sc.set);
   for (let j = 1; j < n; j++) { const x = s.from + (s.dur * j) / n, w = job.words.map((q) => q.start).filter((q) => Math.abs(q - x) < Math.min(0.4, s.dur / n / 3) && q - at[j - 1] <= max && end - q <= (n - j) * max).sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0]; at.push(w ?? Math.max(x, end - (n - j) * max)); }
-  const fixed = !folk.length || sc.bubbles?.length || ['mirror', 'insert'].includes(s.shot) || folk.some((c) => /yawn_shock|show_off|wave_then_shy|tearful_hug|hug_then_point/.test(c.action));
+  const fixed = !folk.length || sc.bubbles?.length || ['mirror', 'insert'].includes(s.shot) || folk.some((c) => /yawn_shock|show_off|wave_then_shy|tearful_hug|hug_then_point/.test(c.action) || (job.style.look !== 'stickman' && c.forehead && /run|sprint|chase/.test(c.action))); // a runner seen from the side would lose forehead words in a close-up
   return at.map((from, j) => { const dur = (at[j + 1] ?? end) - from; if (!j) return { ...s, dur }; const base = { ...s, from, dur, move: 'creep_in', emotion: undefined, at: undefined };
     if (fixed || j % 2 === 0) return { ...base, punch: j % 2 ? (sign && !folk.length ? 1.22 : 0.8) : 0.9 };
     const other = folk.filter((c) => c.id !== s.focus), who = other.length ? other[(j >> 1) % other.length] : folk[0]; return { ...base, shot: /close_up/.test(s.shot) && who.id === s.focus ? 'medium' : 'close_up', move: 'push_in', intensity: 0.5, focus: who.id }; });
