@@ -34,7 +34,7 @@ export const WEATHER = ['none', 'rain', 'snow', 'fog', 'dust', 'embers', 'firefl
 export const SHOTS = ['wide', 'full', 'medium', 'close_up', 'extreme_close_up', 'two_shot', 'over_shoulder', 'low_angle', 'high_angle', 'dutch', 'top_down', 'insert', 'mirror'];
 export const MOVES = ['static', 'push_in', 'pull_out', 'pan_left', 'pan_right', 'orbit_left', 'orbit_right', 'crane_up', 'crane_down', 'handheld', 'creep_in', 'snap_zoom', 'reveal', 'rush_in', 'whip_pan', 'dolly_to'];
 export const EMOTIONS = ['neutral', 'happy', 'excited', 'sad', 'worried', 'scared', 'surprised', 'angry', 'smug', 'sleepy', 'determined', 'embarrassed', 'touched', 'playful', 'yawn', 'whistle', 'unimpressed', 'trembling', 'content'];
-export const ACTIONS = ['idle', 'talk', 'walk_in_left', 'walk_in_right', 'walk_away', 'walk_forward', 'run', 'wave', 'point', 'think', 'nod', 'shake_head', 'jump', 'cower', 'dance', 'sit', 'look_around', 'look_up', 'reach', 'shrug', 'celebrate', 'laugh', 'faint', 'creep', 'hold_up', 'offer', 'look_down', 'look_away', 'hug', 'hug_then_point', 'yawn_shock', 'show_off', 'wave_then_shy', 'sprint_right', 'sprint_left', 'tearful_hug', 'hug_pat', 'cook', 'hide_forehead', 'run_left', 'run_right', 'hide_run_left', 'hide_run_right'];
+export const ACTIONS = ['idle', 'talk', 'walk_in_left', 'walk_in_right', 'walk_away', 'walk_forward', 'run', 'wave', 'point', 'think', 'nod', 'shake_head', 'jump', 'cower', 'dance', 'sit', 'look_around', 'look_up', 'reach', 'shrug', 'celebrate', 'laugh', 'faint', 'creep', 'hold_up', 'offer', 'look_down', 'look_away', 'hug', 'hug_then_point', 'point_at_viewer', 'yawn_shock', 'show_off', 'wave_then_shy', 'sprint_right', 'sprint_left', 'tearful_hug', 'hug_pat', 'cook', 'hide_forehead', 'run_left', 'run_right', 'hide_run_left', 'hide_run_right'];
 /** Things a character can carry in the right hand. Shot `insert` is a close-up of it. */
 export const ITEMS = ['cupcake', 'cupcakes', 'envelope', 'letter', 'photo', 'phone', 'coffee', 'flowers', 'gift', 'book', 'parcel', 'list', 'long_list', 'bag', 'pan', 'ladle'];
 export const POSITIONS = ['far_left', 'left', 'center', 'right', 'far_right', 'back_left', 'back_center', 'back_right', 'front_left', 'front_right', 'hug_left', 'hug_right'];
@@ -127,8 +127,12 @@ export function voices(config) {
   const out = { ...VOICES };
   for (const [name, id] of Object.entries(config?.premiumVoices ?? {}))
     out[`premium_${name}`] = { provider: 'elevenlabs', id, about: `Premium voice "${name}" (uses extra credits)` };
+  for (const [name, id] of direct) Object.defineProperty(out, name, { value: { provider: 'elevenlabs', id, about: 'Voice given by id' } }); // usable by name, never listed
   return out;
 }
+const direct = new Map();
+/** Makes a raw ElevenLabs voice id usable for the owner's automation API. Returns its internal name. */
+export function directVoice(id) { direct.set(`id_${id}`, id); return `id_${id}`; }
 
 /** Genres. Each is a starting point; every default can be changed by the buyer. Horror is one optional preset. */
 export const GENRES = {

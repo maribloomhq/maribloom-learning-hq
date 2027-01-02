@@ -12,7 +12,9 @@ It needs a server that stays on, with a permanent disk. "Serverless" hosts will 
 4. Create your owner login: `docker compose exec studio npm run admin -- you@yourdomain.com "Your name"`. The password is shown once.
 5. Open `https://studio.yourdomain.com/healthz`. It should say `{"ok":true}`.
 
-The Docker files could not be built in the environment where this was made. Treat the first build as a test.
+The Docker image was built and started in testing, and made a video. `compose.yaml` with its HTTPS proxy has not been tried on a real domain.
+
+For Railway, and for making videos from n8n, follow [AUTOMATION-API.md](AUTOMATION-API.md).
 
 ## 2. Payments, in test mode
 

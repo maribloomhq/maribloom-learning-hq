@@ -105,7 +105,7 @@ export async function render({ story, seed, dir, outDir, force = [], onProgress 
   const wav = path.join(outDir, 'mix.wav'), list = path.join(outDir, 'list.txt'), mp4 = path.join(outDir, 'video.mp4');
   fs.writeFileSync(wav, mix({ length: total, voices: vo, fx, moods, musicVolume: story.style.music_volume, seed }));
   listFile(list, plan.map((p) => p.file));
-  await ff(['-f', 'concat', '-safe', '0', '-i', list, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', mp4], signal).done;
+  await ff(['-f', 'concat', '-safe', '0', '-i', list, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'aformat=channel_layouts=stereo,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', mp4], signal).done;
   await ff(['-ss', String(Math.min(1, total / 2)), '-i', mp4, '-frames:v', '1', '-vf', 'scale=540:-2', '-q:v', '3', path.join(outDir, 'poster.jpg')], signal).done;
   fs.writeFileSync(path.join(outDir, 'captions.srt'), cards(srt).map((c, i) => `${i + 1}\n${stamp(c[0].start)} --> ${stamp(c.at(-1).end)}\n${c.map((w) => w.text).join(' ')}\n`).join('\n'));
   fs.rmSync(wav); fs.rmSync(list);

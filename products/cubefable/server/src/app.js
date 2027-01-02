@@ -7,11 +7,14 @@ import { web } from './web/routes.js';
 import { page, html } from './web/html.js';
 import { paymentsOn, parseEvent, handleEvent } from './payments.js';
 import { one } from './db.js';
+import { studioApi } from './studio-api.js';
 
 export function createApp() {
   const app = express(); app.disable('x-powered-by'); app.set('trust proxy', config.trustProxy);
   app.use((_, res, next) => { res.set({ 'content-security-policy': "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; form-action 'self' https://checkout.stripe.com https://billing.stripe.com; frame-ancestors 'none'; base-uri 'none'", 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'strict-origin-when-cross-origin', ...(config.secure ? { 'strict-transport-security': 'max-age=31536000' } : {}) }); next(); });
   app.get('/healthz', (_, res) => { one('SELECT 1'); res.json({ ok: true }); });
+  app.use(studioApi);
+  if (config.apiOnly) { app.use((_, res) => res.status(404).json({ error: 'Not found' })); app.use((e, req, res, _next) => { console.error(req.method, req.path, e); if (!res.headersSent) res.status(500).json({ error: 'Server error.' }); }); return app; }
   const cors = (req, res, next) => { res.set({ 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type, mcp-protocol-version, mcp-session-id', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-expose-headers': 'www-authenticate' }); req.method === 'OPTIONS' ? res.sendStatus(204) : next(); }; // bearer tokens only; no cookies are read on these paths
   app.use(['/.well-known', '/oauth/token', '/oauth/register', '/oauth/revoke', '/mcp'], cors);
   app.get(['/.well-known/oauth-protected-resource', '/.well-known/oauth-protected-resource/mcp'], (_, res) => res.json(O.resourceMetadata()));

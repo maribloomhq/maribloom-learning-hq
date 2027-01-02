@@ -7,6 +7,7 @@ import { hold, settle } from './credits.js';
 import { entitlement } from './licenses.js';
 import { getProject, storyOf, projectDir, outDir } from './projects.js';
 import { estimate, price, render } from './render/pipeline.js';
+import { slot } from './slot.js';
 
 const running = new Map(); let stopping = false, renderFn = render;
 export const useRenderer = (f) => { renderFn = f; }; // tests substitute a fast renderer
@@ -42,8 +43,9 @@ export function cancelRender(accountId, id) { const r = getRender(accountId, id)
 
 export function pump() { while (!stopping && running.size < config.renderJobs) { const r = one("SELECT * FROM renders WHERE status='queued' ORDER BY created_at LIMIT 1"); if (!r) return; if (!run("UPDATE renders SET status='running', attempts=attempts+1, message='Starting' WHERE id=? AND status='queued'", r.id).changes) continue; work(r); } }
 async function work(r) {
-  const ac = new AbortController(); running.set(r.id, ac); const proj = { id: r.project_id, account_id: r.account_id }, out = outDir(proj, r.id), t0 = Date.now();
+  const ac = new AbortController(); running.set(r.id, ac); const proj = { id: r.project_id, account_id: r.account_id }, out = outDir(proj, r.id), t0 = Date.now(); let free;
   try {
+    free = await slot(ac.signal);
     const res = await renderFn({ story: JSON.parse(r.story_json), seed: r.project_id, dir: projectDir(proj), outDir: out, force: JSON.parse(r.force_json), signal: ac.signal, maxSeconds: JSON.parse(r.estimate_json).max_seconds, onProgress: (p, m) => run("UPDATE renders SET progress=?, message=? WHERE id=? AND status='running'", p, m, r.id) });
     const due = price(res.drawn_seconds, res.premium_characters).credits, used = Math.min(due, r.held); // never charge above what was approved
     finish(r, 'done', { used, message: 'Video ready', result: res, cost: usd(res.compute_seconds, res.premium_characters) }); prune(proj);
@@ -51,7 +53,7 @@ async function work(r) {
     if (stopping) return; // left as "running"; recovered on next start
     fs.rmSync(out, { recursive: true, force: true }); if (!ac.signal.aborted) console.error('render failed', r.id, e);
     finish(r, 'failed', { used: 0, message: 'Render failed; all reserved credits were returned', error: e.userFacing ? e.message : 'The renderer hit a problem. Try again; if it repeats, contact support.', cost: usd((Date.now() - t0) / 1000, 0) });
-  } finally { running.delete(r.id); queueMicrotask(pump); }
+  } finally { free?.(); running.delete(r.id); queueMicrotask(pump); }
 }
 /** Keep the three newest finished versions of each project, and drop clips nobody has used for 30 days. */
 function prune(proj) { for (const r of all("SELECT id FROM renders WHERE project_id=? AND status='done' ORDER BY created_at DESC LIMIT 100 OFFSET 3", proj.id)) fs.rmSync(outDir(proj, r.id), { recursive: true, force: true }); const clips = path.join(projectDir(proj), 'clips'); if (fs.existsSync(clips)) for (const f of fs.readdirSync(clips)) { const q = path.join(clips, f); if (Date.now() - fs.statSync(q).mtimeMs > 30 * 864e5) fs.rmSync(q, { force: true }); } }

@@ -28,6 +28,7 @@ It makes animation, text cards and moving pictures. It does not generate live-ac
 | Buyer installation guide | `packaging/INSTALL.md` (also at `/install` on your site) |
 | Remote MCP server, accounts, payments | `server/src/` |
 | Rendering engine | `server/src/render/` |
+| Automation API for n8n | [AUTOMATION-API.md](AUTOMATION-API.md) |
 | License dashboard | `/admin` on your site |
 | Asset license inventory | [ASSET-LICENSES.md](ASSET-LICENSES.md) |
 | Sample videos | `samples/`: `sunfold` (commercial), `cafe` (romance, Spanish), `star` (cinematic), `ice` (educational), `one-door` (story), `two-cupcakes` (drama; also `-tagalog` and `-taglish`), `the-one-rule` (horror), `utang-sa-noo` and `noo-mo` (Filipino comedy-drama in the toy style) |

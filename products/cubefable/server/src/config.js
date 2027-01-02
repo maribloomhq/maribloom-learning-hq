@@ -10,7 +10,7 @@ const env = process.env;
 const num = (k, d) => { const v = env[k] === undefined || env[k] === '' ? d : Number(env[k]); if (!Number.isFinite(v)) throw new Error(`${k} must be a number`); return v; };
 const json = (k, d) => { try { return env[k] ? JSON.parse(env[k]) : d; } catch { throw new Error(`${k} must be valid JSON`); } };
 
-const publicUrl = (env.PUBLIC_URL || 'http://localhost:8787').replace(/\/+$/, '');
+const publicUrl = (env.PUBLIC_URL || (env.RAILWAY_PUBLIC_DOMAIN ? `https://${env.RAILWAY_PUBLIC_DOMAIN}` : 'http://localhost:8787')).replace(/\/+$/, '');
 export const config = {
   brand: env.BRAND_NAME || 'Cubefable',
   supportEmail: env.SUPPORT_EMAIL || 'support@example.com',
@@ -37,6 +37,10 @@ export const config = {
   elevenLabsKey: env.ELEVENLABS_API_KEY || '',
   elevenLabsModel: env.ELEVENLABS_MODEL || 'eleven_multilingual_v2',
   premiumVoices: env.ELEVENLABS_API_KEY ? json('ELEVENLABS_VOICES', {}) : {},
+  // private automation API (POST /studio). renderKey is a secret: set it on the host, never in code
+  renderKey: env.RENDER_KEY || '',
+  studioVoiceId: env.STUDIO_VOICE_ID || '',
+  apiOnly: env.API_ONLY === 'true', // serve only the automation API: no website, sign-up or AI connector
   // payments
   stripeKey: env.STRIPE_SECRET_KEY || '',
   stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET || '',
