@@ -286,7 +286,9 @@
      "at": 0,
      "volume": 0.35
     }
-   ]
+   ],
+   "purpose": "Rainy evening",
+   "min_duration": 1.25
   },
   {
    "id": "s7",
@@ -385,7 +387,9 @@
      "at": 0,
      "volume": 0.35
     }
-   ]
+   ],
+   "purpose": "Rainy evening",
+   "min_duration": 1.25
   },
   {
    "id": "s10",
@@ -421,7 +425,9 @@
      "at": 0,
      "volume": 0.35
     }
-   ]
+   ],
+   "purpose": "Rainy evening",
+   "min_duration": 1.25
   },
   {
    "id": "s11",

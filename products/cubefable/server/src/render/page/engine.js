@@ -63,10 +63,11 @@ function weather(scene, sc, seed) {
   return sets;
 }
 const M = new THREE.Matrix4();
-function moveWeather(t) {
+function moveWeather(t, eye) {
   for (const { n, m, p } of cur.points) { p.forEach(([x, y, z, a, k], i) => { let X = x, Y = y, Z = z, s = 1;
     if (n === 'rain') Y = ((y - t * 11 * k) % 7 + 7) % 7; else if (n === 'snow') { Y = ((y - t * 0.9 * k) % 7 + 7) % 7; X += Math.sin(t + a) * 0.3; }
     else if (n === 'embers') { Y = (y + t * 0.9 * k) % 7; X += Math.sin(t * 2 + a) * 0.25; } else if (n === 'sparkles') { Y = (y * 0.5 + t * 0.3) % 3.5; s = Math.max(0.01, Math.sin(t * 5 + a)); } else { X += Math.sin(t * 0.5 * k + a) * 0.5; Y = (y * 0.55) + Math.sin(t * 0.7 + a * 2) * 0.25; if (n === 'fireflies') s = Math.max(0.01, Math.sin(t * 2.4 * k + a)); }
+    if (Math.hypot(X - eye.x, Z - eye.z) < 1.3) s = 0.0001; // nothing may fly right past the lens
     M.makeScale(s, s, s).setPosition(X, Y, Z); m.setMatrixAt(i, M); }); m.instanceMatrix.needsUpdate = true; }
 }
 
@@ -112,7 +113,7 @@ function frame(i) {
   for (const p of people) { const speaking = p === talker, mouth = job.mouths[p.id]?.[i] ?? 0; const other = talker && !speaking && p.facing !== 'away' ? Math.atan2(talker.x - p.x, talker.z - p.z + 1.1) : null;
     p.rig.update({ action: p.action === 'talk' ? 'idle' : p.action, emotion: feel(p, t), t, dur, mouth, x: p.x, z: p.z, face: p.facing, speaking, lookAt: other, phase: p.phase }); }
   scene.traverse((o) => { const u = o.userData; if (u.flame) o.scale.set(1 + wob(t * 4, u.flame) * 0.15, 1 + wob(t * 5, u.flame * 9) * 0.28, 1); if (u.spin) o.rotation.y = t * u.spin; if (u.drift) { u.x0 ??= o.position.x; o.position.x = u.x0 + t * u.drift; } });
-  moveWeather(t);
+  moveWeather(t, aim(t).position);
   let k = 1, flash = 0;
   if (fx.has('light_flicker')) { const r = rng(Math.floor(t * 14) + 'f')(); k = r < 0.3 ? 0.25 : r < 0.42 ? 0.6 : 1; }
   if (fx.has('slow_dim')) k *= lerp(1, 0.3, ease(t / dur));
