@@ -412,6 +412,13 @@
    "effects": [
     "screen_shake"
    ],
+   "min_duration": 1.92,
+   "lines": [
+    {
+     "text": "Sa loob ng isang oras…",
+     "pause_after": 0.3
+    }
+   ],
    "characters": [
     {
      "id": "tindera",
@@ -421,36 +428,66 @@
      "holding": "long_list"
     },
     {
+     "id": "bata",
+     "position": "front_right",
+     "action": "hide_run_right",
+     "emotion": "scared",
+     "forehead": {
+      "text": "P75",
+      "at": 0
+     }
+    },
+    {
      "id": "ate",
      "position": "far_right",
      "action": "hide_run_right",
      "emotion": "scared",
-     "holding": "bag"
-    },
-    {
-     "id": "bata",
-     "position": "front_right",
-     "action": "hide_run_right",
-     "emotion": "scared"
-    },
-    {
-     "id": "kuya",
-     "position": "back_right",
-     "action": "hide_run_left",
-     "emotion": "scared"
+     "holding": "bag",
+     "forehead": {
+      "text": "P900",
+      "at": 0
+     }
     },
     {
      "id": "mang_ben",
      "position": "back_center",
      "action": "hide_run_left",
-     "emotion": "worried",
-     "holding": "pan"
+     "emotion": "scared",
+     "holding": "pan",
+     "forehead": {
+      "text": "P2,500",
+      "at": 0
+     }
+    },
+    {
+     "id": "kuya",
+     "position": "back_right",
+     "action": "hide_run_left",
+     "emotion": "scared",
+     "forehead": {
+      "text": "P300",
+      "at": 0
+     }
     },
     {
      "id": "kapitbahay",
      "position": "far_left",
      "action": "hide_run_right",
-     "emotion": "scared"
+     "emotion": "scared",
+     "forehead": {
+      "text": "P48,000",
+      "at": 0
+     }
+    },
+    {
+     "id": "barkada",
+     "position": "back_left",
+     "action": "hide_run_right",
+     "emotion": "scared",
+     "forehead": {
+      "text": "P200",
+      "at": 0
+     }
     }
    ],
    "props": [
@@ -463,47 +500,66 @@
     "shot": "full",
     "move": "handheld",
     "focus": "tindera",
-    "intensity": 1.5
+    "intensity": 1.8
    },
    "cuts": [
     {
-     "at": 0.95,
+     "at": 0.75,
      "shot": "medium",
      "move": "whip_pan",
      "focus": "bata",
      "intensity": 1
-    }
-   ],
-   "lines": [
+    },
     {
-     "text": "Sa loob ng isang oras…",
-     "pause_after": 0.3
+     "at": 1.33,
+     "shot": "medium",
+     "move": "whip_pan",
+     "focus": "mang_ben",
+     "intensity": 1
     }
    ],
    "sfx": [
     {
      "name": "crowd",
      "at": 0,
-     "volume": 0.8
+     "volume": 0.7
     },
     {
      "name": "impact",
-     "at": 0.1,
-     "volume": 0.3
+     "at": 0.05,
+     "volume": 0.35
     },
     {
      "name": "whoosh",
-     "at": 0.88,
+     "at": 0.73,
      "volume": 0.6
+    },
+    {
+     "name": "whoosh",
+     "at": 1.31,
+     "volume": 0.6
+    },
+    {
+     "name": "footsteps",
+     "at": 0,
+     "volume": 0.5
     }
    ]
   },
   {
    "id": "s5b",
-   "set": "barangay_street",
+   "set": "palengke",
    "lighting": "day",
    "effects": [
-    "speed_lines"
+    "speed_lines",
+    "screen_shake"
+   ],
+   "min_duration": 1.75,
+   "lines": [
+    {
+     "text": "nagkagulo ang buong barangay.",
+     "pause_after": 0.05
+    }
    ],
    "characters": [
     {
@@ -521,43 +577,78 @@
      "position": "back_right",
      "action": "hide_run_left",
      "emotion": "scared",
-     "holding": "bag"
+     "holding": "bag",
+     "forehead": {
+      "text": "P900",
+      "at": 0
+     }
     },
     {
      "id": "mang_ben",
+     "position": "back_center",
+     "action": "hide_run_left",
+     "emotion": "scared",
+     "holding": "pan",
+     "forehead": {
+      "text": "P2,500",
+      "at": 0
+     }
+    },
+    {
+     "id": "kuya",
      "position": "back_left",
      "action": "hide_run_right",
-     "emotion": "worried",
-     "holding": "pan"
+     "emotion": "scared",
+     "forehead": {
+      "text": "P300",
+      "at": 0
+     }
+    },
+    {
+     "id": "tindera",
+     "position": "far_left",
+     "action": "run_right",
+     "emotion": "angry",
+     "holding": "long_list"
+    },
+    {
+     "id": "bata",
+     "position": "far_right",
+     "action": "hide_run_left",
+     "emotion": "scared",
+     "forehead": {
+      "text": "P75",
+      "at": 0
+     }
+    }
+   ],
+   "props": [
+    {
+     "name": "rolling_fruit",
+     "position": "center"
     }
    ],
    "camera": {
     "shot": "full",
     "move": "handheld",
     "focus": "pako",
-    "intensity": 1.2
+    "intensity": 1.8
    },
-   "lines": [
-    {
-     "text": "nagkagulo ang buong barangay.",
-     "pause_after": 0.05
-    }
-   ],
    "sfx": [
     {
      "name": "crowd",
      "at": 0,
-     "volume": 0.6
+     "volume": 0.7
     },
     {
      "name": "whoosh",
      "at": 0,
-     "volume": 0.6
+     "volume": 0.8
     },
     {
      "name": "footsteps",
      "at": 0,
-     "volume": 0.5
+     "volume": 0.7
     }
    ]
   },
@@ -676,7 +767,7 @@
      "volume": 0.5
     }
    ],
-   "min_duration": 3.58
+   "min_duration": 3.5
   },
   {
    "id": "s7",
