@@ -12,8 +12,8 @@ import { mix, envelope } from './audio.js';
 import { openRenderer } from './browser.js';
 import { cards } from './page/cards.js';
 
-const ENGINE = 'e3'; // bump when drawing code changes so old clips are not reused
-const LEAD = 0.25, TAIL = 0.35;
+const ENGINE = 'e4'; // bump when drawing code changes so old clips are not reused
+const gaps = (story) => (story.style.pace === 'fast' ? { lead: 0.06, tail: 0.1 } : { lead: 0.25, tail: 0.35 });
 const sha = (x) => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 40);
 
 export const lineRequest = (line, story) => { const c = story.cast.find((k) => k.id === line.speaker); return c ? { text: line.text, voice: c.voice, speed: c.voice_speed } : { text: line.text, voice: story.style.narrator_voice, speed: story.style.narrator_speed }; };
@@ -22,7 +22,7 @@ export const lineRequest = (line, story) => { const c = story.cast.find((k) => k
 export function sceneLook(scene, story, seed) {
   const ids = new Set([...scene.characters.map((c) => c.id), ...scene.lines.map((l) => l.speaker)]);
   const { purpose, ...s } = scene;
-  return sha([ENGINE, config.width, config.height, config.fps, seed, { ...s, sfx: s.sfx.map(({ volume, ...x }) => x) }, story.cast.filter((c) => ids.has(c.id)).map(({ role, name, ...c }) => c), story.style.caption_style, story.style.caption_accent, scene.lines.map((l) => lineRequest(l, story))]);
+  return sha([ENGINE, config.width, config.height, config.fps, seed, { ...s, sfx: s.sfx.map(({ volume, ...x }) => x) }, story.cast.filter((c) => ids.has(c.id)).map(({ role, name, ...c }) => c), story.style.caption_style, story.style.caption_accent, story.style.look, story.style.pace, scene.lines.map((l) => lineRequest(l, story))]);
 }
 const clipPath = (dir, look) => path.join(dir, 'clips', `${look}.mp4`);
 
@@ -43,10 +43,10 @@ export function price(seconds, chars) {
   return { credits_video: video, credits_voice: voice, credits: video + voice };
 }
 
-export function timeline(scene, spoken) {
-  let t = scene.lines.length ? LEAD : 0; const words = [], clips = [], starts = [];
+export function timeline(scene, spoken, { lead, tail }) {
+  let t = scene.lines.length ? lead : 0; const words = [], clips = [], starts = [];
   scene.lines.forEach((l, i) => { const s = spoken[i]; starts.push(t); clips.push({ pcm: s.pcm, at: t, speaker: l.speaker }); for (const w of s.words) words.push({ text: w.text, start: +(t + w.start).toFixed(3), end: +(t + w.end).toFixed(3), speaker: l.speaker }); t += s.pcm.length / RATE + l.pause_after; });
-  const frames = Math.ceil(Math.max(scene.min_duration, t + (scene.lines.length ? TAIL : 0)) * config.fps);
+  const frames = Math.ceil(Math.max(scene.min_duration, t + (scene.lines.length ? tail : 0)) * config.fps);
   const sfx = scene.sfx.map((x) => ({ name: x.name, volume: x.volume, time: +((x.at_line !== undefined ? starts[x.at_line] : 0) + x.at).toFixed(3) }));
   const mouths = {}; for (const c of clips) { const m = (mouths[c.speaker] ??= Array(frames).fill(0)), off = Math.round(c.at * config.fps); envelope(c.pcm, config.fps).forEach((v, i) => { if (off + i < frames) m[off + i] = v; }); }
   return { frames, duration: frames / config.fps, words, clips, sfx, mouths };
@@ -77,7 +77,7 @@ export async function render({ story, seed, dir, outDir, force = [], onProgress 
   let chars = 0; const plan = [];
   for (const scene of story.scenes) {
     const spoken = []; for (const l of scene.lines) { signal?.throwIfAborted(); const s = await speak(lineRequest(l, story), path.join(dir, 'voice')); if (!s.cached && s.provider === 'elevenlabs') chars += l.text.length; spoken.push(s); }
-    const look = sceneLook(scene, story, seed), file = clipPath(dir, look); plan.push({ scene, tl: timeline(scene, spoken), file, draw: forced.has(scene.id) || !fs.existsSync(file) || !fs.existsSync(`${file}.json`) });
+    const look = sceneLook(scene, story, seed), file = clipPath(dir, look); plan.push({ scene, tl: timeline(scene, spoken, gaps(story)), file, draw: forced.has(scene.id) || !fs.existsSync(file) || !fs.existsSync(`${file}.json`) });
   }
   for (const p of plan) if (!p.draw) fs.utimesSync(p.file, new Date(), new Date()); // keeps clips in use from being tidied away
   const total = plan.reduce((n, p) => n + p.tl.duration, 0);
@@ -114,7 +114,7 @@ export function previewScene({ story, sceneId, at = 0.5, seed }) {
   const run = chain.then(async () => {
     const scene = story.scenes.find((s) => s.id === sceneId); clearTimeout(stillTimer); still ??= await openRenderer();
     try {
-      const dur = guessSceneSeconds(scene, story), frames = Math.ceil(dur * config.fps), words = []; let t = scene.lines.length ? LEAD : 0;
+      const dur = guessSceneSeconds(scene, story), frames = Math.ceil(dur * config.fps), words = []; let t = scene.lines.length ? gaps(story).lead : 0;
       for (const l of scene.lines) { for (const w of l.text.trim().split(/\s+/)) { words.push({ text: w, start: t, end: t + 0.36, speaker: l.speaker }); t += 0.385; } t += l.pause_after; }
       const mouths = Object.fromEntries(scene.characters.map((c) => [c.id, Array.from({ length: frames }, (_, i) => (words.some((w) => w.speaker === c.id && i / config.fps >= w.start && i / config.fps <= w.end) ? 0.55 : 0))]));
       await still.load(jobFor(scene, story, { duration: frames / config.fps, words, mouths, sfx: scene.sfx.map((x) => ({ name: x.name, time: x.at })) }, seed, 432, 768));

@@ -16,7 +16,7 @@ A story-video studio that plugs into a buyer's own ChatGPT or Claude account. Th
 | Rendering engine | `server/src/render/` |
 | License dashboard | `/admin` on your site |
 | Asset license inventory | [ASSET-LICENSES.md](ASSET-LICENSES.md) |
-| Sample video | `samples/the-one-rule.mp4` |
+| Sample videos | `samples/one-door.mp4` (bold look), `samples/the-one-rule.mp4` (toon look) |
 | Hosting and launch steps | [OWNER-GUIDE.md](OWNER-GUIDE.md) |
 | Platform rules checked, with sources | [PLATFORM-NOTES.md](PLATFORM-NOTES.md) |
 
@@ -46,4 +46,4 @@ npm run admin -- you@example.com "Your name"
 npm start
 ```
 
-Open http://localhost:8787. Run `npm test` for all tests, and `npm run sample` to draw the sample again.
+Open http://localhost:8787. Run `npm test` for all tests, and `npm run sample -- ../samples/one-door.json` to draw a sample again. After changing characters or voices, run `node scripts/make-site-media.js` to refresh the website gallery.

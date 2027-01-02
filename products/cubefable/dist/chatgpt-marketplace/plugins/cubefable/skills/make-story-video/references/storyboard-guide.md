@@ -3,10 +3,31 @@
 ## Length and rhythm
 
 - Narration runs about 2.6 words a second. A 30 second video is 65 to 75 spoken words.
-- One idea per scene, 2 to 5 seconds each. 6 to 9 scenes suit 30 seconds.
+- One sentence per scene, 2 to 5 seconds each. 8 to 11 scenes suit 30 seconds.
+- The picture should change about every 1.5 to 2 seconds. Use `cuts` for this: each adds another camera angle inside the scene while the voice keeps going. A 3 second scene wants one cut, a 5 second scene two.
+- `style.pace: fast` runs scenes straight into each other. Use `normal` for slow horror or lessons.
 - A line should be under 15 words. Split longer ones between scenes.
 - Put `pause_after` (0.5 to 0.9) before a reveal or a punchline.
 - Write numbers and names as they should appear on screen; the voice reads them correctly.
+
+## The fast street-story format
+
+The most reliable shape for a viral short:
+
+1. Open on `set: story_sign`, `close_up`, no characters. Put the premise in `on_screen_text`, six words at most, and let the narrator say the full sentence.
+2. State a strange rule about one place ("On our street, every kid gets one door").
+3. Show one kid meeting the rule, then the catch in under five words.
+4. Show two friends using it, quickly. Then the lead does something different.
+5. End on a line that changes what the first line meant. Hold that face.
+
+Alternate faces and bodies: `close_up`, then `medium` or `full`, then `close_up`. Give a cut a new `emotion` when the story turns. Change `lighting` between scenes: `sunset`, `dusk` and `day` look strongest.
+
+## Looks
+
+- `style.look: bold` (default) has small heads, wide bodies, simple faces, strong colour and soft backgrounds in close shots. `toon` has big heads and large eyes.
+- `ready_made_characters` in the catalog holds a full cast. Copy entries into `cast` and adjust. Change at least the clothes or colours when the user wants their own character.
+- `pattern` and `emblem` print the clothes. Give the lead an `emblem`; it makes them recognisable at once.
+- `caption_style: word` shows one word at a time with the voice.
 
 ## Characters stay the same by design
 

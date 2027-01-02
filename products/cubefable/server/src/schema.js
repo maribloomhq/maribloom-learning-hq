@@ -19,6 +19,8 @@ export const characterSchema = z.object({
   bottom_color: hex.default('#2d3550'),
   accent_color: hex.default('#ffc845').describe('Trim, shoes, accessory colour and caption tint for this speaker'),
   eye_color: hex.default('#3b2a1a'),
+  pattern: enumOf(C.CHARACTER.patterns).default('none').describe('Print on the top, drawn in accent_color'),
+  emblem: enumOf(C.CHARACTER.emblems).default('none').describe('Chest picture'),
   ears: enumOf(C.CHARACTER.ears).optional().describe('critter only'),
   accessories: z.array(enumOf(C.CHARACTER.accessories)).max(3).default([]),
   voice: z.string().max(60).default('youth_bold').describe('Voice name from get_studio_catalog'),
@@ -37,6 +39,13 @@ export const sceneSchema = z.object({
     focus: z.string().max(32).default('group').describe('character id, or "group"'),
     intensity: z.number().min(0.2).max(2).default(1),
   }).strict().default({ shot: 'medium', move: 'static', focus: 'group', intensity: 1 }),
+  cuts: z.array(z.object({
+    shot: enumOf(C.SHOTS).default('close_up'),
+    move: enumOf(C.MOVES).default('push_in'),
+    focus: z.string().max(32).default('group'),
+    intensity: z.number().min(0.2).max(2).default(1),
+    emotion: enumOf(C.EMOTIONS).optional().describe('New expression for the focused character from this cut on'),
+  }).strict()).max(3).default([]).describe('Extra camera angles inside this scene. The scene is split evenly and each cut lands on a word, so the voice flows through'),
   characters: z.array(z.object({
     id,
     position: enumOf(C.POSITIONS).default('center'),
@@ -63,7 +72,7 @@ export const sceneSchema = z.object({
   effects: z.array(enumOf(C.EFFECTS)).max(3).default([]),
   on_screen_text: z.string().max(48).optional(),
   transition: enumOf(C.TRANSITIONS).default('cut'),
-  min_duration: z.number().min(1).max(15).default(2),
+  min_duration: z.number().min(1).max(15).default(1.2),
 }).strict();
 
 export const styleSchema = z.object({
@@ -71,8 +80,10 @@ export const styleSchema = z.object({
   narrator_speed: z.number().min(0.7).max(1.3).default(1.05),
   music: enumOf(C.MUSIC).default('curious'),
   music_volume: z.number().min(0).max(1).default(0.35),
-  caption_style: enumOf(C.CAPTION_STYLES).default('pop'),
+  caption_style: enumOf(C.CAPTION_STYLES).default('word'),
   caption_accent: hex.default('#ffd23f'),
+  look: enumOf(C.LOOKS).default('bold').describe('bold: small heads, wide bodies, simple faces, strong colour. toon: big heads and large eyes'),
+  pace: enumOf(C.PACES).default('fast').describe('fast: scenes cut straight into each other. normal: a short breath between scenes'),
 }).strict();
 
 /** For edits: a field that is left out stays as saved instead of falling back to its default. */
@@ -105,6 +116,7 @@ export function checkStoryboard({ cast, scenes, style }, config) {
     const spots = s.characters.map((c) => c.position);
     if (new Set(spots).size !== spots.length) problems.push(`Scene "${s.id}" puts two characters in the same position.`);
     if (s.camera.focus !== 'group' && !here.has(s.camera.focus)) problems.push(`Scene "${s.id}" focuses on "${s.camera.focus}", who is not in the scene.`);
+    for (const k of s.cuts ?? []) if (k.focus !== 'group' && !here.has(k.focus)) problems.push(`Scene "${s.id}" has a cut to "${k.focus}", who is not in the scene.`);
     s.lines.forEach((l, i) => {
       if (l.speaker !== 'narrator' && !ids.has(l.speaker)) problems.push(`Scene "${s.id}" line ${i} has unknown speaker "${l.speaker}".`);
       if (!cleanText.test(l.text)) problems.push(`Scene "${s.id}" line ${i} has no speakable text.`);
@@ -115,13 +127,13 @@ export function checkStoryboard({ cast, scenes, style }, config) {
 }
 
 /** Spoken-time guess used before narration exists (about 2.6 words per second). */
-// Measured from the included voices: seconds = (letters x 0.069 + 0.3) x pace. Re-measure if the voices change.
+// Measured from the included voices: seconds = (letters x 0.069 + 0.38) x pace. Re-measure if the voices change.
 const PACE = { narrator_warm: 0.85, narrator_bright: 1.08, narrator_calm: 0.96, narrator_deep: 0.96, narrator_grave: 1.14, youth_light: 1.2, youth_bold: 0.93, adult_gruff: 0.88, adult_crisp: 1, elder_soft: 1.06 };
 /** Expected length of a scene before its narration exists. */
 export function guessSceneSeconds(scene, story) {
   const said = scene.lines.reduce((n, l) => {
     const c = story?.cast.find((k) => k.id === l.speaker), voice = c ? c.voice : story?.style?.narrator_voice, speed = (c ? c.voice_speed : story?.style?.narrator_speed) || 1;
-    return n + ((l.text.match(/[\p{L}\p{N}]/gu) ?? []).length * 0.069 + 0.3) * (PACE[voice] ?? 1) / speed + l.pause_after;
+    return n + ((l.text.match(/[\p{L}\p{N}]/gu) ?? []).length * 0.069 + 0.38) * (PACE[voice] ?? 1) / speed + l.pause_after;
   }, 0);
-  return Math.max(scene.min_duration, said + (scene.lines.length ? 0.6 : 0));
+  return Math.max(scene.min_duration, said + (scene.lines.length ? (story?.style?.pace === 'fast' ? 0.16 : 0.6) : 0));
 }

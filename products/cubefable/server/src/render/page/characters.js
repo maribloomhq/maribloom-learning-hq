@@ -1,10 +1,17 @@
-import { THREE, box, group, mat, shade, clamp, lerp, ease, easeOut, wob, rng } from './util.js';
+import { THREE, box, group, shade, clamp, lerp, ease, easeOut, wob, rng, canvasTex } from './util.js';
 
 const BUILDS = {
   kid: { s: 0.8, w: 0.95, leg: 0.4, torso: 0.52, head: 1.1 },
   average: { s: 1, w: 1, leg: 0.5, torso: 0.62, head: 1 },
   tall: { s: 1.08, w: 0.92, leg: 0.68, torso: 0.72, head: 0.92 },
   broad: { s: 1.05, w: 1.28, leg: 0.44, torso: 0.7, head: 1 },
+};
+// The bold look: wide shoulders and a small head. Head parts are modelled at full size, then scaled by `head`.
+const BOLD = {
+  kid: { s: 0.84, w: 1.2, leg: 0.56, torso: 0.64, head: 0.74 },
+  average: { s: 1, w: 1.24, leg: 0.74, torso: 0.78, head: 0.64 },
+  tall: { s: 1.1, w: 1.18, leg: 0.86, torso: 0.82, head: 0.6 },
+  broad: { s: 1.05, w: 1.5, leg: 0.7, torso: 0.82, head: 0.64 },
 };
 const FACES = { // brow lift, brow tilt (+ = worried), eye openness, pupil scale, mouth curve, resting gape
   neutral: [0, 0, 1, 1, 0.12, 0], happy: [0.15, 0.1, 0.95, 1.1, 0.9, 0.1], excited: [0.5, 0.1, 1.18, 1.2, 1, 0.4],
@@ -13,57 +20,63 @@ const FACES = { // brow lift, brow tilt (+ = worried), eye openness, pupil scale
   sleepy: [-0.1, 0.25, 0.32, 1, 0, 0], determined: [-0.35, -0.5, 0.85, 0.95, 0.05, 0],
 };
 
-export function buildCharacter(spec) {
-  const B = BUILDS[spec.build], shadeKind = spec.kind === 'shade', robot = spec.kind === 'robot', critter = spec.kind === 'critter';
+export function buildCharacter(spec, look) {
+  const bold = look === 'bold', B = (bold ? BOLD : BUILDS)[spec.build], shadeKind = spec.kind === 'shade', robot = spec.kind === 'robot', critter = spec.kind === 'critter';
   const skin = shadeKind ? '#08080d' : spec.skin;
   const top = shadeKind ? '#0a0a10' : spec.top_color, bottom = shadeKind ? '#08080d' : spec.bottom_color;
   const so = { rough: shadeKind ? 1 : robot ? 0.35 : 0.7, metal: robot ? 0.35 : 0 };
-  const leg = B.leg * (shadeKind ? 1.8 : 1), torsoH = B.torso * (shadeKind ? 1.35 : 1), armLen = (shadeKind ? 0.95 : 0.52) * (torsoH / 0.62) ** 0.5;
+  const leg = B.leg * (shadeKind ? 1.8 : 1), torsoH = B.torso * (shadeKind ? 1.35 : 1), armLen = (shadeKind ? 0.95 : bold ? 0.66 : 0.52) * (torsoH / 0.62) ** 0.5;
   const root = group(null), body = group(root), hip = group(body, 0, leg, 0), acc = spec.accent_color;
   root.scale.setScalar(B.s);
-  const tw = 0.66 * B.w * (shadeKind ? 0.85 : 1), td = 0.42;
+  const tw = 0.66 * B.w * (shadeKind ? 0.85 : 1), td = bold ? 0.46 : 0.42, wear = bold && !shadeKind && !robot ? fabric(spec) : {};
 
   // torso: slightly tapered stack gives these figures their own outline
   const torso = group(hip);
-  box(torso, [tw, torsoH * 0.62, td], [0, torsoH * 0.66, 0], top, { r: 0.09, seg: 3, ...so });
-  box(torso, [tw * 0.9, torsoH * 0.5, td * 0.94], [0, torsoH * 0.25, 0], spec.outfit === 'overalls' ? bottom : top, { r: 0.07, seg: 2, ...so });
+  box(torso, [tw, torsoH * 0.62, td], [0, torsoH * 0.66, 0], top, { r: 0.09, seg: 3, ...so, material: wear.body });
+  box(torso, [tw * 0.9, torsoH * 0.5, td * 0.94], [0, torsoH * 0.25, 0], spec.outfit === 'overalls' ? bottom : top, { r: 0.07, seg: 2, ...so, material: spec.outfit === 'overalls' ? undefined : wear.body });
   const fz = td / 2;
   if (!shadeKind) {
-    if (spec.outfit === 'hoodie') { box(torso, [tw * 0.55, 0.16, 0.06], [0, 0.2, fz], shade(top, -0.18), { r: 0.03 }); box(torso, [tw * 0.98, 0.14, td * 1.08], [0, torsoH * 0.97, -0.02], shade(top, -0.12), { r: 0.06, seg: 2 }); box(torso, [0.025, 0.2, 0.02], [0.07, torsoH * 0.72, fz + 0.01], acc, { r: 0.01 }); box(torso, [0.025, 0.16, 0.02], [-0.07, torsoH * 0.74, fz + 0.01], acc, { r: 0.01 }); }
+    if (spec.outfit === 'hoodie') { box(torso, [tw * 0.55, 0.16, 0.06], [0, 0.2, fz], shade(top, -0.18), { r: 0.03 }); box(torso, [tw * 0.98, 0.14, td * 1.08], [0, torsoH * 0.97, -0.02], shade(top, -0.12), { r: 0.06, seg: 2 }); if (!bold || !spec.emblem || spec.emblem === 'none') { box(torso, [0.025, 0.2, 0.02], [0.07, torsoH * 0.72, fz + 0.01], acc, { r: 0.01 }); box(torso, [0.025, 0.16, 0.02], [-0.07, torsoH * 0.74, fz + 0.01], acc, { r: 0.01 }); } }
     if (spec.outfit === 'suit' || spec.outfit === 'coat') { box(torso, [0.2, torsoH * 0.55, 0.03], [0, torsoH * 0.68, fz], '#f4f1ea', { r: 0.01 }); box(torso, [0.075, torsoH * 0.46, 0.03], [0, torsoH * 0.66, fz + 0.02], acc, { r: 0.01 }); for (const s of [-1, 1]) box(torso, [0.1, torsoH * 0.6, 0.04], [s * 0.13, torsoH * 0.68, fz + 0.01], shade(top, 0.1), { r: 0.01, rot: [0, 0, s * 0.12] }); }
     if (spec.outfit === 'coat') box(torso, [tw * 1.08, 0.34, td * 1.1], [0, -0.08, 0], shade(top, -0.06), { r: 0.05 });
     if (spec.outfit === 'dress') { box(torso, [tw * 1.15, 0.2, td * 1.25], [0, 0.06, 0], top, { r: 0.05 }); box(torso, [tw * 1.35, 0.2, td * 1.5], [0, -0.1, 0], top, { r: 0.05 }); box(torso, [tw * 0.94, 0.07, td], [0, 0.2, 0], acc, { r: 0.02 }); }
     if (spec.outfit === 'overalls') { box(torso, [tw * 0.6, torsoH * 0.42, 0.05], [0, torsoH * 0.55, fz], bottom, { r: 0.02 }); for (const s of [-1, 1]) { box(torso, [0.09, torsoH * 0.34, td * 1.05], [s * tw * 0.26, torsoH * 0.86, 0], bottom, { r: 0.02 }); box(torso, [0.06, 0.06, 0.03], [s * tw * 0.24, torsoH * 0.72, fz + 0.03], acc, { r: 0.02 }); } }
     if (spec.outfit === 'uniform') { box(torso, [tw * 1.02, 0.09, td * 1.04], [0, 0.05, 0], '#22242c', { r: 0.02 }); box(torso, [0.1, 0.07, 0.03], [0, 0.05, fz + 0.02], acc, { r: 0.01 }); for (const s of [-1, 1]) box(torso, [0.16, 0.05, td * 0.8], [s * tw * 0.4, torsoH * 0.98, 0], acc, { r: 0.02 }); box(torso, [0.13, 0.13, 0.02], [tw * 0.24, torsoH * 0.72, fz + 0.01], shade(top, -0.2), { r: 0.02 }); }
-    if (spec.outfit === 'tee') box(torso, [tw * 1.01, 0.09, td * 1.01], [0, torsoH * 0.52, 0], acc, { r: 0.02 });
+    if (spec.outfit === 'tee' && !bold) box(torso, [tw * 1.01, 0.09, td * 1.01], [0, torsoH * 0.52, 0], acc, { r: 0.02 });
     if (robot) { box(torso, [0.3, 0.2, 0.03], [0, torsoH * 0.62, fz + 0.01], '#15202b', { r: 0.03 }); for (let i = 0; i < 3; i++) box(torso, [0.05, 0.05, 0.03], [-0.08 + i * 0.08, torsoH * 0.62, fz + 0.025], acc, { glow: 1.4, r: 0.02 }); }
   }
 
+  if (bold && !shadeKind) { // collar and chest picture
+    box(torso, [0.34, 0.07, td * 0.96], [0, torsoH * 0.97, 0], spec.outfit === 'suit' || spec.outfit === 'coat' ? '#f4f1ea' : shade(top, -0.22), { r: 0.03, seg: 2 });
+    if (spec.emblem && spec.emblem !== 'none') { const e = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.4), new THREE.MeshStandardMaterial({ map: emblemTex(spec.emblem, acc), transparent: true, roughness: 0.8 })); e.position.set(0, torsoH * 0.62, fz + 0.012); torso.add(e); }
+  }
   const legs = [-1, 1].map((s) => {
     const p = group(body, s * tw * 0.25, leg, 0);
-    box(p, [tw * 0.4, leg * 0.8, 0.3], [0, -leg * 0.4, 0], spec.outfit === 'dress' ? skin : bottom, { r: 0.05, seg: 2, ...so });
-    box(p, [tw * 0.44, 0.15, 0.42], [0, -leg + 0.075, 0.05], shadeKind ? skin : shade(acc, -0.35), { r: 0.06, seg: 2 });
+    box(p, [tw * (bold ? 0.46 : 0.4), leg * 0.84, bold ? 0.38 : 0.3], [0, -leg * 0.4, 0], spec.outfit === 'dress' ? skin : bottom, { r: 0.05, seg: 2, ...so });
+    if (bold && !shadeKind) box(p, [tw * 0.5, 0.05, 0.54], [0, -leg + 0.025, 0.06], '#f4f1ea', { r: 0.02 });
+    box(p, [tw * (bold ? 0.48 : 0.44), 0.15, bold ? 0.5 : 0.42], [0, -leg + (bold ? 0.115 : 0.075), 0.05], shadeKind ? skin : shade(acc, -0.35), { r: 0.06, seg: 2 });
     return p;
   });
   const arms = [-1, 1].map((s) => {
-    const sh = group(torso, s * (tw / 2 + 0.085), torsoH * 0.88, 0), aw = shadeKind ? 0.13 : 0.19;
-    box(sh, [aw, armLen * 0.55, aw + 0.03], [0, -armLen * 0.22, 0], spec.outfit === 'overalls' ? shade(top, -0.05) : top, { r: 0.06, seg: 2, ...so });
+    const sh = group(torso, s * (tw / 2 + (bold ? 0.14 : 0.085)), torsoH * 0.88, 0), aw = shadeKind ? 0.13 : bold ? 0.31 : 0.19;
+    box(sh, [aw, armLen * 0.55, aw + 0.03], [0, -armLen * 0.22, 0], spec.outfit === 'overalls' ? shade(top, -0.05) : top, { r: 0.06, seg: 2, ...so, material: wear.sleeve });
     const el = group(sh, 0, -armLen * 0.46, 0);
-    box(el, [aw * 0.92, armLen * 0.45, aw * 0.98], [0, -armLen * 0.18, 0], spec.outfit === 'tee' || spec.outfit === 'dress' ? skin : shade(top, -0.07), { r: 0.05, seg: 2, ...so });
+    box(el, [aw * 0.92, armLen * 0.45, aw * 0.98], [0, -armLen * 0.18, 0], spec.outfit === 'tee' || spec.outfit === 'dress' ? skin : shade(top, -0.07), { r: 0.05, seg: 2, ...so, material: wear.sleeve && (spec.outfit !== 'tee' || spec.pattern === 'striped_sleeves') && spec.outfit !== 'dress' ? wear.sleeve : undefined });
     box(el, [aw * 1.15, 0.19, aw * 1.15], [0, -armLen * 0.46, 0], robot ? acc : skin, { r: 0.07, seg: 2, ...so });
     if (!shadeKind) box(el, [0.07, 0.1, 0.07], [-s * aw * 0.55, -armLen * 0.43, 0.05], robot ? acc : skin, { r: 0.03, ...so });
     return { sh, el, s };
   });
 
   // head
-  const hw = 0.96 * B.head * (shadeKind ? 0.62 : 1), hh = 0.82 * B.head * (shadeKind ? 0.95 : 1), hd = 0.82 * B.head * (shadeKind ? 0.7 : 1);
-  const neck = group(torso, 0, torsoH * 0.98, 0), head = group(neck, 0, hh / 2 + 0.015, 0);
-  box(head, [hw, hh, hd], [0, 0, 0], skin, { r: 0.17 * B.head, seg: 4, ...so });
+  const hs = bold && !shadeKind ? B.head : 1, hk = bold && !shadeKind ? 1 : bold ? 1 : B.head; // hs scales finished head parts, hk sizes them
+  const hw = 0.96 * hk * (shadeKind ? 0.62 : 1), hh = (bold ? 0.88 : 0.82) * hk * (shadeKind ? 0.95 : 1), hd = 0.82 * hk * (shadeKind ? 0.7 : 1);
+  const neck = group(torso, 0, torsoH * 0.98, 0), head = group(neck, 0, (hh / 2) * hs + (bold ? 0.03 : 0.015), 0); head.scale.setScalar(hs);
+  box(head, [hw, hh, hd], [0, 0, 0], skin, { r: bold ? 0.24 * hk : 0.17 * B.head, seg: 5, ...so });
   const H = spec.hair_color, hr = { r: 0.07, seg: 2, rough: 0.9 };
   const cap = (h = 0.2, c = H) => box(head, [hw * 1.07, h, hd * 1.07], [0, hh / 2 - h * 0.22, -0.01], c, { ...hr, r: 0.09 });
   const back = (h, c = H) => box(head, [hw * 1.05, h, 0.16], [0, hh / 2 - h / 2, -hd / 2 + 0.01], c, hr);
-  if (!shadeKind) switch (spec.hair) {
-    case 'short': cap(); back(0.62); box(head, [hw * 0.62, 0.15, 0.13], [-hw * 0.14, hh * 0.41, hd / 2], H, { ...hr, rot: [0, 0, 0.14] }); box(head, [hw * 0.34, 0.13, 0.12], [hw * 0.3, hh * 0.42, hd / 2], H, { ...hr, rot: [0, 0, -0.2] }); break;
+  if (!(bold && !shadeKind && tufts(head, spec, hw, hh, hd, cap, back)) && !shadeKind) switch (spec.hair) {
+    case 'flame': case 'shaggy': case 'short': cap(); back(0.62); box(head, [hw * 0.62, 0.15, 0.13], [-hw * 0.14, hh * 0.41, hd / 2], H, { ...hr, rot: [0, 0, 0.14] }); box(head, [hw * 0.34, 0.13, 0.12], [hw * 0.3, hh * 0.42, hd / 2], H, { ...hr, rot: [0, 0, -0.2] }); break;
     case 'bob': cap(0.24); back(0.78); for (const s of [-1, 1]) box(head, [0.14, 0.66, hd * 0.86], [s * hw * 0.5, 0.02, -0.06], H, hr); box(head, [hw * 0.92, 0.17, 0.12], [0, hh * 0.37, hd / 2], H, hr); break;
     case 'long': cap(0.24); back(1.35); for (const s of [-1, 1]) box(head, [0.14, 1.05, hd * 0.62], [s * hw * 0.5, -0.14, -0.14], H, hr); box(head, [hw * 0.5, 0.18, 0.12], [-hw * 0.24, hh * 0.38, hd / 2], H, { ...hr, rot: [0, 0, 0.25] }); box(head, [hw * 0.44, 0.16, 0.12], [hw * 0.27, hh * 0.39, hd / 2], H, { ...hr, rot: [0, 0, -0.25] }); break;
     case 'bun': cap(); back(0.5); box(head, [0.38, 0.34, 0.38], [0, hh / 2 + 0.2, -0.12], H, { r: 0.14, seg: 3 }); box(head, [0.3, 0.07, 0.3], [0, hh / 2 + 0.06, -0.12], acc, { r: 0.03 }); box(head, [hw * 0.7, 0.13, 0.12], [-0.08, hh * 0.42, hd / 2], H, { ...hr, rot: [0, 0, 0.12] }); break;
@@ -120,6 +133,7 @@ export function buildCharacter(spec) {
       for (let i = 0; i < 7; i++) { const h = m > 0.05 ? 12 + 70 * m * Math.abs(Math.sin(t * 19 + i * 1.9)) : 10; const y = 352 - Math.sin((i / 6) * Math.PI) * -22 * curve; g.fillRect(256 - 98 + i * 30, y - h / 2, 16, h); }
       g.shadowBlur = 0; tex.needsUpdate = true; return;
     }
+    if (bold) { boldFace(g, spec, { emotion, lift, tilt, open, m, curve, lookX, t }); tex.needsUpdate = true; return; }
     const ex = 118, ey = 232, ink = '#2a1d1a';
     for (const s of [-1, 1]) {
       g.fillStyle = 'rgba(255,90,90,.20)'; g.beginPath(); g.ellipse(256 + s * 178, 330, 44, 26, 0, 0, 7); g.fill();
@@ -150,7 +164,7 @@ export function buildCharacter(spec) {
     tex.needsUpdate = true;
   }
 
-  const headY = (leg + torsoH + hh / 2) * B.s;
+  const headY = (leg + torsoH + (hh / 2) * hs) * B.s;
   const facing = { camera: 0, left: -0.95, right: 0.95, away: Math.PI }[spec.facing ?? 'camera'];
 
   function update({ action, emotion, t, dur, mouth = 0, x = 0, z = 0, face = 'camera', lookAt = null, speaking = false, phase = 0 }) {
@@ -196,5 +210,72 @@ export function buildCharacter(spec) {
     torso.scale.y = 1 + breathe * 0.6;
     drawFace(emotion, T, mouth);
   }
-  return { root, head, hand: arms[1].el, handY: -armLen * 0.5, update, headY, height: headY + (hh / 2) * B.s, scale: B.s };
+  return { root, head, hand: arms[1].el, handY: -armLen * 0.5, update, headY, height: headY + (hh / 2) * hs * B.s, scale: B.s };
 }
+
+// ---- parts used only by the bold look ----
+const cone = new Map();
+/** One chunky lock of hair: a tapered, slightly bent, flat-shaded spike from `at` pointing along `dir`. */
+function lock(head, at, dir, len, rad, material, bend = 0.25) {
+  const k = bend.toFixed(1);
+  if (!cone.has(k)) { const q = new THREE.ConeGeometry(1, 1, 5, 4); q.translate(0, 0.5, 0); const p = q.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), bulge = 1 + Math.sin(y * Math.PI) * 0.45; p.setXYZ(i, p.getX(i) * bulge, y, p.getZ(i) * bulge * 0.62 + y * y * Number(k)); } q.computeVertexNormals(); cone.set(k, q); }
+  const m = new THREE.Mesh(cone.get(k), material), up = new THREE.Vector3(...dir).normalize(), out = new THREE.Vector3(at[0] * 0.6, 0.1, at[2] + 0.001).normalize();
+  const side = new THREE.Vector3().crossVectors(up, out).normalize(), fwd = new THREE.Vector3().crossVectors(side, up).normalize();
+  m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, up, fwd)); m.position.set(...at); m.scale.set(rad, len, rad); m.castShadow = m.receiveShadow = true; head.add(m);
+}
+function tufts(head, spec, hw, hh, hd, cap, back) {
+  const style = spec.hair, plan = { // crown height, fringe length, side length, back length
+    short: [0.24, 0.26, 0.3, 0.45], shaggy: [0.36, 0.4, 0.55, 0.62], spiky: [0.62, 0.3, 0.3, 0.45], flame: [0.95, 0.18, 0.2, 0.4], bob: [0.2, 0.34, 0.85, 0.85], long: [0.2, 0.36, 1.35, 1.5], ponytail: [0.22, 0.34, 0.5, 0.4] }[style];
+  if (!plan) return false;
+  const [crown, fringe, side, rear] = plan, r = rng(spec.id + style), tone = (style === 'flame' ? ['#ff5a1a', '#ff8a1f', '#ffc22e'] : [0.8, 1, 1.35].map((k) => `#${new THREE.Color(spec.hair_color).multiplyScalar(k).getHexString()}`)).map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.72, flatShading: true, emissive: style === 'flame' ? color : '#000', emissiveIntensity: style === 'flame' ? 0.5 : 0 })), c = () => tone[Math.floor(r() * 3)];
+  cap(0.2, style === 'flame' ? '#ff6a1c' : spec.hair_color); back(Math.min(0.8, rear), style === 'flame' ? '#ff6a1c' : spec.hair_color);
+  const top = hh / 2;
+  for (let i = 0; i < 16; i++) { const a = i * 2.4, q = Math.sqrt((i + 0.5) / 16), x = Math.cos(a) * hw * 0.46 * q, z = Math.sin(a) * hd * 0.44 * q - 0.02; lock(head, [x, top + 0.02, z], [x * (style === 'flame' ? 0.5 : 1.7) + 0.18, style === 'flame' || style === 'spiky' ? 1.1 : 0.55, z * 1.3 + 0.12], crown * (1.1 - q * 0.45) * (0.8 + r() * 0.45), 0.15, c(), 0.3); }
+  for (let i = 0; i < 7; i++) { const u = i / 6 - 0.5; lock(head, [u * hw * 0.96, top + 0.02, hd * 0.44], [u * 0.5 + 0.16, -1, 0.34], fringe * (0.8 + Math.abs(u) * 0.9 + r() * 0.3), 0.125, c(), -0.3); }
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) lock(head, [s * hw * 0.5, top - 0.03, hd * (0.3 - i * 0.24)], [s * 0.16, -1, 0.05], side * (0.8 + r() * 0.35), 0.15, c(), -0.1);
+  for (let i = 0; i < 6; i++) lock(head, [(i / 5 - 0.5) * hw * 0.95, top - 0.04, -hd * 0.5], [(i / 5 - 0.5) * 0.3, -1, -0.12], rear * (0.85 + r() * 0.3), 0.16, c(), -0.1);
+  if (style === 'ponytail') { box(head, [0.2, 0.16, 0.2], [0, top * 0.75, -hd / 2 - 0.13], spec.accent_color, { r: 0.05 }); for (let i = 0; i < 5; i++) lock(head, [(i - 2) * 0.05, top * 0.75, -hd / 2 - 0.18], [(i - 2) * 0.12, -1, -0.35], 0.95 + r() * 0.2, 0.15, c(), -0.3); }
+  return true;
+}
+/** Small simple features, readable on a phone. */
+function boldFace(g, spec, { emotion, lift, tilt, open, m, curve, lookX, t }) {
+  const ink = '#15100f', ex = 92, ey = 236, shock = emotion === 'scared' || emotion === 'surprised';
+  for (const s of [-1, 1]) {
+    const x = 256 + s * ex + lookX * 0.5;
+    if (shock) { g.fillStyle = '#fff'; g.strokeStyle = ink; g.lineWidth = 6; g.beginPath(); g.ellipse(x, ey, 35, 38 * clamp(open, 0.1, 1.3), 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = ink; g.beginPath(); g.arc(x, ey, 11, 0, 7); g.fill(); }
+    else if (open < 0.4) { g.strokeStyle = ink; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 24, ey); g.quadraticCurveTo(x, ey + 12, x + 24, ey); g.stroke(); }
+    else { const h = 39 * open; g.fillStyle = ink; g.beginPath(); g.ellipse(x, ey, 25, h, 0, 0, 7); g.fill(); g.save(); g.clip(); g.fillStyle = spec.eye_color; g.globalAlpha = 0.75; g.beginPath(); g.ellipse(x, ey + h * 0.62, 21, h * 0.5, 0, 0, 7); g.fill(); g.restore(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x - 7, ey - h * 0.38, 8.5, 10.5, 0, 0, 7); g.fill(); g.beginPath(); g.arc(x + 9, ey + h * 0.36, 4, 0, 7); g.fill(); }
+    g.save(); g.translate(x, ey - 64 - lift * 20); g.rotate(s * (tilt * 0.42 - 0.02)); g.strokeStyle = spec.hair === 'none' || spec.kind === 'critter' ? '#3a2a22' : shade(spec.hair_color, -0.5); g.lineWidth = 11; g.lineCap = 'round'; g.beginPath(); g.moveTo(-26, 3); g.quadraticCurveTo(0, -7, 26, 3); g.stroke(); g.restore();
+    if (emotion === 'sad') { g.fillStyle = 'rgba(120,200,255,.95)'; const d = (t * 0.7 + (s > 0 ? 0.4 : 0)) % 1; g.beginPath(); g.ellipse(x + s * 10, ey + 45 + d * 100, 9, 15, 0, 0, 7); g.fill(); }
+  }
+  const y = spec.kind === 'critter' ? 376 : 350; g.strokeStyle = ink; g.lineCap = 'round';
+  if (spec.kind === 'critter') { g.fillStyle = ink; g.beginPath(); g.ellipse(256, 318, 20, 14, 0, 0, 7); g.fill(); }
+  if (m <= 0.12) { g.lineWidth = 9; g.beginPath(); g.moveTo(256 - 42, y - curve * 9); g.quadraticCurveTo(256, y + curve * 30, 256 + 42, y - curve * 9); g.stroke(); }
+  else { const w = 34 - m * 6 + Math.max(0, curve) * 12, h = 10 + m * 42; g.fillStyle = '#4a1218'; g.lineWidth = 6; g.beginPath(); g.ellipse(256, y + h * 0.3, w, h, 0, 0, 7); g.fill(); g.save(); g.clip(); g.fillStyle = '#ee6f78'; g.beginPath(); g.ellipse(256, y + h * 1.1, w * 0.8, h * 0.6, 0, 0, 7); g.fill(); g.restore(); g.stroke(); }
+}
+function fabric({ pattern = 'none', top_color: top, accent_color: acc }) {
+  if (pattern === 'none') return {};
+  const make = (kind) => new THREE.MeshStandardMaterial({ roughness: 0.78, map: canvasTex(256, 256, (g) => {
+    g.fillStyle = kind === 'plain' ? acc : top; g.fillRect(0, 0, 256, 256); g.fillStyle = acc;
+    if (kind === 'stripes') for (let i = 0; i < 5; i++) g.fillRect(0, i * 52 + 14, 256, 25);
+    if (kind === 'checks') { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if ((x + y) % 2) g.fillRect(x * 64, y * 64, 64, 64); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 4; for (let i = 0; i < 4; i++) { g.strokeRect(i * 64 + 32, -9, 999, 999); g.strokeRect(-9, i * 64 + 32, 999, 999); } }
+    if (kind === 'dots') for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) { g.beginPath(); g.arc(x * 56 + (y % 2) * 28, y * 56 + 16, 13, 0, 7); g.fill(); }
+    if (kind === 'flames') for (const [c, h] of [[acc, 150], [shade(acc, 0.45), 92]]) { g.fillStyle = c; g.beginPath(); g.moveTo(0, 256); for (let i = 0; i < 5; i++) { const x = i * 51.2; g.quadraticCurveTo(x + 4, 256 - h * 0.5, x + 24 + (i % 2) * 10, 256 - h * (i % 2 ? 1 : 0.72)); g.quadraticCurveTo(x + 40, 256 - h * 0.4, x + 51.2, 256 - h * 0.22); } g.lineTo(256, 256); g.fill(); }
+  }) });
+  if (pattern === 'striped_sleeves') return { sleeve: make('stripes') };
+  if (pattern === 'varsity') return { sleeve: make('plain') };
+  const m = make(pattern); return { body: m, sleeve: m };
+}
+const emblemTex = (kind, color) => canvasTex(256, 256, (g) => {
+  g.translate(128, 128); g.fillStyle = color; g.strokeStyle = 'rgba(15,12,20,.55)'; g.lineWidth = 9; g.lineJoin = 'round'; const go = () => { g.stroke(); g.fill(); }, dot = (x, y, a, b = a) => { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); };
+  g.beginPath();
+  if (kind === 'star') { for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? 44 : 104; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); go(); }
+  if (kind === 'heart') { g.moveTo(0, 92); g.bezierCurveTo(-150, -10, -70, -125, 0, -50); g.bezierCurveTo(70, -125, 150, -10, 0, 92); go(); }
+  if (kind === 'bolt') { for (const [x, y] of [[20, -108], [-62, 18], [-8, 18], [-26, 108], [66, -28], [10, -28]]) g.lineTo(x, y); g.closePath(); go(); }
+  if (kind === 'moon') { g.arc(0, 0, 92, 0.7, 5.2); g.quadraticCurveTo(-36, 6, 70, 59); g.closePath(); go(); }
+  if (kind === 'sun') { for (let i = 0; i < 24; i++) { const a = (i * Math.PI) / 12, q = i % 2 ? 66 : 108; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); go(); }
+  if (kind === 'skull') { g.arc(0, -18, 78, 0, 7); go(); g.beginPath(); g.roundRect(-44, 40, 88, 52, 12); go(); g.fillStyle = '#17131f'; dot(-30, -12, 21, 25); dot(30, -12, 21, 25); for (const x of [-18, 0, 18]) g.fillRect(x - 3, 62, 6, 28); }
+  if (kind === 'paw') { dot(0, 40, 58, 48); for (const [x, y] of [[-78, -12], [-30, -62], [30, -62], [78, -12]]) dot(x, y, 23, 30); }
+  if (kind === 'leaf') { g.moveTo(-80, 84); g.bezierCurveTo(-120, -60, 20, -110, 96, -96); g.bezierCurveTo(104, 30, 20, 110, -80, 84); go(); g.beginPath(); g.moveTo(-96, 100); g.lineTo(50, -50); g.stroke(); }
+  if (kind === 'number') { g.font = '190px Lilita'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeText('7', 0, 8); g.fillText('7', 0, 8); }
+});

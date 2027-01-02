@@ -21,6 +21,20 @@ function house(s, x, z, wall, roof, L, r) { const g = group(s, x, 0, z); box(g, 
 function streetLamp(s, x, z, L) { const g = group(s, x, 0, z); box(g, [0.3, 0.16, 0.3], [0, 0.08, 0], '#2c3038'); box(g, [0.1, 3.4, 0.1], [0, 1.7, 0], '#2c3038'); box(g, [0.5, 0.1, 0.1], [0.22, 3.36, 0], '#2c3038'); box(g, [0.34, 0.16, 0.26], [0.42, 3.24, 0], L.dark ? '#ffe0a0' : '#cfd3d8', { glow: L.dark ? 2 : 0 }); if (L.dark) pt(s, '#ffc27a', 16, 8, x + 0.42, 3, z + 0.2); }
 
 const build = {
+  story_sign(s, L, r, text = '') {
+    floor(s, speck('#5d9a45', 140, 0.35, [12, 12]), 50, 50);
+    for (let i = 0; i < 7; i++) tree(s, -9 + i * 3 + r(), -8 - r() * 3, 1.1, '#3f7a3c', r);
+    for (const x of [-0.42, 0.42]) box(s, [0.1, 1.5, 0.1], [x, 0.35, -0.6], '#5a3420', { r: 0.02 });
+    const planks = canvasTex(1024, 1400, (g) => {
+      g.fillStyle = '#9a5c30'; g.fillRect(0, 0, 1024, 1400);
+      for (let p = 0; p < 7; p++) { g.fillStyle = ['#a5653a', '#965a30', '#a0623a'][p % 3]; g.fillRect(0, p * 200, 1024, 196); g.fillStyle = '#4a2814'; g.fillRect(0, p * 200 + 194, 1024, 7); for (let i = 0; i < 26; i++) { g.strokeStyle = `rgba(70,35,15,${0.1 + r() * 0.2})`; g.lineWidth = 2 + r() * 3; const y = p * 200 + r() * 190; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(340, y + r() * 26 - 13, 680, y + r() * 26 - 13, 1024, y); g.stroke(); } }
+      const words = text.toUpperCase().split(/\s+/); let fs = 210, L2;
+      for (; fs > 50; fs -= 8) { g.font = `${fs}px Lilita`; L2 = []; for (const w of words) { const q = L2.length ? `${L2.at(-1)} ${w}` : w; if (L2.length && g.measureText(q).width <= 900) L2[L2.length - 1] = q; else L2.push(w); } if (L2.length * fs * 1.08 < 1240 && L2.every((l) => g.measureText(l).width <= 920)) break; }
+      g.textAlign = 'center'; g.textBaseline = 'middle'; L2.forEach((l, i) => { const y = 700 + (i - (L2.length - 1) / 2) * fs * 1.08; g.fillStyle = 'rgba(255,205,150,.35)'; g.fillText(l, 512, y + 6); g.fillStyle = '#1b0e08'; g.fillText(l, 512, y); });
+    });
+    const M = new THREE.MeshStandardMaterial({ map: planks, roughness: 0.85 }); box(s, [1.04, 1.42, 0.08], [0, 1.34, -0.5], '#fff', { r: 0, material: M });
+    for (const x of [-0.46, 0.46]) for (const y of [0.72, 1.96]) box(s, [0.04, 0.04, 0.03], [x, y, -0.45], '#d8c9a0', { metal: 0.5, r: 0.015 });
+  },
   neighborhood(s, L, r) {
     floor(s, speck(L.dark ? '#3c5a42' : '#69a556', 90, 0.3, [10, 10]), 50, 50);
     box(s, [50, 0.06, 3.4], [0, 0.03, 0.6], '#b9b2a6', { r: 0 }); for (let i = -12; i < 12; i++) box(s, [0.04, 0.065, 3.4], [i * 2, 0.035, 0.6], '#958e83', { r: 0 });
@@ -146,6 +160,8 @@ export function prop(s, name, x, z, text) {
 
 export const LIGHT = { // sky top/bottom, hemi sky/ground/intensity, key colour/intensity/direction, exposure
   day: { sky: ['#4f9fe0', '#cfeaf7'], hemi: ['#dff0ff', '#9a8f78', 1.5], key: ['#fff3da', 3.1, [4, 8, 6]], ex: 1, window: '#bfe6ff', windowGlow: 0.9, lampOn: 0, stage: '#4d8fd0' },
+  sunset: { sky: ['#c2260f', '#ffb020'], hemi: ['#ffcf9a', '#8a5a48', 1.35], key: ['#ffc07a', 2.9, [4, 5, 7]], ex: 1, window: '#ffb040', windowGlow: 1.2, lampOn: 1, stage: '#f0702a' },
+  dusk: { sky: ['#1c129c', '#d8489a'], hemi: ['#d3b8ff', '#5a4470', 1.35], key: ['#ffd0e0', 2.3, [-4, 6, 7]], ex: 1, window: '#b070e0', windowGlow: 1, lampOn: 1, stage: '#6a35b8' },
   golden_hour: { sky: ['#5a6fb0', '#ffb574'], hemi: ['#ffd8b8', '#7a5a5a', 1.1], key: ['#ffb066', 3.6, [6, 4, 4]], ex: 1, window: '#ffc27a', windowGlow: 1.1, lampOn: 0.4, stage: '#d98a4c' },
   dawn: { sky: ['#7f8fc8', '#ffd0c4'], hemi: ['#e8dcf4', '#75687a', 1.25], key: ['#ffd2b8', 2.3, [-6, 4, 4]], ex: 1, window: '#ffdcd0', windowGlow: 0.9, lampOn: 0.3, stage: '#b58fc0' },
   night: { sky: ['#0b1330', '#2f4674'], hemi: ['#7f9be0', '#2d2c44', 0.85], key: ['#a9c0ff', 1.5, [-4, 8, 5]], ex: 1.08, window: '#3a5690', windowGlow: 0.5, lampOn: 1, dark: true, stage: '#2c3f78' },
@@ -157,7 +173,7 @@ export const LIGHT = { // sky top/bottom, hemi sky/ground/intensity, key colour/
   studio: { sky: ['#f3c64c', '#ffe9a8'], hemi: ['#ffffff', '#d8b890', 1.7], key: ['#ffffff', 2.6, [3, 7, 7]], ex: 1, window: '#d8f0ff', windowGlow: 0.9, lampOn: 0, stage: '#f0b53c' },
 };
 
-export function buildSet(scene, name, lighting, seed) {
+export function buildSet(scene, name, lighting, seed, text) {
   const L = LIGHT[lighting], r = rng(seed), indoor = ['bedroom', 'living_room', 'hallway', 'kitchen', 'classroom', 'office', 'laboratory', 'cave'].includes(name), inSpace = name === 'space';
   const sky = inSpace ? ['#05060f', '#2a2450'] : L.sky;
   scene.background = canvasTex(8, 512, (g) => { const q = g.createLinearGradient(0, 0, 0, 512); q.addColorStop(0, sky[0]); q.addColorStop(0.75, sky[1]); q.addColorStop(1, sky[1]); g.fillStyle = q; g.fillRect(0, 0, 8, 512); });
@@ -165,7 +181,7 @@ export function buildSet(scene, name, lighting, seed) {
   const key = new THREE.DirectionalLight(L.key[0], L.key[1]); key.position.set(...L.key[2]); if (indoor && L.rim) key.position.z = 3; key.castShadow = true; key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -6, right: 6, top: 7, bottom: -3, near: 0.5, far: 24 }); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03; key.shadow.radius = 4; scene.add(key, key.target);
   const fill = L.fill ? new THREE.DirectionalLight(L.fill[0], L.fill[1]) : new THREE.DirectionalLight(L.dark ? '#7f9fff' : '#ffffff', L.dark ? 0.7 : 0.5); fill.position.set(...(L.fill?.[2] ?? [-L.key[2][0], 3, -4])); scene.add(fill);
   if (L.dark) { const face = new THREE.DirectionalLight('#dfe6ff', L.rim ? 1.25 : 0.8); face.position.set(0.5, 2.6, 9); scene.add(face, face.target); }
-  build[name](scene, L, r);
+  build[name](scene, L, r, text);
   if ((L.dark || inSpace) && !indoor && name !== 'stage') { const n = 130; for (let i = 0; i < n; i++) { const m = box(scene, [0.1, 0.1, 0.02], [-26 + r() * 52, 6 + r() * 26, -34], '#ffffff', { glow: 1.2, r: 0, cast: false, receive: false }); m.scale.setScalar(0.5 + r() * 1.1); } if (!inSpace && lighting !== 'storm') box(scene, [2.4, 2.4, 0.5], [5.2, 12, -30], '#fff4d0', { glow: 1, r: 0.24, seg: 3, cast: false }); }
   if (!indoor && !L.dark && !inSpace && name !== 'stage') for (let i = 0; i < 6; i++) { const c = group(scene, -14 + i * 5.5 + r() * 2, 9 + r() * 5, -24); for (let k = 0; k < 3; k++) box(c, [2.4 - k * 0.5, 0.8, 1], [(k - 1) * 1.1, k % 2 ? 0.45 : 0, 0], '#ffffff', { r: 0.3, seg: 2, cast: false, receive: false, glow: 0.35 }); c.userData.drift = 0.12; }
   const fogC = sky[1]; scene.fog = new THREE.Fog(fogC, indoor ? 14 : 16, indoor ? 40 : 46);

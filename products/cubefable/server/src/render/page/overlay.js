@@ -11,7 +11,7 @@ export function drawOverlay(g, job, t, flash) {
   if (sc.effects.includes('blackout') && dur - t < 0.45) black = 1;
   if (black) { g.fillStyle = `rgba(0,0,0,${black})`; g.fillRect(0, 0, W, H); }
   g.textBaseline = 'middle'; g.lineJoin = 'round';
-  if (sc.on_screen_text) title(g, sc.on_screen_text, t, W, H, S, st);
+  if (sc.on_screen_text && sc.set !== 'story_sign') title(g, sc.on_screen_text, t, W, H, S, st);
   caption(g, job, t, W, H, S, st);
 }
 function wrap(g, text, max) { const lines = []; for (const w of text.split(/\s+/)) { const l = lines.at(-1); if (l && g.measureText(`${l} ${w}`).width <= max) lines[lines.length - 1] = `${l} ${w}`; else lines.push(w); } return lines; }
@@ -20,6 +20,7 @@ function title(g, text, t, W, H, S, st) {
   g.globalAlpha = k; L.forEach((l, i) => { const y = H * 0.145 + i * fs * 1.08 - (1 - k) * 40 * S; g.lineWidth = fs * 0.2; g.strokeStyle = '#14121c'; g.strokeText(l, W / 2, y); g.fillStyle = st.caption_accent; g.fillText(l, W / 2, y); }); g.globalAlpha = 1;
 }
 function caption(g, job, t, W, H, S, st) {
+  if (st.caption_style === 'word') return oneWord(g, job, t, W, H, S, st);
   const all = (job.cards ??= cards(job.words)), i = all.findIndex((c, n) => t >= c[0].start - 0.04 && t < Math.min((all[n + 1]?.[0].start ?? Infinity) - 0.04, c.at(-1).end + 0.3)); if (i < 0) return;
   const c = all[i], who = job.cast.find((k) => k.id === c[0].speaker), accent = who?.accent_color ?? st.caption_accent, style = st.caption_style;
   const clean = style === 'clean'; let fs = (clean ? 76 : style === 'eerie' ? 88 : 98) * S; const face = style === 'pop' ? 'Lilita' : 'Barlow', word = (w) => (style === 'pop' ? w.text.toUpperCase() : w.text);
@@ -34,4 +35,13 @@ function caption(g, job, t, W, H, S, st) {
     if (!pass) { if (!clean) { g.strokeStyle = '#0e0c14'; g.lineWidth = fs * (style === 'pop' ? 0.24 : 0.17); g.strokeText(word(w), X, Y); if (style === 'pop') g.strokeText(word(w), X, Y + fs * 0.06); } }
     else { g.fillStyle = on ? accent : style === 'eerie' ? '#e6ebf2' : '#ffffff'; if (on && style === 'pop') { g.save(); g.translate(X + ww / 2, Y); g.scale(1.06, 1.06); g.fillText(word(w), -ww / 2, 0); g.restore(); } else g.fillText(word(w), X, Y); } }));
   g.restore(); g.globalAlpha = 1;
+}
+/** One word at a time, in step with the voice. Long or stressed words take the accent colour. */
+function oneWord(g, job, t, W, H, S, st) {
+  const i = job.words.findLastIndex((w) => t >= w.start - 0.03); if (i < 0) return;
+  const w = job.words[i]; if (t > Math.min(w.end + 0.35, job.words[i + 1]?.start ?? Infinity)) return;
+  const bare = w.text.replace(/[^\p{L}\p{N}]/gu, ''), loud = bare.length >= 7 || (bare.length > 2 && bare === bare.toUpperCase()) || /!/.test(w.text);
+  let fs = 92 * S; g.font = `${fs}px Lilita`; while (g.measureText(w.text).width > W * 0.86) { fs *= 0.9; g.font = `${fs}px Lilita`; }
+  const k = 0.84 + 0.16 * easeOut((t - w.start + 0.03) / 0.09); g.save(); g.translate(W / 2, H * 0.685); g.scale(k, k); g.textAlign = 'center';
+  g.strokeStyle = '#08070b'; g.lineWidth = fs * 0.24; g.strokeText(w.text, 0, fs * 0.04); g.strokeText(w.text, 0, 0); g.fillStyle = loud ? st.caption_accent : '#ffffff'; g.fillText(w.text, 0, 0); g.restore();
 }
