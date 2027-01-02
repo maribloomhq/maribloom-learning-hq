@@ -47,6 +47,7 @@ Set `style.look`. Any style suits any genre.
 - Write every line, card and `on_screen_text` in `style.language`. Use natural phrasing for that audience, not a word-for-word translation.
 - Every included voice name works in every included language. Accents differ by language, so listen or ask the user to.
 - One line in another language: set `language` on that line. The speaker keeps their own voice. `fil` (Filipino) works this way for short lines; ask the user to listen to it.
+- Filipino: ask whether they want pure Tagalog or Taglish, then write the whole script that way.
 - Languages marked premium need premium voices for the narrator and every speaker.
 
 ## Scenes without a 3D set

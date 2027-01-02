@@ -57,7 +57,7 @@ export const LANGUAGES = {
   it: { name: 'Italian', espeak: 'it', f: 'if_sara', m: 'im_nicola' },
   pt: { name: 'Portuguese (Brazil)', espeak: 'pt-br', f: 'pf_dora', m: 'pm_alex' },
   hi: { name: 'Hindi', espeak: 'hi', f: 'hf_alpha', m: 'hm_omega' },
-  de: { name: 'German', premium: true }, nl: { name: 'Dutch', premium: true }, pl: { name: 'Polish', premium: true }, sv: { name: 'Swedish', premium: true }, tr: { name: 'Turkish', premium: true }, id: { name: 'Indonesian', premium: true },
+  de: { name: 'German', premium: true }, nl: { name: 'Dutch', premium: true }, pl: { name: 'Polish', premium: true }, sv: { name: 'Swedish', premium: true }, tr: { name: 'Turkish', premium: true }, id: { name: 'Indonesian', premium: true }, fil: { name: 'Filipino (Tagalog, Taglish)', premium: true },
 };
 /** Extra languages for single lines inside a video in another language. The speaker keeps their own voice. */
 export const LINE_LANGUAGES = { fil: 'Filipino (Tagalog), for short lines', ...Object.fromEntries(Object.entries(LANGUAGES).filter(([, L]) => !L.premium).map(([k, L]) => [k, L.name])) };
