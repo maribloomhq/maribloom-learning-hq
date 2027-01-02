@@ -94,6 +94,7 @@ function aim(T) { // camera solver: picks framing from who is on screen, then ap
   if (job.scene.set === 'sari_sari_store' && !set.length) { ly = 1.82; az = 0; el = 0.02; v = Math.max(5.2, 3.3 / ASPECT); d = v / VK; }
   if (subj?.action === 'tearful_hug' && shot === 'close_up') { az = subj.facing === 'left' ? -0.3 : 0.3; v *= 1.06; d = v / VK; }
   if (subj?.action === 'hug_then_point') az += (subj.facing === 'left' ? -0.5 : 0.5) * (1 - ease((T - 0.6) / 0.6));
+  if (how.grade && subj && /^hide_run/.test(subj.action) && shot === 'medium') az += subj.facing === 'left' || subj.action.endsWith('left') ? -0.5 : 0.35;
   if (shot === 'mirror' && move === 'snap_zoom') ly += 0.1 * easeOut((t - Math.min(dur * 0.4, 1.2)) / 0.16);
   if (subj && !['tearful_hug', 'hug_pat', 'show_off', 'wave_then_shy', 'yawn_shock', 'hug', 'look_away', 'hug_then_point'].includes(subj.action) && !/run_|sprint_/.test(subj.action) && ['close_up', 'extreme_close_up', 'medium'].includes(shot)) az += { left: -0.75, right: 0.75 }[subj.facing] ?? 0; // come round to see the face
   let hand = 0.25, close = null; if (shot === 'insert' && subj?.rig.item) { close = subj.rig.item.children[0].localToWorld(new THREE.Vector3(0, 0.19, 0)); tx = close.x; ly = close.y; tz = close.z; if (subj.holding === 'cupcakes') v *= 1.5; d = v / VK; az = { left: -0.75, right: 0.75 }[subj.facing] ?? 0.08; el = 0.14; }

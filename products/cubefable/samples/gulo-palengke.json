@@ -1,0 +1,389 @@
+{
+ "title": "Gulo sa Palengke",
+ "style": {
+  "look": "toy",
+  "aspect": "9:16",
+  "pace": "fast",
+  "language": "fil",
+  "caption_style": "pop",
+  "narrator_voice": "premium_mang_juan",
+  "music": "playful",
+  "music_volume": 0.35,
+  "target_seconds": 5
+ },
+ "cast": [
+  {
+   "id": "pako",
+   "name": "Pako",
+   "voice": "premium_mang_juan",
+   "build": "kid",
+   "skin": "#f0bd8e",
+   "hair": "spiky",
+   "hair_color": "#1b1514",
+   "outfit": "hoodie",
+   "top_color": "#24386e",
+   "bottom_color": "#1f2d55",
+   "accent_color": "#1fb5ac",
+   "eye_color": "#5a3520",
+   "pattern": "trim",
+   "emblem": "question"
+  },
+  {
+   "id": "lola",
+   "name": "Lola",
+   "voice": "premium_mang_juan",
+   "build": "average",
+   "skin": "#eab98f",
+   "hair": "bun",
+   "hair_color": "#b4b4bd",
+   "outfit": "dress",
+   "top_color": "#8a4fc0",
+   "bottom_color": "#c4a8ea",
+   "accent_color": "#f3e6ff",
+   "eye_color": "#5a3520",
+   "pattern": "dots",
+   "accessories": [
+    "round_glasses"
+   ]
+  },
+  {
+   "id": "kapitbahay",
+   "name": "Kapitbahay",
+   "voice": "premium_mang_juan",
+   "build": "tall",
+   "skin": "#e0a876",
+   "hair": "slick",
+   "hair_color": "#17120f",
+   "outfit": "tee",
+   "top_color": "#f0f0f4",
+   "bottom_color": "#2c2f3c",
+   "accent_color": "#e0a92c",
+   "accessories": [
+    "sunglasses",
+    "watch"
+   ]
+  },
+  {
+   "id": "barkada",
+   "name": "Barkada",
+   "voice": "premium_mang_juan",
+   "build": "average",
+   "skin": "#dba070",
+   "hair": "curly",
+   "hair_color": "#3a2820",
+   "outfit": "jersey",
+   "top_color": "#1f9a50",
+   "bottom_color": "#f6f6f2",
+   "accent_color": "#ffffff",
+   "eye_color": "#4a2c1a",
+   "emblem": "number"
+  },
+  {
+   "id": "tindera",
+   "name": "Tindera",
+   "voice": "premium_mang_juan",
+   "build": "broad",
+   "skin": "#e5b080",
+   "hair": "bandana",
+   "hair_color": "#2a1a14",
+   "outfit": "apron",
+   "top_color": "#ff8a5c",
+   "bottom_color": "#fff3d8",
+   "accent_color": "#e0433a"
+  },
+  {
+   "id": "ate",
+   "name": "Ate",
+   "voice": "premium_mang_juan",
+   "build": "average",
+   "skin": "#f0c49a",
+   "hair": "long",
+   "hair_color": "#2a1a14",
+   "outfit": "dress",
+   "top_color": "#f06aa0",
+   "bottom_color": "#f7b3cc",
+   "accent_color": "#ffd23f"
+  },
+  {
+   "id": "kuya",
+   "name": "Kuya",
+   "voice": "premium_mang_juan",
+   "build": "average",
+   "skin": "#dba070",
+   "hair": "short",
+   "hair_color": "#1b1514",
+   "outfit": "tee",
+   "top_color": "#ffa23a",
+   "bottom_color": "#3f5f8f",
+   "accent_color": "#ffffff"
+  },
+  {
+   "id": "mang_ben",
+   "name": "Mang Ben",
+   "voice": "premium_mang_juan",
+   "build": "broad",
+   "skin": "#e0a876",
+   "hair": "short",
+   "hair_color": "#6a6a70",
+   "outfit": "tee",
+   "top_color": "#4f8fe8",
+   "bottom_color": "#6b5a48",
+   "accent_color": "#f4f1ea",
+   "accessories": [
+    "moustache"
+   ]
+  },
+  {
+   "id": "bata",
+   "name": "Bata",
+   "voice": "premium_mang_juan",
+   "build": "kid",
+   "skin": "#f0bd8e",
+   "hair": "bob",
+   "hair_color": "#1b1514",
+   "outfit": "tee",
+   "top_color": "#8fd14f",
+   "bottom_color": "#d8604a",
+   "accent_color": "#ffd23f"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "c1",
+   "set": "palengke",
+   "lighting": "day",
+   "effects": [
+    "screen_shake"
+   ],
+   "min_duration": 2.25,
+   "lines": [],
+   "characters": [
+    {
+     "id": "tindera",
+     "position": "left",
+     "action": "run_right",
+     "emotion": "angry",
+     "holding": "long_list"
+    },
+    {
+     "id": "bata",
+     "position": "front_right",
+     "action": "hide_run_right",
+     "emotion": "scared",
+     "forehead": {
+      "text": "P75",
+      "at": 0
+     }
+    },
+    {
+     "id": "ate",
+     "position": "far_right",
+     "action": "hide_run_right",
+     "emotion": "scared",
+     "holding": "bag",
+     "forehead": {
+      "text": "P900",
+      "at": 0
+     }
+    },
+    {
+     "id": "mang_ben",
+     "position": "back_center",
+     "action": "hide_run_left",
+     "emotion": "scared",
+     "holding": "pan",
+     "forehead": {
+      "text": "P2,500",
+      "at": 0
+     }
+    },
+    {
+     "id": "kuya",
+     "position": "back_right",
+     "action": "hide_run_left",
+     "emotion": "scared",
+     "forehead": {
+      "text": "P300",
+      "at": 0
+     }
+    },
+    {
+     "id": "kapitbahay",
+     "position": "far_left",
+     "action": "hide_run_right",
+     "emotion": "scared",
+     "forehead": {
+      "text": "P48,000",
+      "at": 0
+     }
+    },
+    {
+     "id": "barkada",
+     "position": "back_left",
+     "action": "hide_run_right",
+     "emotion": "scared",
+     "forehead": {
+      "text": "P200",
+      "at": 0
+     }
+    }
+   ],
+   "props": [
+    {
+     "name": "rolling_fruit",
+     "position": "center"
+    }
+   ],
+   "camera": {
+    "shot": "full",
+    "move": "handheld",
+    "focus": "tindera",
+    "intensity": 1.8
+   },
+   "cuts": [
+    {
+     "at": 0.95,
+     "shot": "medium",
+     "move": "whip_pan",
+     "focus": "bata",
+     "intensity": 1
+    },
+    {
+     "at": 1.6,
+     "shot": "medium",
+     "move": "whip_pan",
+     "focus": "mang_ben",
+     "intensity": 1
+    }
+   ],
+   "sfx": [
+    {
+     "name": "crowd",
+     "at": 0,
+     "volume": 1
+    },
+    {
+     "name": "impact",
+     "at": 0.05,
+     "volume": 0.35
+    },
+    {
+     "name": "whoosh",
+     "at": 0.93,
+     "volume": 0.6
+    },
+    {
+     "name": "whoosh",
+     "at": 1.58,
+     "volume": 0.6
+    },
+    {
+     "name": "footsteps",
+     "at": 0,
+     "volume": 0.5
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "set": "palengke",
+   "lighting": "day",
+   "effects": [
+    "speed_lines",
+    "screen_shake"
+   ],
+   "min_duration": 1.75,
+   "lines": [],
+   "characters": [
+    {
+     "id": "pako",
+     "position": "center",
+     "action": "sprint_right",
+     "emotion": "scared",
+     "forehead": {
+      "text": "P50",
+      "at": 0
+     }
+    },
+    {
+     "id": "ate",
+     "position": "back_right",
+     "action": "hide_run_left",
+     "emotion": "scared",
+     "holding": "bag",
+     "forehead": {
+      "text": "P900",
+      "at": 0
+     }
+    },
+    {
+     "id": "mang_ben",
+     "position": "back_center",
+     "action": "hide_run_left",
+     "emotion": "scared",
+     "holding": "pan",
+     "forehead": {
+      "text": "P2,500",
+      "at": 0
+     }
+    },
+    {
+     "id": "kuya",
+     "position": "back_left",
+     "action": "hide_run_right",
+     "emotion": "scared",
+     "forehead": {
+      "text": "P300",
+      "at": 0
+     }
+    },
+    {
+     "id": "tindera",
+     "position": "far_left",
+     "action": "run_right",
+     "emotion": "angry",
+     "holding": "long_list"
+    },
+    {
+     "id": "bata",
+     "position": "far_right",
+     "action": "hide_run_left",
+     "emotion": "scared",
+     "forehead": {
+      "text": "P75",
+      "at": 0
+     }
+    }
+   ],
+   "props": [
+    {
+     "name": "rolling_fruit",
+     "position": "center"
+    }
+   ],
+   "camera": {
+    "shot": "full",
+    "move": "handheld",
+    "focus": "pako",
+    "intensity": 1.8
+   },
+   "sfx": [
+    {
+     "name": "crowd",
+     "at": 0,
+     "volume": 1
+    },
+    {
+     "name": "whoosh",
+     "at": 0,
+     "volume": 0.8
+    },
+    {
+     "name": "footsteps",
+     "at": 0,
+     "volume": 0.7
+    }
+   ]
+  }
+ ]
+}
