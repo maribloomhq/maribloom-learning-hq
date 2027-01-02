@@ -23,6 +23,7 @@ Scenes are saved separately. Unchanged scenes are reused exactly and cost nothin
 5. **Check it.** Call `preview_scene` for changed scenes and look at the picture.
 6. **Price it.** Call `estimate_render`. Tell the user which scenes will be redrawn and the credits.
 7. **Render after a clear yes**, then follow `get_render_status` and share the new links.
+8. **Learn from the change.** If the user wants this on future videos too, save it with `save_lesson`. If unsure, ask: only this video, or always?
 
 ## What each change redraws
 

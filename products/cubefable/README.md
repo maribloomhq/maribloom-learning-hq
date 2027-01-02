@@ -30,7 +30,7 @@ It makes animation, text cards and moving pictures. It does not generate live-ac
 | Rendering engine | `server/src/render/` |
 | License dashboard | `/admin` on your site |
 | Asset license inventory | [ASSET-LICENSES.md](ASSET-LICENSES.md) |
-| Sample videos | `samples/`: `sunfold` (commercial), `cafe` (romance, Spanish), `star` (cinematic), `ice` (educational), `one-door` (story), `two-cupcakes` (drama; also `-tagalog` and `-taglish`), `the-one-rule` (horror), `utang-sa-noo` (Filipino comedy-drama in the toy style) |
+| Sample videos | `samples/`: `sunfold` (commercial), `cafe` (romance, Spanish), `star` (cinematic), `ice` (educational), `one-door` (story), `two-cupcakes` (drama; also `-tagalog` and `-taglish`), `the-one-rule` (horror), `utang-sa-noo` and `noo-mo` (Filipino comedy-drama in the toy style) |
 | Hosting and launch steps | [OWNER-GUIDE.md](OWNER-GUIDE.md) |
 | Platform rules checked, with sources | [PLATFORM-NOTES.md](PLATFORM-NOTES.md) |
 
@@ -44,7 +44,10 @@ The packages in `dist/` point to a placeholder address. Rebuild them with your d
 | Planning scenes, cast, camera and sound cues | Saving and reopening private projects |
 | Suggesting a genre, style, length and structure | Checking the plan, still previews, credit estimates |
 | Deciding what to change after feedback | Voices, captions timed to the voice, sound effects, music |
+| Saying what they liked, in their own words | Learning from their finished videos: usual choices, real lengths, what gets changed, and saved notes |
 | | Drawing frames, redrawing changed scenes only, making the MP4 |
+
+Learning is per buyer. It is never shared between accounts and trains no AI model. Buyers see, delete or switch it off at `/learning`. General craft tips for everyone are the `STUDIO_TIPS` list in `server/src/learn.js`.
 
 Your server makes no calls to any chat AI, so you have no AI writing bill.
 
