@@ -8,7 +8,7 @@
     {
       "name": "cubefable",
       "source": "./plugins/cubefable",
-      "description": "Turns story ideas into vertical animated videos with original block-style characters, narration, captions and sound. Requires a Cubefable account."
+      "description": "Creates commercials, stories, educational videos, comedy, romance and more in several visual styles, languages and frame shapes, with narration, captions and sound. Requires a Cubefable account."
     }
   ]
 }

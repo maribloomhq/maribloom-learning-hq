@@ -21,7 +21,7 @@ const FACES = { // brow lift, brow tilt (+ = worried), eye openness, pupil scale
 };
 
 export function buildCharacter(spec, look) {
-  const bold = look === 'bold', B = (bold ? BOLD : BUILDS)[spec.build], shadeKind = spec.kind === 'shade', robot = spec.kind === 'robot', critter = spec.kind === 'critter';
+  const bold = look !== 'toon', B = (bold ? BOLD : BUILDS)[spec.build], shadeKind = spec.kind === 'shade', robot = spec.kind === 'robot', critter = spec.kind === 'critter';
   const skin = shadeKind ? '#08080d' : spec.skin;
   const top = shadeKind ? '#0a0a10' : spec.top_color, bottom = shadeKind ? '#08080d' : spec.bottom_color;
   const so = { rough: shadeKind ? 1 : robot ? 0.35 : 0.7, metal: robot ? 0.35 : 0 };

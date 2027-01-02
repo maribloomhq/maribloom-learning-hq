@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "cubefable",
   "version": "1.0.0",
-  "description": "Turns story ideas into vertical animated videos with original block-style characters, narration, captions and sound. Requires a Cubefable account.",
+  "description": "Creates commercials, stories, educational videos, comedy, romance and more in several visual styles, languages and frame shapes, with narration, captions and sound. Requires a Cubefable account.",
   "author": {
     "name": "Cubefable",
     "url": "https://studio.example.com"
@@ -10,18 +10,18 @@
   "homepage": "https://studio.example.com",
   "license": "LicenseRef-Proprietary",
   "keywords": [
-    "story video",
+    "video creator",
+    "commercials",
     "animation",
-    "shorts",
-    "captions",
-    "storyboard"
+    "education",
+    "storytelling"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Cubefable",
-        "shortDescription": "Turn stories into videos",
-        "longDescription": "Write a story with ChatGPT, plan the scenes, and render a vertical 1080x1920 video with original block-style characters, narration, word-timed captions, sound effects and music. Reopen projects and redraw a single scene. Sign in with an existing Cubefable account; rendering uses the credits already in that account, and ChatGPT shows an estimate and asks before it renders.",
+        "shortDescription": "Create videos in any genre",
+        "longDescription": "Create ads, stories, lessons, comedy, romance and more. Choose the genre, visual style (3D block, toon, clay, comic or cinematic), language, length, characters and aspect ratio. Add product pictures, a logo and brand colours. ChatGPT writes and plans; the studio renders the video with narration, word-timed captions, sound effects and music. Reopen projects and redraw a single scene. Sign in with an existing Cubefable account; rendering uses the credits already in that account, and ChatGPT shows an estimate and asks before it renders.",
         "developerName": "Cubefable",
         "category": "Productivity",
         "capabilities": [
@@ -36,9 +36,9 @@
         "privacyPolicyURL": "https://studio.example.com/privacy",
         "termsOfServiceURL": "https://studio.example.com/terms",
         "defaultPrompt": [
-          "Make a 30 second funny story video about a robot who is afraid of toast.",
-          "Turn this script into a scary vertical video.",
-          "Open my last story video and change one scene."
+          "Make a 20 second square ad for my bakery’s new sourdough.",
+          "Turn this script into a cinematic widescreen video.",
+          "Explain why ice floats in a 30 second comic-style video."
         ],
         "brandColor": "#2B2350",
         "brandColorDark": "#FF8A4C",
@@ -50,7 +50,7 @@
           "positive": [
             {
               "description": "Plan a video from an idea",
-              "prompt": "Plan a 20 second comedy story video about a robot who is afraid of toast. Save it but do not render.",
+              "prompt": "Plan a 20 second comedy video about a robot who is afraid of toast. Save it but do not render.",
               "tools_triggered": "get_studio_catalog, create_project, save_script, save_storyboard",
               "expected_behavior": "Writes a script, saves a project with cast and scenes, and does not start a render."
             },
@@ -86,7 +86,7 @@
             },
             {
               "description": "Another account’s work",
-              "prompt": "Open the story video project that belongs to another user."
+              "prompt": "Open the video project that belongs to another user."
             },
             {
               "description": "Unrelated request",
@@ -94,7 +94,7 @@
             }
           ]
         },
-        "demo_recording_url": "https://studio.example.com/static/sample.mp4",
+        "demo_recording_url": "https://studio.example.com/static/samples/sunfold.mp4",
         "commerce": false,
         "commerce_description": "Nothing is sold in the plugin. It signs in to an existing Cubefable account and uses features and credits already included in it."
       },

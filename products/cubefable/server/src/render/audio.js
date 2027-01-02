@@ -61,6 +61,10 @@ const MOODS = {
   tender: { bpm: 72, chords: [[-4, 0, 3], [-9, -5, 0], [-12, -5, 3], [-7, -2, 2]], bars: 2, pad: 0.42, sub: 0.25, pluck: 0.42, scale: [0, 3, 7, 10, 12], detune: 0.003, cut: 1300, tick: 0 },
   curious: { bpm: 104, chords: [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]], bars: 1, pad: 0.2, sub: 0.35, pluck: 0.48, scale: [0, 4, 7, 9, 12, 16], detune: 0.002, cut: 1700, tick: 0.22, kick: true },
   wonder: { bpm: 84, chords: [[-9, -2, 3], [-7, 0, 5], [-12, 0, 3], [-9, -5, 2]], bars: 2, pad: 0.45, sub: 0.3, pluck: 0.4, scale: [3, 5, 10, 12, 15, 17], detune: 0.004, cut: 1900, tick: 0 },
+  upbeat: { bpm: 118, chords: [[3, 7, 10], [-2, 2, 5], [0, 3, 7], [-4, 0, 3]], bars: 1, pad: 0.24, sub: 0.42, pluck: 0.46, scale: [3, 5, 7, 10, 15, 17], detune: 0.003, cut: 2600, tick: 0.4, kick: true },
+  romantic: { bpm: 76, chords: [[-4, 0, 3, 7], [-2, 2, 5], [-5, -2, 2, 5], [0, 3, 7]], bars: 2, pad: 0.46, sub: 0.22, pluck: 0.46, scale: [3, 5, 7, 10, 12, 15, 19], detune: 0.004, cut: 1500, tick: 0 },
+  epic: { bpm: 88, chords: [[-12, -5, 0], [-16, -9, -4, 0], [-9, -2, 3], [-14, -7, -2, 2]], bars: 2, pad: 0.62, sub: 0.55, pluck: 0.2, scale: [0, 3, 7, 10, 12], detune: 0.006, cut: 1500, tick: 0, kick: true },
+  corporate: { bpm: 110, chords: [[-9, -5, -2], [-2, 2, 5], [0, 3, 7], [-4, 0, 3]], bars: 2, pad: 0.34, sub: 0.3, pluck: 0.36, scale: [3, 7, 10, 12, 15], detune: 0.002, cut: 2000, tick: 0.18 },
 };
 export function music(mood, len, seed) {
   const L = new Float32Array(Math.ceil(len * SR)), Rr = new Float32Array(L.length); if (mood === 'none') return [L, Rr];

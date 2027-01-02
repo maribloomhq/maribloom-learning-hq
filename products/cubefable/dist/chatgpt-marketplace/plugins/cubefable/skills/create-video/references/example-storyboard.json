@@ -1,0 +1,484 @@
+{
+ "title": "One Door",
+ "template": "drama",
+ "idea": "Every kid gets one door to revisit a single day.",
+ "style": {
+  "narrator_voice": "viral_narrator",
+  "narrator_speed": 1,
+  "music": "tender",
+  "music_volume": 0.3,
+  "caption_style": "word",
+  "caption_accent": "#ffd23f",
+  "look": "block",
+  "pace": "fast"
+ },
+ "cast": [
+  {
+   "id": "kip",
+   "name": "Kip",
+   "role": "Lead kid, curious",
+   "build": "average",
+   "skin": "#f0c49a",
+   "hair": "shaggy",
+   "hair_color": "#3f7be0",
+   "outfit": "hoodie",
+   "top_color": "#ff7a2e",
+   "bottom_color": "#26304d",
+   "accent_color": "#fff2dc",
+   "emblem": "bolt",
+   "voice": "kid_boy"
+  },
+  {
+   "id": "posy",
+   "name": "Posy",
+   "role": "Best friend",
+   "build": "average",
+   "skin": "#8a5638",
+   "hair": "ponytail",
+   "hair_color": "#e0457e",
+   "outfit": "tee",
+   "top_color": "#38c6b4",
+   "bottom_color": "#f4f1ea",
+   "accent_color": "#ffd84a",
+   "pattern": "stripes",
+   "emblem": "heart",
+   "voice": "kid_girl"
+  },
+  {
+   "id": "ace",
+   "name": "Ace",
+   "role": "Sports star",
+   "build": "tall",
+   "skin": "#9a6240",
+   "hair": "cap",
+   "hair_color": "#241812",
+   "outfit": "hoodie",
+   "top_color": "#1f8a4c",
+   "bottom_color": "#f0ece2",
+   "accent_color": "#ffd23f",
+   "pattern": "varsity",
+   "emblem": "number",
+   "voice": "youth_bold"
+  },
+  {
+   "id": "nan",
+   "name": "Nan",
+   "role": "Grandmother",
+   "build": "average",
+   "skin": "#efc9aa",
+   "hair": "bun",
+   "hair_color": "#e6e4ea",
+   "outfit": "dress",
+   "top_color": "#8a6cc8",
+   "bottom_color": "#8a6cc8",
+   "accent_color": "#fff0f6",
+   "pattern": "dots",
+   "accessories": [
+    "glasses"
+   ],
+   "voice": "narrator_calm"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s1",
+   "purpose": "Hook sign",
+   "set": "story_sign",
+   "lighting": "sunset",
+   "camera": {
+    "shot": "close_up",
+    "move": "push_in",
+    "focus": "group",
+    "intensity": 0.5
+   },
+   "on_screen_text": "EVERY KID GETS ONE DOOR",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "On our street, every kid gets one door.",
+     "pause_after": 0.05
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 0,
+     "volume": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "purpose": "The rule",
+   "set": "bedroom",
+   "lighting": "day",
+   "camera": {
+    "shot": "full",
+    "move": "push_in",
+    "focus": "group",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "kip",
+     "position": "left",
+     "action": "look_around",
+     "emotion": "surprised",
+     "facing": "camera"
+    }
+   ],
+   "props": [
+    {
+     "name": "door",
+     "position": "right"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "It shows up in your room the night you turn ten.",
+     "pause_after": 0.05
+    }
+   ],
+   "cuts": [
+    {
+     "shot": "close_up",
+     "move": "push_in",
+     "focus": "kip",
+     "emotion": "surprised"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "chime",
+     "at": 0.2,
+     "volume": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "purpose": "What it does",
+   "set": "neighborhood",
+   "lighting": "sunset",
+   "camera": {
+    "shot": "medium",
+    "move": "pan_right",
+    "focus": "kip",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "kip",
+     "position": "center",
+     "action": "walk_forward",
+     "emotion": "happy",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Walk through, and you can visit any day you already lived.",
+     "pause_after": 0.05
+    }
+   ],
+   "cuts": [
+    {
+     "shot": "close_up",
+     "move": "push_in",
+     "focus": "kip",
+     "emotion": "excited"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "purpose": "The catch",
+   "set": "neighborhood",
+   "lighting": "sunset",
+   "camera": {
+    "shot": "extreme_close_up",
+    "move": "snap_zoom",
+    "focus": "kip",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "kip",
+     "position": "center",
+     "action": "idle",
+     "emotion": "worried",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "But only once.",
+     "pause_after": 0.25
+    }
+   ],
+   "sfx": [
+    {
+     "name": "impact",
+     "at": 0.1,
+     "volume": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "purpose": "Friends use theirs",
+   "set": "park",
+   "lighting": "day",
+   "camera": {
+    "shot": "two_shot",
+    "move": "static",
+    "focus": "group",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "posy",
+     "position": "left",
+     "action": "celebrate",
+     "emotion": "happy",
+     "facing": "camera"
+    },
+    {
+     "id": "ace",
+     "position": "right",
+     "action": "wave",
+     "emotion": "excited",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Posy went back to her best birthday. Ace went back to the day he won.",
+     "pause_after": 0.05
+    }
+   ],
+   "cuts": [
+    {
+     "shot": "close_up",
+     "move": "push_in",
+     "focus": "posy",
+     "emotion": "happy"
+    },
+    {
+     "shot": "medium",
+     "move": "push_in",
+     "focus": "ace",
+     "emotion": "excited"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "success",
+     "at": 0.2,
+     "volume": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "purpose": "Kip waits",
+   "set": "bedroom",
+   "lighting": "dusk",
+   "camera": {
+    "shot": "medium",
+    "move": "creep_in",
+    "focus": "kip",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "kip",
+     "position": "center",
+     "action": "idle",
+     "emotion": "sad",
+     "facing": "camera"
+    }
+   ],
+   "props": [
+    {
+     "name": "door",
+     "position": "back_right"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Kip waited a whole year. He never told us why.",
+     "pause_after": 0.1
+    }
+   ],
+   "cuts": [
+    {
+     "shot": "close_up",
+     "move": "push_in",
+     "focus": "kip",
+     "emotion": "sad"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "clock_tick",
+     "at": 0.2,
+     "volume": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "purpose": "He opens it",
+   "set": "kitchen",
+   "lighting": "golden_hour",
+   "camera": {
+    "shot": "wide",
+    "move": "push_in",
+    "focus": "group",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "kip",
+     "position": "left",
+     "action": "walk_in_left",
+     "emotion": "worried",
+     "facing": "camera"
+    },
+    {
+     "id": "nan",
+     "position": "right",
+     "action": "idle",
+     "emotion": "happy",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Then one night he opened it, and stepped into an ordinary morning.",
+     "pause_after": 0.1
+    }
+   ],
+   "cuts": [
+    {
+     "shot": "close_up",
+     "move": "creep_in",
+     "focus": "kip",
+     "emotion": "surprised"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "door_creak",
+     "at": 0,
+     "volume": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "purpose": "Nan",
+   "set": "kitchen",
+   "lighting": "golden_hour",
+   "camera": {
+    "shot": "medium",
+    "move": "push_in",
+    "focus": "nan",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "kip",
+     "position": "left",
+     "action": "idle",
+     "emotion": "sad",
+     "facing": "camera"
+    },
+    {
+     "id": "nan",
+     "position": "right",
+     "action": "wave",
+     "emotion": "happy",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "nan",
+     "text": "You're up early, love.",
+     "pause_after": 0.1
+    },
+    {
+     "speaker": "kip",
+     "text": "I missed you, Nan.",
+     "pause_after": 0.2
+    }
+   ],
+   "cuts": [
+    {
+     "shot": "close_up",
+     "move": "push_in",
+     "focus": "kip",
+     "emotion": "sad"
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "purpose": "He knows",
+   "set": "kitchen",
+   "lighting": "golden_hour",
+   "camera": {
+    "shot": "two_shot",
+    "move": "push_in",
+    "focus": "group",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "kip",
+     "position": "left",
+     "action": "idle",
+     "emotion": "sad",
+     "facing": "right"
+    },
+    {
+     "id": "nan",
+     "position": "right",
+     "action": "idle",
+     "emotion": "happy",
+     "facing": "left"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "She never knew it was the last time she would see him. But he did.",
+     "pause_after": 0.6
+    }
+   ],
+   "cuts": [
+    {
+     "shot": "close_up",
+     "move": "creep_in",
+     "focus": "nan",
+     "emotion": "happy"
+    },
+    {
+     "shot": "extreme_close_up",
+     "move": "creep_in",
+     "focus": "kip",
+     "emotion": "sad"
+    }
+   ],
+   "transition": "fade_out"
+  }
+ ]
+}

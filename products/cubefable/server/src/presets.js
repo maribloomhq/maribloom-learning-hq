@@ -24,5 +24,11 @@ export const PRESETS = [
   P('unit', 'Unit 9', 'Robot', { kind: 'robot', build: 'broad', hair: 'none', skin: '#c9d3de', top_color: '#3c8ad0', bottom_color: '#28344c', accent_color: '#62eaff', voice: 'robot' }),
   P('fox', 'Saffron', 'Fox', { kind: 'critter', ears: 'fox', hair: 'none', build: 'average', skin: '#ef8232', outfit: 'hoodie', top_color: '#2e5c8a', bottom_color: '#2b2b38', accent_color: '#ffe6c0', emblem: 'star', voice: 'youth_bold' }),
   P('bun', 'Clover', 'Bunny', { kind: 'critter', ears: 'bunny', hair: 'none', build: 'kid', skin: '#f5ecec', outfit: 'overalls', top_color: '#ffb3cf', bottom_color: '#8a6adf', accent_color: '#ffffff', voice: 'tiny_squeak' }),
+  P('nia', 'Nia', 'Presenter or young professional', { build: 'tall', skin: '#8a5638', hair: 'curly', hair_color: '#24160f', outfit: 'coat', top_color: '#f08a4c', bottom_color: '#2f4a6b', accent_color: '#ffe0a8', voice: 'narrator_bright' }),
+  P('sam', 'Sam', 'Barista or shop owner', { build: 'average', skin: '#eab48e', hair: 'short', hair_color: '#6a3c1e', outfit: 'overalls', top_color: '#f4f1ea', bottom_color: '#17655e', accent_color: '#ffc860', voice: 'youth_bold' }),
+  P('mateo', 'Mateo', 'Romantic lead', { build: 'tall', skin: '#a86f4a', hair: 'short', hair_color: '#1f1512', outfit: 'coat', top_color: '#3f6fa8', bottom_color: '#2d3550', accent_color: '#ffe0a0', accessories: ['scarf'], voice: 'narrator_deep' }),
+  P('lucia', 'Lucía', 'Romantic lead', { build: 'tall', skin: '#d9a07a', hair: 'long', hair_color: '#3a2018', outfit: 'dress', top_color: '#e8647c', bottom_color: '#e8647c', accent_color: '#ffe3d0', voice: 'narrator_warm' }),
+  P('kenji', 'Kenji', 'Office worker or founder', { build: 'average', skin: '#eec39c', hair: 'shaggy', hair_color: '#1c191f', outfit: 'suit', top_color: '#2f3b58', bottom_color: '#2f3b58', accent_color: '#4fd0b8', voice: 'narrator_deep' }),
+  P('amara', 'Amara', 'Builder or engineer', { build: 'broad', skin: '#6e432c', hair: 'cap', hair_color: '#ffb52e', outfit: 'uniform', top_color: '#ff8a2e', bottom_color: '#35405a', accent_color: '#ffe96b', accessories: ['satchel'], voice: 'adult_crisp' }),
   P('thing', 'The Visitor', 'Tall dark figure for scary stories', { kind: 'shade', hair: 'none', build: 'tall', accent_color: '#b8c8ff', voice: 'nightmare' }),
 ];

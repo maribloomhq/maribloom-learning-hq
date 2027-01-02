@@ -1,0 +1,257 @@
+{
+ "title": "Dos cafés",
+ "assets": {},
+ "style": {
+  "look": "clay",
+  "aspect": "1:1",
+  "pace": "normal",
+  "language": "es",
+  "caption_style": "clean",
+  "caption_accent": "#ffcf87",
+  "narrator_voice": "narrator_warm",
+  "music": "romantic",
+  "target_seconds": 25
+ },
+ "cast": [
+  {
+   "id": "lucia",
+   "name": "Lucía",
+   "skin": "#d9a07a",
+   "hair": "long",
+   "hair_color": "#3a2018",
+   "outfit": "dress",
+   "top_color": "#e8647c",
+   "bottom_color": "#e8647c",
+   "accent_color": "#ffe3d0",
+   "voice": "narrator_bright"
+  },
+  {
+   "id": "mateo",
+   "name": "Mateo",
+   "build": "tall",
+   "skin": "#a86f4a",
+   "hair": "short",
+   "hair_color": "#1f1512",
+   "outfit": "coat",
+   "top_color": "#3f6fa8",
+   "bottom_color": "#2d3550",
+   "accent_color": "#ffe0a0",
+   "accessories": [
+    "scarf"
+   ],
+   "voice": "narrator_deep"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s1",
+   "set": "cafe",
+   "purpose": "Costumbre",
+   "lighting": "golden_hour",
+   "camera": {
+    "shot": "medium",
+    "move": "push_in",
+    "focus": "mateo",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "mateo",
+     "position": "center",
+     "action": "idle",
+     "emotion": "neutral",
+     "facing": "camera"
+    }
+   ],
+   "props": [
+    {
+     "name": "coffee",
+     "position": "front_left"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Cada mañana, Mateo pide dos cafés.",
+     "pause_after": 0.2
+    }
+   ],
+   "sfx": [
+    {
+     "name": "chime",
+     "volume": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "set": "cafe",
+   "purpose": "Pregunta",
+   "lighting": "golden_hour",
+   "camera": {
+    "shot": "close_up",
+    "move": "creep_in",
+    "focus": "lucia",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "lucia",
+     "position": "center",
+     "action": "think",
+     "emotion": "surprised",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Pero siempre se sienta solo.",
+     "pause_after": 0.2
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "set": "cafe",
+   "purpose": "Se acerca",
+   "lighting": "golden_hour",
+   "camera": {
+    "shot": "two_shot",
+    "move": "orbit_left",
+    "focus": "group",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "lucia",
+     "position": "left",
+     "action": "idle",
+     "emotion": "happy",
+     "facing": "camera"
+    },
+    {
+     "id": "mateo",
+     "position": "right",
+     "action": "idle",
+     "emotion": "surprised",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "lucia",
+     "text": "¿Para quién es el otro?",
+     "pause_after": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "set": "cafe",
+   "purpose": "Respuesta",
+   "lighting": "golden_hour",
+   "camera": {
+    "shot": "close_up",
+    "move": "push_in",
+    "focus": "mateo",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "mateo",
+     "position": "center",
+     "action": "idle",
+     "emotion": "worried",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "mateo",
+     "text": "Para ti. Llevo un mes buscando el valor.",
+     "pause_after": 0.5
+    }
+   ],
+   "sfx": [
+    {
+     "name": "heartbeat",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "set": "cafe",
+   "purpose": "Ella",
+   "lighting": "golden_hour",
+   "camera": {
+    "shot": "close_up",
+    "move": "static",
+    "focus": "lucia",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "lucia",
+     "position": "center",
+     "action": "idle",
+     "emotion": "happy",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "lucia",
+     "text": "Está frío, Mateo.",
+     "pause_after": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "set": "park",
+   "purpose": "Juntos",
+   "lighting": "sunset",
+   "camera": {
+    "shot": "full",
+    "move": "crane_up",
+    "focus": "group",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "lucia",
+     "position": "left",
+     "action": "idle",
+     "emotion": "happy",
+     "facing": "camera"
+    },
+    {
+     "id": "mateo",
+     "position": "right",
+     "action": "nod",
+     "emotion": "happy",
+     "facing": "camera"
+    }
+   ],
+   "effects": [
+    "sparkles"
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Ahora piden dos cafés. Y ninguno se enfría.",
+     "pause_after": 1
+    }
+   ],
+   "transition": "fade_out",
+   "sfx": [
+    {
+     "name": "birds",
+     "volume": 0.35
+    }
+   ]
+  }
+ ]
+}

@@ -55,6 +55,8 @@ The server rental is the same whether or not anyone renders, so that fixed month
 
 For a busy service, use more cores and raise `RENDER_PAGES`. This version runs on one server; accounts and projects live in one SQLite database on its disk.
 
+Premium voices also unlock German, Dutch, Polish, Swedish, Turkish and Indonesian. Set `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICES` to offer them.
+
 ## 6. Back up
 
 Everything is in the `studio-data` volume: accounts, licenses, projects and videos. Back it up daily with the service stopped, or use your host's disk snapshots. Practice one restore before launch.

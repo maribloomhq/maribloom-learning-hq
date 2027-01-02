@@ -1,0 +1,7 @@
+interface:
+  display_name: "Write a video script"
+  short_description: "Ads, lessons, stories and more"
+  brand_color: "#2B2350"
+  default_prompt: "Write a 30 second script that explains why ice floats."
+policy:
+  allow_implicit_invocation: true

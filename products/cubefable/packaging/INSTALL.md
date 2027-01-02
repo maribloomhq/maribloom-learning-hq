@@ -1,6 +1,6 @@
 # {{BRAND}}: installation guide
 
-{{BRAND}} adds a story-video studio to **your own** ChatGPT or Claude account. Your AI writes and plans. The {{BRAND}} service draws the video.
+{{BRAND}} adds a video studio to **your own** ChatGPT or Claude account. Your AI writes and plans. The {{BRAND}} service draws the video.
 
 You need:
 
@@ -72,7 +72,7 @@ An admin can share it: **Personal**, the three-dot menu, **Publish**, then choos
 
 Try one of these:
 
-- "Make a 30 second scary story video about a phone that rings underwater."
+- "Make a 20 second square ad for my bakery’s new sourdough."
 - "Turn this script into a comedy video with two characters: ..."
 - "Open my last video and make scene 3 a close-up at night."
 

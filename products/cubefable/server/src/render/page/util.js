@@ -14,6 +14,9 @@ export function rng(seed) {
 export const wob = (t, s = 0) => (Math.sin(t * 1.7 + s * 5.1) + Math.sin(t * 2.9 + s * 2.3) * 0.6 + Math.sin(t * 5.3 + s) * 0.25) / 1.85;
 export const shade = (hex, k) => { const c = new THREE.Color(hex); k < 0 ? c.multiplyScalar(1 + k) : c.lerp(new THREE.Color('#ffffff'), k); return `#${c.getHexString()}`; };
 
+let round = 1;
+/** Clay and similar looks soften every edge. */
+export const setRound = (k) => { round = k; };
 const geo = new Map(), mats = new Map();
 export function mat(color, o = {}) {
   const key = JSON.stringify([color, o.rough, o.glow, o.metal, o.opacity]);
@@ -25,7 +28,7 @@ export function mat(color, o = {}) {
   return mats.get(key);
 }
 export function box(parent, [w, h, d], [x, y, z], color, o = {}) {
-  const r = Math.min(o.r ?? 0.04, w / 2.05, h / 2.05, d / 2.05), seg = o.seg ?? 1;
+  const r = Math.min((o.r ?? 0.04) * round + (round > 1 && o.r !== 0 ? 0.02 : 0), w / 2.05, h / 2.05, d / 2.05), seg = round > 1 ? Math.max(3, o.seg ?? 1) : o.seg ?? 1;
   const k = [w, h, d, r, seg].join();
   if (!geo.has(k)) geo.set(k, r > 0 ? new RoundedBoxGeometry(w, h, d, seg, r) : new THREE.BoxGeometry(w, h, d));
   const m = new THREE.Mesh(geo.get(k), o.material ?? mat(color, o));

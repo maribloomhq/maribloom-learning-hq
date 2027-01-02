@@ -1,0 +1,281 @@
+{
+ "title": "One Star",
+ "assets": {},
+ "style": {
+  "look": "cinematic",
+  "aspect": "16:9",
+  "pace": "normal",
+  "caption_style": "clean",
+  "caption_accent": "#ffd9a0",
+  "narrator_voice": "narrator_deep",
+  "music": "epic",
+  "target_seconds": 30
+ },
+ "cast": [
+  {
+   "id": "ida",
+   "name": "Ida",
+   "build": "kid",
+   "skin": "#8a5638",
+   "hair": "ponytail",
+   "hair_color": "#1e1512",
+   "outfit": "hoodie",
+   "top_color": "#e0913c",
+   "bottom_color": "#2c3554",
+   "accent_color": "#fff0d0",
+   "voice": "kid_girl"
+  },
+  {
+   "id": "pa",
+   "name": "Grandpa",
+   "skin": "#7a4a30",
+   "hair": "short",
+   "hair_color": "#dcdce2",
+   "outfit": "coat",
+   "top_color": "#4a5a78",
+   "bottom_color": "#2f2f3a",
+   "accent_color": "#c8a060",
+   "accessories": [
+    "glasses",
+    "beard"
+   ],
+   "voice": "elder_soft"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s1",
+   "set": "rooftop",
+   "purpose": "The place",
+   "lighting": "dusk",
+   "camera": {
+    "shot": "wide",
+    "move": "push_in",
+    "focus": "group",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "pa",
+     "position": "left",
+     "action": "look_up",
+     "emotion": "neutral",
+     "facing": "camera"
+    },
+    {
+     "id": "ida",
+     "position": "right",
+     "action": "look_up",
+     "emotion": "neutral",
+     "facing": "camera"
+    }
+   ],
+   "props": [
+    {
+     "name": "telescope",
+     "position": "front_left"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "My grandfather could only ever find one star.",
+     "pause_after": 0.2
+    }
+   ],
+   "sfx": [
+    {
+     "name": "wind",
+     "volume": 0.35
+    }
+   ],
+   "transition": "fade_in"
+  },
+  {
+   "id": "s2",
+   "set": "rooftop",
+   "purpose": "He shows her",
+   "lighting": "night",
+   "camera": {
+    "shot": "two_shot",
+    "move": "orbit_left",
+    "focus": "group",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "pa",
+     "position": "left",
+     "action": "point",
+     "emotion": "happy",
+     "facing": "camera"
+    },
+    {
+     "id": "ida",
+     "position": "right",
+     "action": "idle",
+     "emotion": "excited",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "pa",
+     "text": "That one. If you're ever lost, start there.",
+     "pause_after": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "set": "bedroom",
+   "purpose": "Years pass",
+   "lighting": "moonlit",
+   "camera": {
+    "shot": "medium",
+    "move": "creep_in",
+    "focus": "ida",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "ida",
+     "position": "center",
+     "action": "look_up",
+     "emotion": "sad",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Then one winter, his chair was empty.",
+     "pause_after": 0.5
+    }
+   ],
+   "weather": "none"
+  },
+  {
+   "id": "s4",
+   "set": "rooftop",
+   "purpose": "She climbs up alone",
+   "lighting": "night",
+   "weather": "snow",
+   "camera": {
+    "shot": "full",
+    "move": "crane_up",
+    "focus": "group",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "ida",
+     "position": "center",
+     "action": "look_around",
+     "emotion": "worried",
+     "facing": "camera"
+    }
+   ],
+   "props": [
+    {
+     "name": "chair",
+     "position": "back_left"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "I went up anyway. The sky was full of them, and every one looked the same.",
+     "pause_after": 0.2
+    }
+   ],
+   "sfx": [
+    {
+     "name": "wind",
+     "volume": 0.4
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "set": "rooftop",
+   "purpose": "She finds it",
+   "lighting": "moonlit",
+   "camera": {
+    "shot": "close_up",
+    "move": "push_in",
+    "focus": "ida",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "ida",
+     "position": "center",
+     "action": "look_up",
+     "emotion": "surprised",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Except one.",
+     "pause_after": 0.9
+    }
+   ],
+   "sfx": [
+    {
+     "name": "chime",
+     "at_line": 0,
+     "volume": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "set": "rooftop",
+   "purpose": "The star",
+   "lighting": "dusk",
+   "camera": {
+    "shot": "full",
+    "move": "pull_out",
+    "focus": "group",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "ida",
+     "position": "right",
+     "action": "look_up",
+     "emotion": "happy",
+     "facing": "camera"
+    },
+    {
+     "id": "pa",
+     "position": "left",
+     "action": "look_up",
+     "emotion": "happy",
+     "facing": "camera"
+    }
+   ],
+   "effects": [
+    "sparkles"
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "He hadn't taught me where it was. He taught me where to stand.",
+     "pause_after": 1.4
+    }
+   ],
+   "transition": "fade_out",
+   "weather": "snow",
+   "props": [
+    {
+     "name": "telescope",
+     "position": "front_left"
+    }
+   ]
+  }
+ ]
+}

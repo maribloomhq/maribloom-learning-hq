@@ -18,6 +18,8 @@ CREATE INDEX IF NOT EXISTS gr_acct ON grants(account_id);
 CREATE TABLE IF NOT EXISTS ledger(id INTEGER PRIMARY KEY AUTOINCREMENT, account_id TEXT NOT NULL, delta INTEGER NOT NULL, kind TEXT NOT NULL, ref TEXT, detail TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS led_acct ON ledger(account_id, at);
 CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id), title TEXT NOT NULL, template TEXT NOT NULL, idea TEXT NOT NULL, script TEXT NOT NULL DEFAULT '', cast_json TEXT NOT NULL DEFAULT '[]', scenes_json TEXT NOT NULL DEFAULT '[]', style_json TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS assets(id TEXT PRIMARY KEY, project_id TEXT NOT NULL, account_id TEXT NOT NULL REFERENCES accounts(id), name TEXT NOT NULL, width INTEGER NOT NULL, height INTEGER NOT NULL, created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS as_proj ON assets(project_id);
 CREATE INDEX IF NOT EXISTS pr_acct ON projects(account_id, updated_at);
 CREATE TABLE IF NOT EXISTS renders(id TEXT PRIMARY KEY, project_id TEXT NOT NULL, account_id TEXT NOT NULL REFERENCES accounts(id), status TEXT NOT NULL, story_json TEXT NOT NULL, force_json TEXT NOT NULL DEFAULT '[]', estimate_json TEXT NOT NULL, hold_json TEXT NOT NULL, held INTEGER NOT NULL, charged INTEGER, progress REAL NOT NULL DEFAULT 0, message TEXT NOT NULL DEFAULT 'Waiting to start', result_json TEXT, error TEXT, cost_usd REAL, attempts INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, finished_at INTEGER);
 CREATE INDEX IF NOT EXISTS re_acct ON renders(account_id, created_at); CREATE INDEX IF NOT EXISTS re_stat ON renders(status, created_at);

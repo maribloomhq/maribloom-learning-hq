@@ -1,0 +1,270 @@
+{
+ "_note": "asset values are placeholders: replace bag and logo with asset_id values from get_project",
+ "title": "Sunfold coffee ad (made-up brand)",
+ "style": {
+  "look": "toon",
+  "aspect": "16:9",
+  "pace": "fast",
+  "caption_style": "pop",
+  "caption_accent": "#ffc860",
+  "narrator_voice": "viral_bright",
+  "narrator_speed": 0.95,
+  "music": "upbeat",
+  "target_seconds": 20,
+  "brand": {
+   "name": "Sunfold",
+   "color": "#17655e",
+   "accent": "#ffc860",
+   "logo": "logo",
+   "watermark": true
+  }
+ },
+ "cast": [
+  {
+   "id": "nia",
+   "name": "Nia",
+   "skin": "#8a5638",
+   "hair": "curly",
+   "hair_color": "#24160f",
+   "outfit": "coat",
+   "top_color": "#f08a4c",
+   "bottom_color": "#2f4a6b",
+   "accent_color": "#ffe0a8",
+   "voice": "narrator_bright"
+  },
+  {
+   "id": "sam",
+   "name": "Sam",
+   "skin": "#eab48e",
+   "hair": "short",
+   "hair_color": "#6a3c1e",
+   "outfit": "overalls",
+   "top_color": "#f4f1ea",
+   "bottom_color": "#17655e",
+   "accent_color": "#ffc860",
+   "voice": "youth_bold"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s1",
+   "set": "bedroom",
+   "purpose": "Problem",
+   "lighting": "dawn",
+   "camera": {
+    "shot": "medium",
+    "move": "push_in",
+    "focus": "nia",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "nia",
+     "position": "center",
+     "action": "idle",
+     "emotion": "sleepy",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Monday morning. Again.",
+     "pause_after": 0.2
+    }
+   ],
+   "sfx": [
+    {
+     "name": "phone_buzz",
+     "at": 0.1,
+     "volume": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "set": "kitchen",
+   "purpose": "Old coffee",
+   "lighting": "day",
+   "camera": {
+    "shot": "medium",
+    "move": "snap_zoom",
+    "focus": "nia",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "nia",
+     "position": "center",
+     "action": "shake_head",
+     "emotion": "sad",
+     "facing": "camera"
+    }
+   ],
+   "props": [
+    {
+     "name": "coffee",
+     "position": "front_right"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Your coffee tastes as tired as you feel?",
+     "pause_after": 0.2
+    }
+   ],
+   "sfx": [
+    {
+     "name": "sad_trombone",
+     "at": 1,
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "set": "picture",
+   "purpose": "Product",
+   "camera": {
+    "shot": "full",
+    "move": "push_in",
+    "focus": "group",
+    "intensity": 1
+   },
+   "picture": {
+    "asset": "bag",
+    "layout": "product"
+   },
+   "card": {
+    "headline": "Meet Sunfold",
+    "subline": "Small batch, whole bean"
+   },
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Meet Sunfold. Small batch coffee, roasted to order.",
+     "pause_after": 0.2
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "volume": 0.6
+    },
+    {
+     "name": "chime",
+     "at": 0.4,
+     "volume": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "set": "cafe",
+   "purpose": "Benefit",
+   "lighting": "golden_hour",
+   "camera": {
+    "shot": "two_shot",
+    "move": "orbit_right",
+    "focus": "group",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "sam",
+     "position": "left",
+     "action": "wave",
+     "emotion": "happy",
+     "facing": "camera"
+    },
+    {
+     "id": "nia",
+     "position": "right",
+     "action": "nod",
+     "emotion": "excited",
+     "facing": "camera"
+    }
+   ],
+   "props": [
+    {
+     "name": "coffee",
+     "position": "front_left"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Smooth, bright, and worth getting up for.",
+     "pause_after": 0.2
+    }
+   ],
+   "cuts": [
+    {
+     "shot": "close_up",
+     "move": "push_in",
+     "focus": "nia",
+     "emotion": "happy"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "ding",
+     "at": 0.3,
+     "volume": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "set": "title_card",
+   "purpose": "Offer",
+   "card": {
+    "headline": "How it works",
+    "bullets": [
+     "Pick your roast",
+     "We post it in two days",
+     "Pause any time"
+    ],
+    "show_logo": false
+   },
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Pick your roast. We post it in two days. Pause any time.",
+     "pause_after": 0.2
+    }
+   ],
+   "sfx": [
+    {
+     "name": "pop",
+     "at": 0.2,
+     "volume": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "set": "title_card",
+   "purpose": "Call to action",
+   "card": {
+    "headline": "Wake up to something good",
+    "button": "Order your first bag"
+   },
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Sunfold. Wake up to something good.",
+     "pause_after": 0.9
+    }
+   ],
+   "sfx": [
+    {
+     "name": "success",
+     "at": 0.4,
+     "volume": 0.5
+    }
+   ]
+  }
+ ]
+}

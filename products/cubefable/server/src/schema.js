@@ -46,6 +46,17 @@ export const sceneSchema = z.object({
     intensity: z.number().min(0.2).max(2).default(1),
     emotion: enumOf(C.EMOTIONS).optional().describe('New expression for the focused character from this cut on'),
   }).strict()).max(3).default([]).describe('Extra camera angles inside this scene. The scene is split evenly and each cut lands on a word, so the voice flows through'),
+  picture: z.object({
+    asset: z.string().max(40).describe('asset_id of an uploaded picture, from get_project'),
+    layout: enumOf(C.PICTURE_LAYOUTS).default('full').describe('full: fills the frame with slow camera movement. product: whole picture on a brand-coloured backdrop, with card text. inset: framed picture above a normal 3D set'),
+  }).strict().optional(),
+  card: z.object({
+    headline: z.string().min(1).max(60),
+    subline: z.string().max(100).optional(),
+    bullets: z.array(z.string().min(1).max(44)).max(4).default([]),
+    button: z.string().max(26).optional().describe('Call to action, for example "Book today"'),
+    show_logo: z.boolean().default(true),
+  }).strict().optional().describe('Text for set title_card, or beside a picture with layout product'),
   characters: z.array(z.object({
     id,
     position: enumOf(C.POSITIONS).default('center'),
@@ -82,17 +93,27 @@ export const styleSchema = z.object({
   music_volume: z.number().min(0).max(1).default(0.35),
   caption_style: enumOf(C.CAPTION_STYLES).default('word'),
   caption_accent: hex.default('#ffd23f'),
-  look: enumOf(C.LOOKS).default('bold').describe('bold: small heads, wide bodies, simple faces, strong colour. toon: big heads and large eyes'),
+  look: enumOf(Object.keys(C.LOOKS)).default('block').describe('Visual style: ' + Object.entries(C.LOOKS).map(([k, v]) => `${k} = ${v}`).join('; ')),
+  aspect: enumOf(Object.keys(C.ASPECTS)).default('9:16').describe('Frame shape. Changing it redraws every scene'),
+  language: enumOf(Object.keys(C.LANGUAGES)).default('en').describe('Language of the narration and captions. Write every line in it'),
+  target_seconds: z.number().int().min(5).max(600).default(30).describe('Length the buyer asked for'),
+  brand: z.object({
+    name: z.string().max(40).default(''),
+    color: hex.default('#2b2350'),
+    accent: hex.default('#ffd23f'),
+    logo: z.string().max(40).optional().describe('asset_id of an uploaded logo'),
+    watermark: z.boolean().default(false).describe('Small logo or name in the corner of every scene'),
+  }).strict().optional().describe('For commercials and branded videos'),
   pace: enumOf(C.PACES).default('fast').describe('fast: scenes cut straight into each other. normal: a short breath between scenes'),
 }).strict();
 
 /** For edits: a field that is left out stays as saved instead of falling back to its default. */
-export const stylePatch = z.object(Object.fromEntries(Object.entries(styleSchema.shape).map(([k, v]) => [k, v.removeDefault().optional()]))).strict();
+export const stylePatch = z.object(Object.fromEntries(Object.entries(styleSchema.shape).map(([k, v]) => [k, (v.removeDefault ? v.removeDefault() : v).optional()]))).strict();
 
 const cleanText = /[\p{L}\p{N}]/u;
 
 /** Cross-field checks the per-field schema cannot express. Returns readable problems. */
-export function checkStoryboard({ cast, scenes, style }, config) {
+export function checkStoryboard({ cast, scenes, style }, config, assets) {
   const problems = [];
   const known = C.voices(config);
   const ids = new Set();
@@ -103,10 +124,20 @@ export function checkStoryboard({ cast, scenes, style }, config) {
     if (!known[c.voice]) problems.push(`Character "${c.id}" uses unknown voice "${c.voice}".`);
   }
   if (style && !known[style.narrator_voice]) problems.push(`Unknown narrator_voice "${style.narrator_voice}".`);
+  const L = C.LANGUAGES[style?.language ?? 'en'];
+  if (L.premium) for (const [who, v] of [['narrator_voice', style.narrator_voice], ...cast.map((c) => [`Character "${c.id}"`, c.voice])]) if (known[v]?.provider === 'local') problems.push(`${who}: ${L.name} needs a premium voice. Languages with included voices: ${Object.values(C.LANGUAGES).filter((x) => !x.premium).map((x) => x.name).join(', ')}.`);
+  const asset = (a, where) => { if (a && assets && !assets.includes(a)) problems.push(`${where} uses picture "${a}", which is not uploaded to this project.`); };
+  asset(style?.brand?.logo, 'brand.logo');
   const sceneIds = new Set();
   for (const s of scenes) {
     if (sceneIds.has(s.id)) problems.push(`Scene id "${s.id}" is used twice.`);
     sceneIds.add(s.id);
+    asset(s.picture?.asset, `Scene "${s.id}"`);
+    if (s.set === 'picture' && (!s.picture || s.picture.layout === 'inset')) problems.push(`Scene "${s.id}" uses set "picture", so it needs picture with layout full or product.`);
+    if (s.set !== 'picture' && s.picture && s.picture.layout !== 'inset') problems.push(`Scene "${s.id}": picture layout "${s.picture.layout}" needs set "picture". Use inset on other sets.`);
+    if (s.set === 'title_card' && !s.card) problems.push(`Scene "${s.id}" uses set "title_card", so it needs card.headline.`);
+    if (s.card && !(s.set === 'title_card' || s.picture?.layout === 'product')) problems.push(`Scene "${s.id}": card text needs set "title_card" or a picture with layout product.`);
+    if (['picture', 'title_card'].includes(s.set) && (s.characters.length || s.props.length)) problems.push(`Scene "${s.id}": set "${s.set}" cannot hold characters or props. They may still speak in lines.`);
     const here = new Set();
     for (const c of s.characters) {
       if (!ids.has(c.id)) problems.push(`Scene "${s.id}" uses character "${c.id}", which is not in the cast.`);
@@ -129,11 +160,13 @@ export function checkStoryboard({ cast, scenes, style }, config) {
 /** Spoken-time guess used before narration exists (about 2.6 words per second). */
 // Measured from the included voices: seconds = (letters x 0.069 + 0.38) x pace. Re-measure if the voices change.
 const PACE = { viral_narrator: 0.64, viral_deep: 0.65, viral_quick: 0.58, viral_bright: 0.68, kid_boy: 0.84, kid_girl: 0.88, tiny_squeak: 0.88, nightmare: 0.98, horror_whisper: 1.28, movie_trailer: 1.12, arena_announcer: 0.92, broken_radio: 1.05, robot: 1, old_wizard: 1.17, sea_captain: 0.91, narrator_warm: 0.89, narrator_bright: 0.9, narrator_calm: 0.92, narrator_deep: 1.01, narrator_grave: 1.03, youth_light: 1.31, youth_bold: 0.87, adult_gruff: 0.9, adult_crisp: 0.94, elder_soft: 1.07 };
+const LANG_PACE = { es: 1.15, fr: 0.85, it: 1, pt: 1.08, hi: 2.1 }; // measured the same way
+const tempo = (voice, lang) => (LANG_PACE[lang] && C.VOICES[voice] ? LANG_PACE[lang] / (C.voiceIn(voice, C.VOICES[voice], lang).pace ?? 1) : PACE[voice] ?? 1);
 /** Expected length of a scene before its narration exists. */
 export function guessSceneSeconds(scene, story) {
   const said = scene.lines.reduce((n, l) => {
     const c = story?.cast.find((k) => k.id === l.speaker), voice = c ? c.voice : story?.style?.narrator_voice, speed = (c ? c.voice_speed : story?.style?.narrator_speed) || 1;
-    return n + ((l.text.match(/[\p{L}\p{N}]/gu) ?? []).length * 0.069 + 0.38) * (PACE[voice] ?? 1) / speed + l.pause_after;
+    return n + ((l.text.match(/[\p{L}\p{N}]/gu) ?? []).length * 0.069 + 0.38) * tempo(voice, story?.style?.language) / speed + l.pause_after;
   }, 0);
   return Math.max(scene.min_duration, said + (scene.lines.length ? (story?.style?.pace === 'fast' ? 0.16 : 0.6) : 0));
 }

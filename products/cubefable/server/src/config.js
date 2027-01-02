@@ -23,7 +23,7 @@ export const config = {
   modelDir: path.resolve(root, env.MODEL_DIR || 'models'),
   ffmpeg: env.FFMPEG_PATH || 'ffmpeg',
   // rendering
-  width: 1080, height: 1920, fps: num('RENDER_FPS', 24),
+  fps: num('RENDER_FPS', 24),
   renderPages: num('RENDER_PAGES', Math.min(8, os.availableParallelism())), // browser pages drawing at the same time; about one per processor core
   renderJobs: num('RENDER_JOBS', 1), // videos drawn at the same time
   maxVideoSeconds: num('MAX_VIDEO_SECONDS', 120),

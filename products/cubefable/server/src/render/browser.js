@@ -9,7 +9,7 @@ const three = path.resolve(here, '../../node_modules/three');
 const fonts = path.resolve(here, '../../assets/fonts');
 const face = (f, file, range) => `@font-face{font-family:${f};src:url(/fonts/${file}) format("woff2");unicode-range:${range}}`;
 const LAT = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+20AC,U+2122', EXT = 'U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB';
-const html = `<!doctype html><meta charset=utf-8><style>${face('Lilita', 'lilita-one-latin-400-normal.woff2', LAT)}${face('Lilita', 'lilita-one-latin-ext-400-normal.woff2', EXT)}${face('Barlow', 'barlow-condensed-latin-700-normal.woff2', LAT)}${face('Barlow', 'barlow-condensed-latin-ext-700-normal.woff2', EXT)}</style><script type=importmap>{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><script type=module src=/page/engine.js></script>`;
+const html = `<!doctype html><meta charset=utf-8><style>${face('Lilita', 'lilita-one-latin-400-normal.woff2', LAT)}${face('Lilita', 'lilita-one-latin-ext-400-normal.woff2', EXT)}${face('Barlow', 'barlow-condensed-latin-700-normal.woff2', LAT)}${face('Barlow', 'barlow-condensed-latin-ext-700-normal.woff2', EXT)}${face('Baloo', 'baloo-2-devanagari-700-normal.woff2', 'U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20B9,U+A830-A8FF')}</style><script type=importmap>{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><script type=module src=/page/engine.js></script>`;
 
 const exe = () => process.env.CHROMIUM_PATH || (fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : '/usr/bin/chromium');
 

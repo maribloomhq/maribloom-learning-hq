@@ -16,6 +16,11 @@ export const SETS = {
   cave: 'Rock walls, crystals, stalactites',
   space: 'Small planet surface, stars, rocket, ringed world',
   story_sign: 'Big wooden sign that fills the frame and shows on_screen_text; the classic opening shot. No characters, use close_up',
+  cafe: 'Counter, menu board, round tables, warm lamps',
+  shop: 'Bright store with shelves of goods, counter and window',
+  beach: 'Sand, sea, palms, umbrella',
+  picture: 'No 3D set: shows an uploaded picture. Needs scene.picture with layout full or product. Good for product shots, photos and artwork made elsewhere',
+  title_card: 'No 3D set: clean text card in the brand colour. Needs scene.card. Use for openers, key points, offers and the closing call to action',
   stage: 'Plain sweep backdrop for explainers, skits and title moments',
 };
 export const LIGHTING = ['day', 'sunset', 'dusk', 'golden_hour', 'dawn', 'night', 'moonlit', 'lamplight', 'storm', 'neon', 'red_alert', 'studio'];
@@ -26,12 +31,39 @@ export const EMOTIONS = ['neutral', 'happy', 'excited', 'sad', 'worried', 'scare
 export const ACTIONS = ['idle', 'talk', 'walk_in_left', 'walk_in_right', 'walk_away', 'walk_forward', 'run', 'wave', 'point', 'think', 'nod', 'shake_head', 'jump', 'cower', 'dance', 'sit', 'look_around', 'look_up', 'reach', 'shrug', 'celebrate', 'laugh', 'faint', 'creep', 'hold_up'];
 export const POSITIONS = ['far_left', 'left', 'center', 'right', 'far_right', 'back_left', 'back_center', 'back_right', 'front_left', 'front_right'];
 export const FACING = ['camera', 'left', 'right', 'away'];
-export const PROPS = ['phone', 'lantern', 'door', 'chest', 'table', 'chair', 'tree', 'car', 'sign', 'gift', 'book', 'tv', 'bed', 'note', 'cake', 'clock', 'mirror', 'telescope', 'robot_toy', 'campfire', 'globe', 'plant', 'box'];
+export const PROPS = ['phone', 'lantern', 'door', 'chest', 'table', 'chair', 'tree', 'car', 'sign', 'gift', 'book', 'tv', 'bed', 'note', 'cake', 'clock', 'mirror', 'telescope', 'robot_toy', 'campfire', 'globe', 'plant', 'box', 'flowers', 'coffee', 'laptop', 'shopping_bag'];
 export const TRANSITIONS = ['cut', 'fade_in', 'fade_out', 'fade_both', 'flash', 'glitch'];
 export const EFFECTS = ['light_flicker', 'lightning', 'blackout', 'slow_dim', 'screen_shake', 'sparkles'];
 export const SFX = ['whoosh', 'impact', 'boom', 'riser', 'heartbeat', 'door_creak', 'door_slam', 'footsteps', 'knock', 'wind', 'rain', 'thunder', 'static', 'glitch', 'ding', 'pop', 'boing', 'record_scratch', 'sad_trombone', 'drumroll', 'rimshot', 'phone_buzz', 'clock_tick', 'crickets', 'birds', 'chime', 'typing', 'whisper_noise', 'success', 'fail_buzz'];
-export const MUSIC = ['none', 'dread', 'playful', 'tender', 'curious', 'wonder', 'tense'];
-export const LOOKS = ['bold', 'toon'];
+export const MUSIC = ['none', 'dread', 'playful', 'tender', 'curious', 'wonder', 'tense', 'upbeat', 'romantic', 'epic', 'corporate'];
+/** Visual styles. Any of them works with any genre. */
+export const LOOKS = {
+  block: '3D block animation: small heads, wide bodies, strong colour, soft backgrounds',
+  toon: 'Friendly 3D cartoon: big heads and large expressive eyes',
+  clay: 'Stop-motion clay: rounded shapes, matte surfaces, hand-animated rhythm',
+  comic: 'Comic book: flat shading with ink outlines',
+  cinematic: 'Film look: graded colour, glow, grain and shallow focus. Still animated characters, not live footage',
+};
+export const ASPECTS = { '9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080], '4:5': [1080, 1350] };
+export const ASPECT_USE = { '9:16': 'TikTok, Reels, Shorts, Stories', '16:9': 'YouTube, websites, presentations, TV', '1:1': 'Feeds and marketplaces', '4:5': 'Instagram and Facebook feed' };
+export const PICTURE_LAYOUTS = ['full', 'product', 'inset'];
+/** Narration languages. `f` and `m` are the included voices; premium languages need a premium voice. */
+export const LANGUAGES = {
+  en: { name: 'English' },
+  es: { name: 'Spanish', espeak: 'es', f: 'ef_dora', m: 'em_alex' },
+  fr: { name: 'French', espeak: 'fr', f: 'ff_siwis', m: 'ff_siwis', lower: 0.8 },
+  it: { name: 'Italian', espeak: 'it', f: 'if_sara', m: 'im_nicola' },
+  pt: { name: 'Portuguese (Brazil)', espeak: 'pt-br', f: 'pf_dora', m: 'pm_alex' },
+  hi: { name: 'Hindi', espeak: 'hi', f: 'hf_alpha', m: 'hm_omega' },
+  de: { name: 'German', premium: true }, nl: { name: 'Dutch', premium: true }, pl: { name: 'Polish', premium: true }, sv: { name: 'Swedish', premium: true }, tr: { name: 'Turkish', premium: true }, id: { name: 'Indonesian', premium: true },
+};
+/** The same named voice in another language: a native speaker of that language with this voice's pitch, pace and effects. */
+export function voiceIn(name, v, lang = 'en') {
+  const L = LANGUAGES[lang]; if (!v || lang === 'en' || v.provider !== 'local' || !L?.espeak) return v;
+  const man = v.id[1] === 'm', shift = v.pitch ? 1 : 1 + (([...name].reduce((n, c) => n + c.charCodeAt(0), 0) % 5) - 2) * 0.03; // keeps same-base voices apart
+  const pitch = +((v.pitch ?? 1) * shift * (man ? L.lower ?? 1 : 1)).toFixed(3);
+  return { ...v, id: man ? L.m : L.f, lang, pitch: pitch === 1 ? undefined : pitch, pace: +(1 + ((v.pace ?? 1) - 1) * 0.5).toFixed(3) };
+}
 export const PACES = ['fast', 'normal'];
 export const CAPTION_STYLES = ['word', 'pop', 'clean', 'eerie'];
 
@@ -84,29 +116,54 @@ export function voices(config) {
   return out;
 }
 
-export const TEMPLATES = {
-  horror: {
-    summary: 'Slow-burn block-world horror that ends on a turn, not gore.',
-    structure: ['Hook: one wrong detail (0-3s)', 'Ordinary rule or routine', 'The rule is broken', 'Evidence that someone is close', 'False relief', 'Reveal that changes the hook', 'Last image or line'],
-    defaults: { music: 'dread', caption_style: 'word', narrator_voice: 'viral_deep', lighting: ['night', 'moonlit', 'lamplight', 'storm'], moves: ['creep_in', 'static', 'push_in', 'handheld'], sfx: ['heartbeat', 'door_creak', 'riser', 'wind', 'boom', 'knock'] },
-    guidance: 'Hold still shots longer than feels safe. Keep the threat as a shade at the back of frame before any close-up. Put silence (pause_after) before the reveal. Suggest, do not show injury.',
+/** Genres. Each is a starting point; every default can be changed by the buyer. Horror is one optional preset. */
+export const GENRES = {
+  story: {
+    summary: 'General storytelling: adventure, fantasy, mystery, family or everyday stories.',
+    structure: ['Hook: a rule, claim or problem', 'Who it happens to', 'What changes', 'The attempt', 'The cost or surprise', 'An ending that answers the hook'],
+    defaults: { look: 'block', pace: 'fast', music: 'curious', caption_style: 'word', narrator_voice: 'viral_narrator', lighting: ['day', 'sunset', 'dusk'], moves: ['push_in', 'static', 'pan_right', 'snap_zoom'], sfx: ['whoosh', 'pop', 'chime', 'impact'] },
+    guidance: 'One clear want per character. Change the picture every two seconds or so and end on a line that gives the first line a new meaning.',
   },
-  comedy: {
-    summary: 'Fast escalation with a button line.',
-    structure: ['Hook: absurd claim or problem', 'Character wants something simple', 'First fix makes it worse', 'Second fix makes it much worse', 'Deadpan beat', 'Button'],
-    defaults: { music: 'playful', caption_style: 'word', narrator_voice: 'viral_quick', lighting: ['day', 'studio', 'golden_hour'], moves: ['snap_zoom', 'static', 'pan_right', 'push_in'], sfx: ['boing', 'record_scratch', 'pop', 'rimshot', 'sad_trombone', 'whoosh'] },
-    guidance: 'Short lines. Cut on the reaction, not the joke. Use snap_zoom once or twice only, and let one scene sit in silence.',
+  cinematic: {
+    summary: 'Film-style storytelling: patient shots, strong light, few words.',
+    structure: ['Wide establishing image', 'A person inside that world', 'The detail that matters', 'The turn', 'The decision', 'Closing image that mirrors the first'],
+    defaults: { look: 'cinematic', pace: 'normal', music: 'epic', caption_style: 'clean', narrator_voice: 'narrator_deep', lighting: ['golden_hour', 'dawn', 'dusk', 'moonlit'], moves: ['creep_in', 'crane_up', 'orbit_left', 'pull_out'], sfx: ['wind', 'rain', 'riser', 'boom'] },
+    guidance: 'Let pictures speak: under 2 words a second on average. Hold shots 3 to 5 seconds. 16:9 suits it best, but ask which shape the user needs.',
   },
-  drama: {
-    summary: 'A small human moment with a real choice.',
-    structure: ['Hook: a line that implies a history', 'What they want and why it is hard', 'The gesture that fails', 'The thing nobody said', 'The choice', 'Quiet aftermath'],
-    defaults: { music: 'tender', caption_style: 'word', narrator_voice: 'viral_narrator', lighting: ['golden_hour', 'dawn', 'lamplight', 'moonlit'], moves: ['push_in', 'orbit_left', 'crane_up', 'static'], sfx: ['rain', 'wind', 'clock_tick', 'chime'] },
-    guidance: 'Let faces carry it: medium and close_up. One move per scene, slow. Avoid explaining the feeling in narration when the action shows it.',
+  commercial: {
+    summary: 'Ads, product launches, offers, app and service promos for real businesses.',
+    structure: ['Hook: the customer problem or a striking product shot (0-3s)', 'The product as the answer', 'One to three benefits, each shown', 'Proof or detail the user supplied', 'Offer', 'Closing title_card with logo and one call to action'],
+    defaults: { look: 'toon', pace: 'fast', music: 'upbeat', caption_style: 'pop', narrator_voice: 'viral_bright', lighting: ['studio', 'day', 'golden_hour'], moves: ['push_in', 'orbit_right', 'snap_zoom', 'static'], sfx: ['whoosh', 'pop', 'ding', 'success'] },
+    guidance: 'Ask for the product name, audience, offer and call to action. Use uploaded product pictures (set picture, layout product) and the brand colour and logo. Use only claims, prices, reviews and figures the user gave you; never invent them. Finish on one action.',
   },
   educational: {
     summary: 'One idea, one demonstration, one takeaway.',
     structure: ['Hook: a question or false belief', 'Why it matters in one line', 'Demonstration step 1', 'Demonstration step 2', 'The surprising part', 'Takeaway in one sentence'],
-    defaults: { music: 'curious', caption_style: 'word', narrator_voice: 'narrator_calm', lighting: ['studio', 'day'], moves: ['static', 'push_in', 'pan_left', 'crane_down'], sfx: ['ding', 'pop', 'chime', 'whoosh', 'success'] },
+    defaults: { look: 'toon', pace: 'normal', music: 'curious', caption_style: 'clean', narrator_voice: 'narrator_calm', lighting: ['studio', 'day'], moves: ['static', 'push_in', 'pan_left', 'crane_down'], sfx: ['ding', 'pop', 'chime', 'whoosh', 'success'] },
     guidance: 'Teach one thing. Use on_screen_text for the key term only (max 5 words). Check facts before writing them, and say "about" when a figure is rounded.',
+  },
+  comedy: {
+    summary: 'Fast escalation with a button line.',
+    structure: ['Hook: absurd claim or problem', 'Character wants something simple', 'First fix makes it worse', 'Second fix makes it much worse', 'Deadpan beat', 'Button'],
+    defaults: { look: 'block', pace: 'fast', music: 'playful', caption_style: 'word', narrator_voice: 'viral_quick', lighting: ['day', 'studio', 'golden_hour'], moves: ['snap_zoom', 'static', 'pan_right', 'push_in'], sfx: ['boing', 'record_scratch', 'pop', 'rimshot', 'sad_trombone', 'whoosh'] },
+    guidance: 'Short lines. Cut on the reaction, not the joke. Use snap_zoom once or twice only, and let one scene sit in silence.',
+  },
+  romance: {
+    summary: 'Warm meet-cutes, love letters, proposals, anniversaries.',
+    structure: ['Hook: a small habit that gives the feeling away', 'How they meet or what keeps them apart', 'A shared moment', 'The near miss', 'The honest line', 'A quiet image of them together'],
+    defaults: { look: 'clay', pace: 'normal', music: 'romantic', caption_style: 'clean', narrator_voice: 'narrator_warm', lighting: ['golden_hour', 'sunset', 'lamplight', 'dusk'], moves: ['orbit_left', 'push_in', 'creep_in', 'static'], sfx: ['chime', 'birds', 'rain', 'heartbeat'] },
+    guidance: 'Show affection through attention: who notices what. Adults only for romantic leads. Keep it to glances, hands and words. Use two_shot and over_shoulder, and one close_up each for the honest line.',
+  },
+  drama: {
+    summary: 'A small human moment with a real choice.',
+    structure: ['Hook: a line that implies a history', 'What they want and why it is hard', 'The gesture that fails', 'The thing nobody said', 'The choice', 'Quiet aftermath'],
+    defaults: { look: 'cinematic', pace: 'normal', music: 'tender', caption_style: 'clean', narrator_voice: 'viral_narrator', lighting: ['golden_hour', 'dawn', 'lamplight', 'moonlit'], moves: ['push_in', 'orbit_left', 'crane_up', 'static'], sfx: ['rain', 'wind', 'clock_tick', 'chime'] },
+    guidance: 'Let faces carry it: medium and close_up. One move per scene, slow. Avoid explaining the feeling in narration when the action shows it.',
+  },
+  horror: {
+    summary: 'Slow-burn suspense that ends on a turn, not gore.',
+    structure: ['Hook: one wrong detail (0-3s)', 'Ordinary rule or routine', 'The rule is broken', 'Evidence that someone is close', 'False relief', 'Reveal that changes the hook', 'Last image or line'],
+    defaults: { look: 'cinematic', pace: 'normal', music: 'dread', caption_style: 'word', narrator_voice: 'viral_deep', lighting: ['night', 'moonlit', 'lamplight', 'storm'], moves: ['creep_in', 'static', 'push_in', 'handheld'], sfx: ['heartbeat', 'door_creak', 'riser', 'wind', 'boom', 'knock'] },
+    guidance: 'Hold still shots longer than feels safe. Keep the threat as a shade at the back of frame before any close-up. Put silence (pause_after) before the reveal. Suggest, do not show injury.',
   },
 };

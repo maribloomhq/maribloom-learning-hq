@@ -5,8 +5,9 @@ import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import ort from 'onnxruntime-node';
 import { phonemize } from 'phonemizer';
+import ESpeak from 'espeak-ng';
 import { config } from '../config.js';
-import { voices } from '../catalog.js';
+import { voices, voiceIn, LANGUAGES } from '../catalog.js';
 
 export const RATE = 24000;
 let session, vocab;
@@ -40,10 +41,20 @@ export function spoken(word) {
 }
 const fix = (p) => p.replace(/ʲ/g, 'j').replace(/r/g, 'ɹ').replace(/x/g, 'k').replace(/ɬ/g, 'l').replace(/[\u0303\u0329]/g, '');
 const lone = new Map();
-async function phones(text, lang) { const k = lang + text; if (!lone.has(k)) lone.set(k, fix((await phonemize(text, lang)).join(' ')).trim()); return lone.get(k); }
+async function phones(text, lang) { const k = lang + text; if (!lone.has(k)) lone.set(k, lang.startsWith('en') ? fix((await phonemize(text, lang)).join(' ')).trim() : (await foreign([text], lang))[0]); return lone.get(k); }
+const TIES = { 'a‍ɪ': 'I', 'a‍ʊ': 'W', 'd‍z': 'ʣ', 'd‍ʒ': 'ʤ', 'e‍ɪ': 'A', 'o‍ʊ': 'O', 's‍s': 'S', 't‍s': 'ʦ', 't‍ʃ': 'ʧ', 'ɔ‍ɪ': 'Y' };
+/** Other languages: several phrases in one run of the speech engine, one result per phrase. */
+async function foreign(list, lang) {
+  const quiet = { arguments: ['--phonout', 'out', '-q', '-b', '1', '--ipa=3', '-v', LANGUAGES[lang].espeak, '-f', 'in'], print() {}, printErr() {}, preRun: [(m) => m.FS.writeFile('in', list.join('\n\n'))] };
+  const raw = (await ESpeak(quiet)).FS.readFile('out', { encoding: 'utf8' });
+  const rows = raw.replace(/\([a-z-]+\)/g, '').replace(/.‍./gu, (m) => TIES[m] ?? m).replace(/[‍\u0329-]/g, '').split('\n').map((x) => x.trim()).filter(Boolean);
+  if (rows.length === list.length) return rows;
+  if (list.length === 1) return [rows.join(' ')];
+  return Promise.all(list.map(async (x) => (await foreign([x], lang))[0]));
+}
 
-async function local(text, voiceId, speed) {
-  const sess = await model(), lang = voiceId[0] === 'b' ? 'en-gb' : 'en-us';
+async function local(text, voiceId, speed, other) {
+  const sess = await model(), lang = other ?? (voiceId[0] === 'b' ? 'en-gb' : 'en-us');
   if (!styles.has(voiceId)) { // one voice, or a weighted blend such as "am_michael:0.6+am_fenrir:0.4"
     let mixed; for (const part of voiceId.split('+')) { const [id, w = '1'] = part.split(':'), b = fs.readFileSync(path.join(config.modelDir, `voices/${id}.bin`)), s = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); mixed ??= new Float32Array(s.length); for (let i = 0; i < s.length; i++) mixed[i] += s[i] * Number(w); }
     styles.set(voiceId, mixed);
@@ -54,17 +65,17 @@ async function local(text, voiceId, speed) {
   for (const w of shown) {
     if (!/[\p{L}\p{N}&%+=]/u.test(w)) { if (cur.words.length) { cur.end = /[—–-]/.test(w) ? '—' : w[0]; chunks.push(cur); cur = { words: [], end: '' }; } else if (chunks.length) chunks.at(-1).end = '—'; continue; }
     cur.words.push(w);
-    const m = ABBR[w.toLowerCase()] ? null : w.match(/(\.\.\.|[.,!?;:…—])["'”’)\]]*$/);
-    if (m) { cur.end = m[1] === '...' ? '…' : m[1]; chunks.push(cur); cur = { words: [], end: '' }; }
+    const m = ABBR[w.toLowerCase()] ? null : w.match(/(\.\.\.|[.,!?;:…—।])["'”’)\]]*$/);
+    if (m) { cur.end = m[1] === '...' ? '…' : m[1] === '।' ? '.' : m[1]; chunks.push(cur); cur = { words: [], end: '' }; }
   }
   if (cur.words.length) chunks.push(cur);
   if (!chunks.length) throw new Error('A line has no speakable words.');
   let str = ''; const spans = [];
   for (const c of chunks) {
-    const clean = (w) => spoken(w).replace(/[^\p{L}\p{N}' ]/gu, ' ').trim();
+    const clean = (w) => (other ? w.replace(/’/g, "'").replace(/[^\p{L}\p{M}\p{N}'%€$£.,-]/gu, ' ').replace(/[.,-]+$/, '') : spoken(w).replace(/[^\p{L}\p{N}' ]/gu, ' ')).trim();
     const p = await phones(c.words.map(clean).join(' '), lang), groups = p.split(/\s+/), base = str.length;
     str += p;
-    const own = groups.length === c.words.length ? c.words.map(() => null) : await Promise.all(c.words.map(async (w) => phones(clean(w), lang)));
+    const own = groups.length === c.words.length ? c.words.map(() => null) : other ? await foreign(c.words.map(clean), lang) : await Promise.all(c.words.map(async (w) => phones(clean(w), lang)));
     const counts = own.map((o) => (o === null ? 1 : o.split(/\s+/).length));
     if (counts.reduce((a, b) => a + b, 0) === groups.length) { let q = base, g = 0; c.words.forEach((w, i) => { const n = groups.slice(g, (g += counts[i])).join(' ').length; spans.push([w, q, q + n]); q += n + 1; }); }
     else { const L = own.map((o) => Math.max(1, o.length)), sum = L.reduce((a, b) => a + b, 0); let q = base; c.words.forEach((w, i) => { const n = (L[i] / sum) * p.length; spans.push([w, q, q + n]); q += n; }); } // the phonemiser sometimes fuses words ("of the")
@@ -109,7 +120,7 @@ function tidy({ pcm, words }) {
   return { pcm: out, words: ws };
 }
 
-const keyOf = (v, text, speed) => crypto.createHash('sha256').update(JSON.stringify(['t3', text, v.provider, v.id, speed, v.pace, v.pitch, v.fx && FX[v.fx], v.provider === 'elevenlabs' ? config.elevenLabsModel : ''])).digest('hex').slice(0, 40);
+const keyOf = (v, text, speed) => crypto.createHash('sha256').update(JSON.stringify(['t3', v.lang, text, v.provider, v.id, speed, v.pace, v.pitch, v.fx && FX[v.fx], v.provider === 'elevenlabs' ? config.elevenLabsModel : ''])).digest('hex').slice(0, 40);
 const FX = {
   studio: 'bass=g=3:f=130,equalizer=f=3200:t=q:w=1:g=3,acompressor=threshold=0.1:ratio=3:attack=5:release=80:makeup=1.6',
   cavern: 'bass=g=5:f=90,aecho=0.8:0.7:70|140|230:0.4|0.28|0.18',
@@ -136,18 +147,18 @@ async function styled({ pcm, words }, { pitch = 1, fx }) {
   return { pcm: out, words };
 }
 
-export async function speak({ text, voice, speed }, cacheDir) {
-  const v = voices(config)[voice]; if (!v) throw new Error(`Unknown voice "${voice}".`);
+export async function speak({ text, voice, speed, language }, cacheDir) {
+  const v = voiceIn(voice, voices(config)[voice], language); if (!v) throw new Error(`Unknown voice "${voice}".`);
   const key = keyOf(v, text, speed), file = path.join(cacheDir, `${key}.json`), raw = path.join(cacheDir, `${key}.f32`);
   if (fs.existsSync(file) && fs.existsSync(raw)) { const b = fs.readFileSync(raw); return { key, cached: true, provider: v.provider, pcm: new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), ...JSON.parse(fs.readFileSync(file)) }; }
-  let r = tidy(await (v.provider === 'local' ? local : elevenlabs)(text, v.id, speed * (v.pace ?? 1)));
+  let r = tidy(await (v.provider === 'local' ? local : elevenlabs)(text, v.id, speed * (v.pace ?? 1), v.lang));
   if (v.pitch || v.fx) r = await styled(r, v);
   fs.mkdirSync(cacheDir, { recursive: true }); fs.writeFileSync(raw, Buffer.from(r.pcm.buffer)); fs.writeFileSync(file, JSON.stringify({ words: r.words }));
   return { key, cached: false, provider: v.provider, ...r };
 }
 /** True when this exact narration already exists, so it will not be charged again. */
-export function isSpoken({ text, voice, speed }, cacheDir) {
-  const v = voices(config)[voice]; if (!v) return false;
+export function isSpoken({ text, voice, speed, language }, cacheDir) {
+  const v = voiceIn(voice, voices(config)[voice], language); if (!v) return false;
   const key = keyOf(v, text, speed);
   return fs.existsSync(path.join(cacheDir, `${key}.json`));
 }

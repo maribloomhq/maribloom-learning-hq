@@ -5,24 +5,29 @@ import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { config } from '../config.js';
-import { voices } from '../catalog.js';
+import { voices, ASPECTS } from '../catalog.js';
 import { guessSceneSeconds } from '../schema.js';
 import { speak, isSpoken, RATE } from './tts.js';
 import { mix, envelope } from './audio.js';
 import { openRenderer } from './browser.js';
 import { cards } from './page/cards.js';
 
-const ENGINE = 'e5'; // bump when drawing code changes so old clips are not reused
+const ENGINE = 'e7'; // bump when drawing code changes so old clips are not reused
 const gaps = (story) => (story.style.pace === 'fast' ? { lead: 0.06, tail: 0.1 } : { lead: 0.25, tail: 0.35 });
 const sha = (x) => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 40);
 
-export const lineRequest = (line, story) => { const c = story.cast.find((k) => k.id === line.speaker); return c ? { text: line.text, voice: c.voice, speed: c.voice_speed } : { text: line.text, voice: story.style.narrator_voice, speed: story.style.narrator_speed }; };
+export const lineRequest = (line, story) => { const c = story.cast.find((k) => k.id === line.speaker); const language = story.style.language; return c ? { text: line.text, voice: c.voice, speed: c.voice_speed, language } : { text: line.text, voice: story.style.narrator_voice, speed: story.style.narrator_speed, language }; };
+export const frameSize = (story) => ASPECTS[story.style.aspect] ?? ASPECTS['9:16'];
+/** Uploaded pictures a scene needs, as data the drawing page can read. Files never change once uploaded. */
+export const assetFile = (dir, id) => path.join(dir, 'assets', `${path.basename(id)}.webp`);
+const wants = (scene, story) => [...new Set([scene.picture?.asset, story.style.brand?.logo && (story.style.brand.watermark || scene.card?.show_logo) ? story.style.brand.logo : null].filter(Boolean))];
+function images(scene, story, dir) { return Object.fromEntries(wants(scene, story).map((id) => { const f = assetFile(dir, id); if (!fs.existsSync(f)) throw Object.assign(new Error(`Picture "${id}" is missing. Upload it again or remove it from scene ${scene.id}.`), { userFacing: true }); return [id, `data:image/webp;base64,${fs.readFileSync(f).toString('base64')}`]; })); }
 
 /** Everything that affects the pixels of a scene, minus timing. Used to tell whether a scene changed. */
 export function sceneLook(scene, story, seed) {
   const ids = new Set([...scene.characters.map((c) => c.id), ...scene.lines.map((l) => l.speaker)]);
   const { purpose, ...s } = scene;
-  return sha([ENGINE, config.width, config.height, config.fps, seed, { ...s, sfx: s.sfx.map(({ volume, ...x }) => x) }, story.cast.filter((c) => ids.has(c.id)).map(({ role, name, ...c }) => c), story.style.caption_style, story.style.caption_accent, story.style.look, story.style.pace, scene.lines.map((l) => lineRequest(l, story))]);
+  return sha([ENGINE, ...frameSize(story), config.fps, seed, scene.card || scene.picture || story.style.brand?.watermark ? story.style.brand : null, { ...s, sfx: s.sfx.map(({ volume, ...x }) => x) }, story.cast.filter((c) => ids.has(c.id)).map(({ role, name, ...c }) => c), story.style.caption_style, story.style.caption_accent, story.style.look, story.style.pace, scene.lines.map((l) => lineRequest(l, story))]);
 }
 const clipPath = (dir, look) => path.join(dir, 'clips', `${look}.mp4`);
 
@@ -56,12 +61,12 @@ function ff(args, signal) {
   const p = spawn(config.ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', ...args], { stdio: ['pipe', 'ignore', 'pipe'], signal }); let err = ''; p.stderr.on('data', (d) => (err = (err + d).slice(-2000))); p.stdin.on('error', () => {});
   p.done = new Promise((ok, no) => { p.on('error', no); p.on('close', (c) => (c === 0 ? ok() : no(new Error(`ffmpeg failed: ${err.trim()}`)))); }); p.done.catch(() => {}); return p;
 }
-const jobFor = (scene, story, tl, seed, w, h) => ({ scene, cast: story.cast, style: story.style, seed, width: w, height: h, fps: config.fps, duration: tl.duration, words: tl.words, mouths: tl.mouths, sfx: tl.sfx });
+const jobFor = (scene, story, tl, seed, [w, h], dir) => ({ images: images(scene, story, dir), scene, cast: story.cast, style: story.style, seed, width: w, height: h, fps: config.fps, duration: tl.duration, words: tl.words, mouths: tl.mouths, sfx: tl.sfx });
 
 const CHUNK = 60; // frames; scenes are split so every processor core stays busy until the end
-async function drawChunk(renderer, { p, from, to, tmp }, story, seed, onFrame, signal) {
-  if (renderer.scene !== p) { await renderer.load(jobFor(p.scene, story, p.tl, seed, config.width, config.height)); renderer.scene = p; }
-  const enc = ff(['-f', 'image2pipe', '-c:v', 'mjpeg', '-r', config.fps, '-i', '-', '-vf', 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-bf', '0', '-threads', '2', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-video_track_timescale', '12288', tmp].map(String), signal);
+async function drawChunk(renderer, { p, from, to, tmp }, story, seed, dir, onFrame, signal) {
+  if (renderer.scene !== p) { await renderer.load(jobFor(p.scene, story, p.tl, seed, frameSize(story), dir)); renderer.scene = p; }
+  const enc = ff(['-f', 'image2pipe', '-c:v', 'mjpeg', '-r', config.fps, '-i', '-', '-vf', 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-maxrate', '8M', '-bufsize', '16M', '-bf', '0', '-threads', '2', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-video_track_timescale', '12288', tmp].map(String), signal);
   try { for (let i = from; i < to; i++) { signal?.throwIfAborted(); const buf = await renderer.frame(i); if (!enc.stdin.write(buf)) await Promise.race([once(enc.stdin, 'drain'), enc.done]); onFrame(); } enc.stdin.end(); await enc.done; } catch (e) { enc.kill('SIGKILL'); throw e; }
 }
 const listFile = (file, parts) => fs.writeFileSync(file, parts.map((f) => `file '${f.replaceAll("'", "'\\''")}'`).join('\n'));
@@ -90,7 +95,7 @@ export async function render({ story, seed, dir, outDir, force = [], onProgress 
   const queue = todo.flatMap((p) => p.chunks);
   const results = await Promise.allSettled(Array.from({ length: Math.min(config.renderPages, queue.length) }, async () => {
     const r = await openRenderer();
-    try { for (let c; (c = queue.shift()); ) { await drawChunk(r, c, story, seed, tick, sig); if (--c.p.left === 0) await joinChunks(c.p, sig); } } catch (e) { stop.abort(e); throw e; } finally { await r.close().catch(() => {}); }
+    try { for (let c; (c = queue.shift()); ) { await drawChunk(r, c, story, seed, dir, tick, sig); if (--c.p.left === 0) await joinChunks(c.p, sig); } } catch (e) { stop.abort(e); throw e; } finally { await r.close().catch(() => {}); }
   }));
   if (stop.signal.aborted || signal?.aborted) for (const p of todo) for (const c of p.chunks) fs.rmSync(c.tmp, { force: true });
   signal?.throwIfAborted(); const bad = results.find((x) => x.status === 'rejected'); if (bad) throw stop.signal.reason ?? bad.reason;
@@ -110,14 +115,14 @@ export async function render({ story, seed, dir, outDir, force = [], onProgress 
 
 let still, stillTimer, chain = Promise.resolve();
 /** One low-resolution frame for checking composition. Kept warm briefly, one at a time. */
-export function previewScene({ story, sceneId, at = 0.5, seed }) {
+export function previewScene({ story, sceneId, at = 0.5, seed, dir }) {
   const run = chain.then(async () => {
     const scene = story.scenes.find((s) => s.id === sceneId); clearTimeout(stillTimer); still ??= await openRenderer();
     try {
       const dur = guessSceneSeconds(scene, story), frames = Math.ceil(dur * config.fps), words = []; let t = scene.lines.length ? gaps(story).lead : 0;
       for (const l of scene.lines) { for (const w of l.text.trim().split(/\s+/)) { words.push({ text: w, start: t, end: t + 0.36, speaker: l.speaker }); t += 0.385; } t += l.pause_after; }
       const mouths = Object.fromEntries(scene.characters.map((c) => [c.id, Array.from({ length: frames }, (_, i) => (words.some((w) => w.speaker === c.id && i / config.fps >= w.start && i / config.fps <= w.end) ? 0.55 : 0))]));
-      await still.load(jobFor(scene, story, { duration: frames / config.fps, words, mouths, sfx: scene.sfx.map((x) => ({ name: x.name, time: x.at })) }, seed, 432, 768));
+      await still.load(jobFor(scene, story, { duration: frames / config.fps, words, mouths, sfx: scene.sfx.map((x) => ({ name: x.name, time: x.at })) }, seed, frameSize(story).map((v) => Math.round(v * 0.2) * 2), dir));
       return await still.frame(Math.min(frames - 1, Math.floor(at * frames)), 'image/jpeg', 0.85);
     } catch (e) { await still.close().catch(() => {}); still = null; throw e; }
     finally { stillTimer = setTimeout(() => { still?.close().catch(() => {}); still = null; }, 60000); stillTimer.unref(); }

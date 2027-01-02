@@ -1,6 +1,20 @@
 # Cubefable
 
-A story-video studio that plugs into a buyer's own ChatGPT or Claude account. The AI writes and plans. Your hosted service draws, voices, captions and delivers a vertical 1080x1920 MP4.
+A general-purpose AI video creator that plugs into a buyer's own ChatGPT or Claude account. The AI writes and plans. Your hosted service draws, voices, captions and delivers the MP4.
+
+## What buyers choose
+
+| Choice | Options |
+|---|---|
+| Genre | Story, cinematic, commercial, educational, comedy, romance, drama, horror |
+| Visual style | 3D block, toon, clay, comic, cinematic. Any style with any genre |
+| Language | English, Spanish, French, Italian, Brazilian Portuguese, Hindi. German, Dutch, Polish, Swedish, Turkish and Indonesian with premium voices |
+| Length | 5 seconds up to the plan limit (40 to 120 seconds) |
+| Characters | 30 ready-made, their own designs, or none |
+| Aspect ratio | 9:16 (1080x1920), 16:9 (1920x1080), 1:1 (1080x1080), 4:5 (1080x1350) |
+| Brand | Uploaded product pictures and logo, brand colours, offers, call-to-action cards |
+
+It makes animation, text cards and moving pictures. It does not generate live-action or photoreal footage.
 
 "Cubefable" is a working name. Check trademarks before you sell under it.
 
@@ -16,7 +30,7 @@ A story-video studio that plugs into a buyer's own ChatGPT or Claude account. Th
 | Rendering engine | `server/src/render/` |
 | License dashboard | `/admin` on your site |
 | Asset license inventory | [ASSET-LICENSES.md](ASSET-LICENSES.md) |
-| Sample videos | `samples/one-door.mp4` (bold look), `samples/the-one-rule.mp4` (toon look) |
+| Sample videos | `samples/`: `sunfold` (commercial), `cafe` (romance, Spanish), `star` (cinematic), `ice` (educational), `one-door` (story), `the-one-rule` (horror) |
 | Hosting and launch steps | [OWNER-GUIDE.md](OWNER-GUIDE.md) |
 | Platform rules checked, with sources | [PLATFORM-NOTES.md](PLATFORM-NOTES.md) |
 
@@ -28,7 +42,7 @@ The packages in `dist/` point to a placeholder address. Rebuild them with your d
 |---|---|
 | Turning an idea into a script | Accounts, sign-in, licenses, credits, payments |
 | Planning scenes, cast, camera and sound cues | Saving and reopening private projects |
-| Choosing a horror, comedy, drama or educational structure | Checking the plan, still previews, credit estimates |
+| Suggesting a genre, style, length and structure | Checking the plan, still previews, credit estimates |
 | Deciding what to change after feedback | Voices, captions timed to the voice, sound effects, music |
 | | Drawing frames, redrawing changed scenes only, making the MP4 |
 
@@ -46,4 +60,4 @@ npm run admin -- you@example.com "Your name"
 npm start
 ```
 
-Open http://localhost:8787. Run `npm test` for all tests, and `npm run sample -- ../samples/one-door.json` to draw a sample again. After changing characters or voices, run `node scripts/make-site-media.js` to refresh the website gallery.
+Open http://localhost:8787. Run `npm test` for all tests, and `npm run sample -- ../samples/one-door.json` to draw a sample again. After changing characters, voices or styles, run `node scripts/make-site-media.js` to refresh the website gallery.

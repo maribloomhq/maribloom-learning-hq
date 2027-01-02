@@ -1,0 +1,251 @@
+{
+ "title": "Why ice floats",
+ "assets": {},
+ "style": {
+  "look": "comic",
+  "aspect": "4:5",
+  "pace": "normal",
+  "caption_style": "clean",
+  "narrator_voice": "narrator_bright",
+  "narrator_speed": 1.08,
+  "music": "curious",
+  "target_seconds": 25,
+  "brand": {
+   "color": "#1f4fa8",
+   "accent": "#ffd23f"
+  }
+ },
+ "cast": [
+  {
+   "id": "zee",
+   "name": "Zee",
+   "skin": "#c68a5e",
+   "hair": "shaggy",
+   "hair_color": "#2a2030",
+   "outfit": "hoodie",
+   "top_color": "#ffb02e",
+   "bottom_color": "#2b3a66",
+   "accent_color": "#fff6dc",
+   "emblem": "star",
+   "voice": "kid_boy"
+  },
+  {
+   "id": "doc",
+   "name": "Dr Wren",
+   "skin": "#e8b48a",
+   "hair": "bun",
+   "hair_color": "#8a4a22",
+   "outfit": "coat",
+   "top_color": "#f2f4f8",
+   "bottom_color": "#4a6a90",
+   "accent_color": "#7fd0ff",
+   "accessories": [
+    "glasses"
+   ],
+   "voice": "adult_crisp"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s1",
+   "set": "kitchen",
+   "purpose": "Question",
+   "lighting": "day",
+   "camera": {
+    "shot": "medium",
+    "move": "push_in",
+    "focus": "zee",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "zee",
+     "position": "center",
+     "action": "think",
+     "emotion": "surprised",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "zee",
+     "text": "Ice is solid water. So why does it float?",
+     "pause_after": 0.2
+    }
+   ],
+   "sfx": [
+    {
+     "name": "pop",
+     "volume": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "set": "laboratory",
+   "purpose": "Most things shrink",
+   "lighting": "studio",
+   "camera": {
+    "shot": "two_shot",
+    "move": "static",
+    "focus": "group",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "doc",
+     "position": "left",
+     "action": "point",
+     "emotion": "happy",
+     "facing": "camera"
+    },
+    {
+     "id": "zee",
+     "position": "right",
+     "action": "idle",
+     "emotion": "neutral",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "doc",
+     "text": "Most things shrink when they freeze. Water does the opposite.",
+     "pause_after": 0.2
+    }
+   ],
+   "on_screen_text": "Water expands"
+  },
+  {
+   "id": "s3",
+   "set": "title_card",
+   "purpose": "The reason",
+   "card": {
+    "headline": "In ice, water molecules lock into an open pattern",
+    "subline": "More empty space, same number of molecules",
+    "show_logo": false
+   },
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Its molecules lock into an open pattern, with more space between them.",
+     "pause_after": 0.2
+    }
+   ],
+   "sfx": [
+    {
+     "name": "ding",
+     "at": 0.3,
+     "volume": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "set": "laboratory",
+   "purpose": "The number",
+   "lighting": "studio",
+   "camera": {
+    "shot": "medium",
+    "move": "snap_zoom",
+    "focus": "doc",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "doc",
+     "position": "center",
+     "action": "hold_up",
+     "emotion": "excited",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "So ice takes up about nine percent more room.",
+     "pause_after": 0.2
+    }
+   ],
+   "on_screen_text": "About 9% bigger",
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 0.9,
+     "volume": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "set": "beach",
+   "purpose": "Why it matters",
+   "lighting": "day",
+   "weather": "snow",
+   "camera": {
+    "shot": "full",
+    "move": "pan_right",
+    "focus": "group",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "zee",
+     "position": "left",
+     "action": "idle",
+     "emotion": "happy",
+     "facing": "camera"
+    },
+    {
+     "id": "doc",
+     "position": "right",
+     "action": "nod",
+     "emotion": "happy",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Same weight, more space. That makes it lighter than the water around it.",
+     "pause_after": 0.2
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "set": "kitchen",
+   "purpose": "Takeaway",
+   "lighting": "day",
+   "camera": {
+    "shot": "close_up",
+    "move": "push_in",
+    "focus": "zee",
+    "intensity": 1
+   },
+   "characters": [
+    {
+     "id": "zee",
+     "position": "center",
+     "action": "idle",
+     "emotion": "happy",
+     "facing": "camera"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "zee",
+     "text": "So it floats. My drink is a science lesson.",
+     "pause_after": 0.8
+    }
+   ],
+   "sfx": [
+    {
+     "name": "success",
+     "at": 0.3,
+     "volume": 0.4
+    }
+   ]
+  }
+ ]
+}

@@ -9,7 +9,7 @@
   "music_volume": 0.3,
   "caption_style": "word",
   "caption_accent": "#ffd23f",
-  "look": "bold",
+  "look": "block",
   "pace": "fast"
  },
  "cast": [

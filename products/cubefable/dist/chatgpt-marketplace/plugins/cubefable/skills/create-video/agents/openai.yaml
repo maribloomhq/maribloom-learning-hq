@@ -1,0 +1,14 @@
+interface:
+  display_name: "Create a video"
+  short_description: "Idea, brief or script to video"
+  brand_color: "#2B2350"
+  default_prompt: "Make a 20 second square ad for my bakery’s new sourdough."
+policy:
+  allow_implicit_invocation: true
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "cubefable"
+      description: "Cubefable projects and rendering"
+      transport: "streamable_http"
+      url: "https://studio.example.com/mcp"

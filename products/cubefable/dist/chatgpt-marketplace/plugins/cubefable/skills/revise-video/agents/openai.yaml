@@ -1,0 +1,14 @@
+interface:
+  display_name: "Revise a video"
+  short_description: "Change one scene, keep the rest"
+  brand_color: "#2B2350"
+  default_prompt: "Open my last video and make scene 3 a close-up at sunset."
+policy:
+  allow_implicit_invocation: true
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "cubefable"
+      description: "Cubefable projects and rendering"
+      transport: "streamable_http"
+      url: "https://studio.example.com/mcp"
