@@ -6,6 +6,7 @@ export const SIGNS = new Set(['story_sign', 'sari_sari_store']);
 export function drawOverlay(g, job, t, flash) {
   const W = job.width, H = job.height, S = Math.min(W, H) / (W > H * 1.2 ? 1200 : 1080), sc = job.scene, dur = job.duration, st = job.style;
   const v = g.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.45, W / 2, H * 0.5, Math.hypot(W, H) * 0.58); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${st.caption_style === 'eerie' ? 0.62 : 0.34})`); if (sc.set !== 'title_card' && sc.picture?.layout !== 'product') { g.fillStyle = v; g.fillRect(0, 0, W, H); }
+  if (sc.effects.includes('speed_lines')) { const r = rng(Math.floor(t * 18) + 'sl'); g.lineCap = 'round'; for (let i = 0; i < 26; i++) { const y = r() * H, e = Math.abs(y / H - 0.5) * 2, len = W * (0.12 + r() * 0.3) * (0.4 + e), x = r() > 0.5 ? r() * W * 0.3 * (0.4 + e) - len * 0.3 : W - r() * W * 0.3 * (0.4 + e) - len * 0.7; g.strokeStyle = `rgba(255,255,255,${0.25 + r() * 0.45})`; g.lineWidth = (2 + r() * 7) * S; g.beginPath(); g.moveTo(x, y); g.lineTo(x + len, y); g.stroke(); } }
   inset(g, job, t); watermark(g, job);
   if (flash) { g.fillStyle = `rgba(225,235,255,${clamp(flash) * 0.35})`; g.fillRect(0, 0, W, H); }
   const tr = sc.transition, inn = clamp(t / 0.35), ex = clamp((dur - t) / 0.35);

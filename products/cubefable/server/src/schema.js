@@ -44,8 +44,9 @@ export const sceneSchema = z.object({
     move: enumOf(C.MOVES).default('push_in'),
     focus: z.string().max(32).default('group'),
     intensity: z.number().min(0.2).max(2).default(1),
+    at: z.number().min(0).max(30).optional().describe('Seconds into the scene for this cut. Left out: evenly spaced'),
     emotion: enumOf(C.EMOTIONS).optional().describe('New expression for the focused character from this cut on'),
-  }).strict()).max(3).default([]).describe('Extra camera angles inside this scene. The scene is split evenly and each cut lands on a word, so the voice flows through'),
+  }).strict()).max(5).default([]).describe('Extra camera angles inside this scene. The scene is split evenly and each cut lands on a word, so the voice flows through'),
   picture: z.object({
     asset: z.string().max(40).describe('asset_id of an uploaded picture, from get_project'),
     layout: enumOf(C.PICTURE_LAYOUTS).default('full').describe('full: fills the frame with slow camera movement. product: whole picture on a brand-coloured backdrop, with card text. inset: framed picture above a normal 3D set'),
@@ -63,7 +64,7 @@ export const sceneSchema = z.object({
     facing: enumOf(C.FACING).default('camera'),
     action: enumOf(C.ACTIONS).default('idle'),
     emotion: enumOf(C.EMOTIONS).default('neutral'),
-    forehead: z.object({ text: z.string().min(1).max(40), at: z.number().min(0).max(30).default(0).describe('Seconds into the scene when it pops on; 0 means it is already there') }).strict().optional().describe('Glowing words on the forehead'),
+    forehead: z.object({ text: z.string().min(1).max(40), at: z.number().min(0).max(30).default(0).describe('Seconds into the scene when it pops on; 0 means it is already there'), style: z.enum(['pop', 'blink', 'fade']).optional().describe('How it arrives: pop (default), blink on, or fade in slowly') }).strict().optional().describe('Glowing words on the forehead'),
     holding: enumOf(C.ITEMS).optional().describe('Carried in the right hand. Show it with shot insert'),
   }).strict()).max(8).default([]),
   props: z.array(z.object({
@@ -92,6 +93,8 @@ export const sceneSchema = z.object({
     at_line: z.number().int().min(0).max(5).optional().describe('0-based index into lines'),
   }).strict()).max(2).optional().describe('Big answer bubbles that bounce in on each side, for example choices A and B. Use shot close_up'),
   text_at: z.number().min(0).max(30).optional().describe('Seconds into the scene when on_screen_text appears'),
+  start_delay: z.number().min(0).max(3).optional().describe('Seconds of action before the first line'),
+  music_stop: z.number().min(0).max(15).optional().describe('Seconds into the scene when the music cuts out, for a beat of silence before a twist. Set music on the next scene to bring it back'),
   music: enumOf(C.MUSIC).optional().describe('Change the music from this scene on, for example tender for an emotional ending'),
   transition: enumOf(C.TRANSITIONS).default('cut'),
   min_duration: z.number().min(1).max(15).default(1.2),
@@ -185,5 +188,5 @@ export function guessSceneSeconds(scene, story) {
     const c = story?.cast.find((k) => k.id === l.speaker), voice = c ? c.voice : story?.style?.narrator_voice, speed = (c ? c.voice_speed : story?.style?.narrator_speed) || 1;
     return n + ((l.text.match(/[\p{L}\p{N}]/gu) ?? []).length * 0.069 + 0.38) * tempo(voice, l.language ?? story?.style?.language) / speed + l.pause_after;
   }, 0);
-  return Math.max(scene.min_duration, said + (scene.lines.length ? (story?.style?.pace === 'fast' ? 0.16 : 0.6) : 0));
+  return Math.max(scene.min_duration, (scene.start_delay ?? 0) + said + (scene.lines.length ? (story?.style?.pace === 'fast' ? 0.16 : 0.6) : 0));
 }

@@ -1,0 +1,760 @@
+{
+ "title": "Ano ang Nasa Noo Mo?",
+ "style": {
+  "look": "toy",
+  "aspect": "9:16",
+  "pace": "fast",
+  "language": "fil",
+  "caption_style": "pop",
+  "caption_position": "bottom",
+  "caption_accent": "#ffdd2e",
+  "narrator_voice": "premium_mang_juan",
+  "narrator_speed": 1.16,
+  "music": "playful",
+  "music_volume": 0.42,
+  "target_seconds": 30
+ },
+ "cast": [
+  {
+   "id": "pako",
+   "name": "Pako",
+   "voice": "premium_mang_juan",
+   "build": "kid",
+   "skin": "#f0bd8e",
+   "hair": "spiky",
+   "hair_color": "#1b1514",
+   "outfit": "hoodie",
+   "top_color": "#24386e",
+   "bottom_color": "#1f2d55",
+   "accent_color": "#1fb5ac",
+   "eye_color": "#5a3520",
+   "pattern": "trim",
+   "emblem": "question"
+  },
+  {
+   "id": "lola",
+   "name": "Lola",
+   "voice": "premium_mang_juan",
+   "build": "average",
+   "skin": "#eab98f",
+   "hair": "bun",
+   "hair_color": "#b4b4bd",
+   "outfit": "dress",
+   "top_color": "#8a4fc0",
+   "bottom_color": "#c4a8ea",
+   "accent_color": "#f3e6ff",
+   "eye_color": "#5a3520",
+   "pattern": "dots",
+   "accessories": [
+    "round_glasses"
+   ]
+  },
+  {
+   "id": "kapitbahay",
+   "name": "Kapitbahay",
+   "voice": "premium_mang_juan",
+   "build": "tall",
+   "skin": "#e0a876",
+   "hair": "slick",
+   "hair_color": "#17120f",
+   "outfit": "tee",
+   "top_color": "#f0f0f4",
+   "bottom_color": "#2c2f3c",
+   "accent_color": "#e0a92c",
+   "accessories": [
+    "sunglasses",
+    "watch"
+   ]
+  },
+  {
+   "id": "barkada",
+   "name": "Barkada",
+   "voice": "premium_mang_juan",
+   "build": "average",
+   "skin": "#dba070",
+   "hair": "curly",
+   "hair_color": "#3a2820",
+   "outfit": "jersey",
+   "top_color": "#1f9a50",
+   "bottom_color": "#f6f6f2",
+   "accent_color": "#ffffff",
+   "eye_color": "#4a2c1a",
+   "emblem": "number"
+  },
+  {
+   "id": "tindera",
+   "name": "Tindera",
+   "voice": "premium_mang_juan",
+   "build": "broad",
+   "skin": "#e5b080",
+   "hair": "bandana",
+   "hair_color": "#2a1a14",
+   "outfit": "apron",
+   "top_color": "#ff8a5c",
+   "bottom_color": "#fff3d8",
+   "accent_color": "#e0433a"
+  },
+  {
+   "id": "ate",
+   "name": "Ate",
+   "voice": "premium_mang_juan",
+   "build": "average",
+   "skin": "#f0c49a",
+   "hair": "long",
+   "hair_color": "#2a1a14",
+   "outfit": "dress",
+   "top_color": "#f06aa0",
+   "bottom_color": "#f7b3cc",
+   "accent_color": "#ffd23f"
+  },
+  {
+   "id": "kuya",
+   "name": "Kuya",
+   "voice": "premium_mang_juan",
+   "build": "average",
+   "skin": "#dba070",
+   "hair": "short",
+   "hair_color": "#1b1514",
+   "outfit": "tee",
+   "top_color": "#ffa23a",
+   "bottom_color": "#3f5f8f",
+   "accent_color": "#ffffff"
+  },
+  {
+   "id": "mang_ben",
+   "name": "Mang Ben",
+   "voice": "premium_mang_juan",
+   "build": "broad",
+   "skin": "#e0a876",
+   "hair": "short",
+   "hair_color": "#6a6a70",
+   "outfit": "tee",
+   "top_color": "#4f8fe8",
+   "bottom_color": "#6b5a48",
+   "accent_color": "#f4f1ea",
+   "accessories": [
+    "moustache"
+   ]
+  },
+  {
+   "id": "bata",
+   "name": "Bata",
+   "voice": "premium_mang_juan",
+   "build": "kid",
+   "skin": "#f0bd8e",
+   "hair": "bob",
+   "hair_color": "#1b1514",
+   "outfit": "tee",
+   "top_color": "#8fd14f",
+   "bottom_color": "#d8604a",
+   "accent_color": "#ffd23f"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s1",
+   "set": "sari_sari_store",
+   "lighting": "golden_morning",
+   "effects": [
+    "sparkles"
+   ],
+   "on_screen_text": "SIMULA NGAYON: ANG UTANG MO, NAKASULAT SA NOO MO",
+   "camera": {
+    "shot": "wide",
+    "move": "rush_in",
+    "focus": "group",
+    "intensity": 0.6
+   },
+   "lines": [
+    {
+     "text": "Isang umaga… lumitaw sa noo ng bawat Pinoy ang lahat ng utang nila.",
+     "pause_after": 0.05
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 0,
+     "volume": 0.5
+    },
+    {
+     "name": "rooster",
+     "at": 0.2,
+     "volume": 0.4
+    },
+    {
+     "name": "pop",
+     "at": 0.3,
+     "volume": 0.45
+    },
+    {
+     "name": "pop",
+     "at": 0.6,
+     "volume": 0.45
+    },
+    {
+     "name": "pop",
+     "at": 0.8999999999999999,
+     "volume": 0.45
+    },
+    {
+     "name": "pop",
+     "at": 1.2,
+     "volume": 0.45
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "set": "bathroom",
+   "lighting": "cool_morning",
+   "start_delay": 0.55,
+   "characters": [
+    {
+     "id": "pako",
+     "position": "center",
+     "facing": "away",
+     "action": "yawn_shock",
+     "forehead": {
+      "text": "P50",
+      "at": 1.2
+     }
+    }
+   ],
+   "camera": {
+    "shot": "mirror",
+    "move": "snap_zoom",
+    "focus": "pako",
+    "intensity": 0.55
+   },
+   "lines": [
+    {
+     "text": "Si Pako? Limampung piso… sa sari-sari store.",
+     "pause_after": 0.08
+    }
+   ],
+   "sfx": [
+    {
+     "name": "ding",
+     "at": 1.2,
+     "volume": 0.9
+    },
+    {
+     "name": "whoosh",
+     "at": 1.15,
+     "volume": 0.5
+    },
+    {
+     "name": "boing",
+     "at": 1.3,
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "set": "barangay_street",
+   "lighting": "midday",
+   "characters": [
+    {
+     "id": "kapitbahay",
+     "position": "center",
+     "action": "show_off",
+     "holding": "phone",
+     "forehead": {
+      "text": "P48,000",
+      "at": 1.9,
+      "style": "blink"
+     }
+    },
+    {
+     "id": "kuya",
+     "position": "right",
+     "emotion": "surprised",
+     "facing": "left"
+    },
+    {
+     "id": "ate",
+     "position": "far_right",
+     "emotion": "surprised",
+     "facing": "left"
+    }
+   ],
+   "camera": {
+    "shot": "low_angle",
+    "move": "static",
+    "focus": "kapitbahay",
+    "intensity": 1
+   },
+   "cuts": [
+    {
+     "at": 0.75,
+     "shot": "medium",
+     "move": "whip_pan",
+     "focus": "kuya",
+     "intensity": 1
+    },
+    {
+     "at": 1.3,
+     "shot": "medium",
+     "move": "push_in",
+     "focus": "kapitbahay",
+     "intensity": 0.4
+    },
+    {
+     "at": 3.3,
+     "shot": "full",
+     "move": "static",
+     "focus": "kapitbahay",
+     "intensity": 1
+    }
+   ],
+   "lines": [
+    {
+     "text": "Ang kapitbahay na laging naka-bagong cellphone… ayun pala.",
+     "pause_after": 0.6
+    }
+   ],
+   "min_duration": 3.96,
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 0.73,
+     "volume": 0.7
+    },
+    {
+     "name": "ding",
+     "at": 1.9,
+     "volume": 0.9
+    },
+    {
+     "name": "pop",
+     "at": 2.93,
+     "volume": 0.8
+    },
+    {
+     "name": "whoosh",
+     "at": 3.3,
+     "volume": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "set": "barangay_street",
+   "lighting": "golden_morning",
+   "characters": [
+    {
+     "id": "pako",
+     "position": "left",
+     "facing": "right",
+     "emotion": "neutral",
+     "forehead": {
+      "text": "P50",
+      "at": 0
+     }
+    },
+    {
+     "id": "barkada",
+     "position": "right",
+     "facing": "left",
+     "action": "wave_then_shy",
+     "forehead": {
+      "text": "P200 - KAY PAKO",
+      "at": 0.95
+     }
+    }
+   ],
+   "camera": {
+    "shot": "two_shot",
+    "move": "dolly_to",
+    "focus": "barkada",
+    "intensity": 1
+   },
+   "cuts": [
+    {
+     "at": 3.0,
+     "shot": "close_up",
+     "move": "creep_in",
+     "focus": "pako",
+     "intensity": 1,
+     "emotion": "unimpressed"
+    }
+   ],
+   "lines": [
+    {
+     "text": "At ang barkada niyang nagsabing 'bukas na lang'… tatlong buwan na.",
+     "pause_after": 0.1
+    }
+   ],
+   "sfx": [
+    {
+     "name": "ding",
+     "at": 0.95,
+     "volume": 0.9
+    },
+    {
+     "name": "whoosh",
+     "at": 1.1,
+     "volume": 0.35
+    },
+    {
+     "name": "whistle",
+     "at": 1.95,
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "set": "palengke",
+   "lighting": "day",
+   "effects": [
+    "screen_shake"
+   ],
+   "characters": [
+    {
+     "id": "tindera",
+     "position": "left",
+     "action": "run_right",
+     "emotion": "angry",
+     "holding": "long_list"
+    },
+    {
+     "id": "ate",
+     "position": "far_right",
+     "action": "hide_run_right",
+     "emotion": "scared",
+     "holding": "bag"
+    },
+    {
+     "id": "bata",
+     "position": "front_right",
+     "action": "hide_run_right",
+     "emotion": "scared"
+    },
+    {
+     "id": "kuya",
+     "position": "back_right",
+     "action": "hide_run_left",
+     "emotion": "scared"
+    },
+    {
+     "id": "mang_ben",
+     "position": "back_center",
+     "action": "hide_run_left",
+     "emotion": "worried",
+     "holding": "pan"
+    },
+    {
+     "id": "kapitbahay",
+     "position": "far_left",
+     "action": "hide_run_right",
+     "emotion": "scared"
+    }
+   ],
+   "props": [
+    {
+     "name": "rolling_fruit",
+     "position": "center"
+    }
+   ],
+   "camera": {
+    "shot": "full",
+    "move": "handheld",
+    "focus": "tindera",
+    "intensity": 1.5
+   },
+   "cuts": [
+    {
+     "at": 0.95,
+     "shot": "medium",
+     "move": "whip_pan",
+     "focus": "bata",
+     "intensity": 1
+    }
+   ],
+   "lines": [
+    {
+     "text": "Sa loob ng isang oras…",
+     "pause_after": 0.3
+    }
+   ],
+   "sfx": [
+    {
+     "name": "crowd",
+     "at": 0,
+     "volume": 0.8
+    },
+    {
+     "name": "impact",
+     "at": 0.1,
+     "volume": 0.3
+    },
+    {
+     "name": "whoosh",
+     "at": 0.88,
+     "volume": 0.6
+    }
+   ]
+  },
+  {
+   "id": "s5b",
+   "set": "barangay_street",
+   "lighting": "day",
+   "effects": [
+    "speed_lines"
+   ],
+   "characters": [
+    {
+     "id": "pako",
+     "position": "center",
+     "action": "sprint_right",
+     "emotion": "scared",
+     "forehead": {
+      "text": "P50",
+      "at": 0
+     }
+    },
+    {
+     "id": "ate",
+     "position": "back_right",
+     "action": "hide_run_left",
+     "emotion": "scared",
+     "holding": "bag"
+    },
+    {
+     "id": "mang_ben",
+     "position": "back_left",
+     "action": "hide_run_right",
+     "emotion": "worried",
+     "holding": "pan"
+    }
+   ],
+   "camera": {
+    "shot": "full",
+    "move": "handheld",
+    "focus": "pako",
+    "intensity": 1.2
+   },
+   "lines": [
+    {
+     "text": "nagkagulo ang buong barangay.",
+     "pause_after": 0.05
+    }
+   ],
+   "sfx": [
+    {
+     "name": "crowd",
+     "at": 0,
+     "volume": 0.6
+    },
+    {
+     "name": "whoosh",
+     "at": 0,
+     "volume": 0.6
+    },
+    {
+     "name": "footsteps",
+     "at": 0,
+     "volume": 0.5
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "set": "filipino_kitchen",
+   "lighting": "golden_hour",
+   "start_delay": 0.15,
+   "music": "playful",
+   "music_stop": 1.35,
+   "characters": [
+    {
+     "id": "lola",
+     "position": "left",
+     "action": "cook",
+     "emotion": "happy",
+     "holding": "ladle",
+     "forehead": {
+      "text": "WALANG UTANG",
+      "at": 0.35
+     }
+    },
+    {
+     "id": "pako",
+     "position": "right",
+     "action": "walk_in_right",
+     "facing": "left",
+     "emotion": "neutral"
+    }
+   ],
+   "props": [
+    {
+     "name": "stove",
+     "position": "left"
+    }
+   ],
+   "camera": {
+    "shot": "two_shot",
+    "move": "push_in",
+    "focus": "group",
+    "intensity": 0.8
+   },
+   "lines": [
+    {
+     "text": "Pero may isang utang…",
+     "pause_after": 0.65
+    }
+   ],
+   "sfx": [
+    {
+     "name": "ding",
+     "at": 0.35,
+     "volume": 0.6
+    },
+    {
+     "name": "sizzle",
+     "at": 0,
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "s6b",
+   "set": "filipino_kitchen",
+   "lighting": "golden_hour",
+   "music": "soft_piano",
+   "characters": [
+    {
+     "id": "pako",
+     "position": "hug_right",
+     "action": "tearful_hug",
+     "facing": "left",
+     "forehead": {
+      "text": "UTANG NA LOOB: HINDI MABILANG",
+      "at": 0.3,
+      "style": "fade"
+     }
+    },
+    {
+     "id": "lola",
+     "position": "hug_left",
+     "action": "hug_pat",
+     "facing": "right",
+     "emotion": "content",
+     "forehead": {
+      "text": "WALANG UTANG",
+      "at": 0
+     }
+    }
+   ],
+   "camera": {
+    "shot": "close_up",
+    "move": "push_in",
+    "focus": "pako",
+    "intensity": 0.5
+   },
+   "cuts": [
+    {
+     "at": 1.65,
+     "shot": "medium",
+     "move": "orbit_left",
+     "focus": "group",
+     "intensity": 0.9
+    }
+   ],
+   "lines": [
+    {
+     "text": "na hindi kayang bayaran ng pera.",
+     "pause_after": 0.1
+    }
+   ],
+   "sfx": [
+    {
+     "name": "ding",
+     "at": 0.35,
+     "volume": 0.5
+    }
+   ],
+   "min_duration": 3.58
+  },
+  {
+   "id": "s7",
+   "set": "filipino_kitchen",
+   "lighting": "golden_hour",
+   "characters": [
+    {
+     "id": "pako",
+     "position": "hug_right",
+     "action": "hug_then_point",
+     "facing": "left",
+     "emotion": "playful",
+     "forehead": {
+      "text": "UTANG NA LOOB: HINDI MABILANG",
+      "at": 0
+     }
+    },
+    {
+     "id": "lola",
+     "position": "hug_left",
+     "action": "hug",
+     "facing": "right",
+     "emotion": "happy",
+     "forehead": {
+      "text": "WALANG UTANG",
+      "at": 0
+     }
+    }
+   ],
+   "camera": {
+    "shot": "close_up",
+    "move": "rush_in",
+    "focus": "pako",
+    "intensity": 0.35
+   },
+   "on_screen_text": "IKAW, ANO ANG NASA NOO MO? A o B? 👇",
+   "text_at": 0.4,
+   "bubbles": [
+    {
+     "text": "A) ZERO - MALINIS AKO 😇",
+     "side": "left",
+     "at": 0.8
+    },
+    {
+     "text": "B) HUWAG NA NATING PAG-USAPAN 😅",
+     "side": "right",
+     "at": 1.15
+    }
+   ],
+   "lines": [
+    {
+     "text": "Ikaw… A o B?",
+     "say": "Ikaw… Ey o Bii?",
+     "pause_after": 0.1
+    },
+    {
+     "text": "I-comment mo… at i-tag ang may utang sa'yo!",
+     "pause_after": 0.45
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": 0.05,
+     "volume": 0.5
+    },
+    {
+     "name": "pop",
+     "at": 0.8,
+     "volume": 0.9
+    },
+    {
+     "name": "pop",
+     "at": 1.15,
+     "volume": 0.9
+    }
+   ],
+   "transition": "fade_out"
+  }
+ ]
+}

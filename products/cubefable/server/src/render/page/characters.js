@@ -21,12 +21,22 @@ const TOY = {
   broad: { s: 1, w: 1.36, leg: 0.5, torso: 0.66, head: 0.92 },
 };
 /** How far a running figure has gone sideways. The camera uses it to keep up. */
-export const travel = (action, t, dur) => (/run_(left|right)$/.test(action) ? (action.endsWith('left') ? -1 : 1) * (t - dur / 2) * 2.5 : 0);
+export const travel = (action, t, dur, label = 0, camera = false) => {
+  if (action === 'show_off') { const stop = Math.max(0.4, label - 0.6), go = label + 1.4; return t < stop ? -2.1 * (1 - t / stop) : t > go && !camera ? 7 * (t - go) ** 1.4 : 0; }
+  if (action === 'tearful_hug') { const run = label + 1.5; return 0.75 * (1 - ease((t - run) / 0.28)) + (camera ? 0 : 0.1 * Math.sin(Math.PI * clamp((t - run + 0.3) / 0.3))); }
+  const m = /(run|sprint)_(left|right)$/.exec(action); return m ? (m[2] === 'left' ? -1 : 1) * (t - dur / 2) * (m[1] === 'sprint' ? 4 : 2.5) : 0;
+};
+/** Acted-out moments change the face along the way. t runs from scene start, L is when the forehead words arrive. */
+const acted = (action, t, L, e) => ({
+  yawn_shock: () => (t < L - 0.38 ? 'yawn' : t < L ? 'sleepy' : 'surprised'), show_off: () => (t < L ? 'smug' : 'scared'),
+  wave_then_shy: () => (t < L + 0.15 ? 'happy' : t < L + 0.95 ? 'embarrassed' : 'whistle'), tearful_hug: () => (t < L ? 'neutral' : t < L + 1.75 ? 'trembling' : 'touched'),
+}[action]?.() ?? e);
 const FACES = { // brow lift, brow tilt (+ = worried), eye openness, pupil scale, mouth curve, resting gape
   neutral: [0, 0, 1, 1, 0.12, 0], happy: [0.15, 0.1, 0.95, 1.1, 0.9, 0.1], excited: [0.5, 0.1, 1.18, 1.2, 1, 0.4],
   sad: [0.1, 0.75, 0.75, 1.05, -0.7, 0], worried: [0.3, 0.6, 1.02, 0.9, -0.35, 0], scared: [0.7, 0.6, 1.3, 0.55, -0.5, 0.35],
   surprised: [0.9, 0, 1.32, 0.8, 0, 0.6], angry: [-0.5, -0.8, 0.78, 0.85, -0.6, 0], smug: [0.1, -0.25, 0.62, 1, 0.6, 0],
   sleepy: [-0.1, 0.25, 0.32, 1, 0, 0], determined: [-0.35, -0.5, 0.85, 0.95, 0.05, 0],
+  yawn: [0.5, 0.3, 0.15, 1, 0, 0.95], whistle: [0.5, 0.1, 0.8, 1, 0, 0], unimpressed: [-0.35, -0.12, 0.95, 1, -0.3, 0], trembling: [0.35, 0.85, 1.05, 1.1, -0.5, 0], content: [0.25, 0.25, 0.3, 1, 0.9, 0],
   playful: [0.05, -0.1, 0.95, 1, 0.95, 0], embarrassed: [0.35, 0.6, 0.72, 1, -0.3, 0], touched: [0.3, 0.45, 0.3, 1, 0.85, 0],
 };
 
@@ -45,6 +55,7 @@ export function buildCharacter(spec, look) {
   box(torso, [tw, torsoH * 0.62, td], [0, torsoH * 0.66, 0], top, { r: 0.09, seg: 3, ...so, material: wear.body });
   box(torso, [tw * 0.9, torsoH * 0.5, td * 0.94], [0, torsoH * 0.25, 0], spec.outfit === 'overalls' ? bottom : top, { r: 0.07, seg: 2, ...so, material: spec.outfit === 'overalls' ? undefined : wear.body });
   const fz = td / 2;
+  if (spec.outfit === 'apron') { box(torso, [tw * 0.66, torsoH * 0.5, 0.03], [0, torsoH * 0.62, fz + 0.012], bottom, { r: 0.02 }); box(torso, [tw * 0.96, torsoH * 0.62, 0.05], [0, torsoH * 0.04, fz + 0.035], bottom, { r: 0.03 }); box(torso, [tw * 0.4, 0.15, 0.03], [0, torsoH * 0.12, fz + 0.065], shade(bottom, -0.16), { r: 0.02 }); box(torso, [tw * 1.03, 0.06, td * 1.06], [0, torsoH * 0.34, 0], shade(bottom, -0.2), { r: 0.02 }); for (const s of [-1, 1]) box(torso, [0.06, torsoH * 0.3, 0.03], [s * tw * 0.27, torsoH * 0.9, fz + 0.012], bottom, { r: 0.01 }); }
   if (toy && spec.outfit === 'dress') box(torso, [tw * 1.5, 0.24, td * 1.7], [0, -0.26, 0], bottom, { r: 0.05 });
   if (!shadeKind) {
     if (spec.outfit === 'hoodie') { box(torso, [tw * 0.55, 0.16, 0.06], [0, 0.2, fz], shade(top, -0.18), { r: 0.03 }); box(torso, [tw * 0.98, 0.14, td * 1.08], [0, torsoH * 0.97, -0.02], shade(top, -0.12), { r: 0.06, seg: 2 }); if (!bold || !spec.emblem || spec.emblem === 'none') { box(torso, [0.025, 0.2, 0.02], [0.07, torsoH * 0.72, fz + 0.01], acc, { r: 0.01 }); box(torso, [0.025, 0.16, 0.02], [-0.07, torsoH * 0.74, fz + 0.01], acc, { r: 0.01 }); } }
@@ -64,7 +75,7 @@ export function buildCharacter(spec, look) {
   }
   const legs = [-1, 1].map((s) => {
     const p = group(body, s * tw * 0.25, leg, 0);
-    box(p, [tw * (bold ? 0.46 : 0.4), leg * 0.84, bold ? 0.38 : 0.3], [0, -leg * 0.4, 0], spec.outfit === 'dress' ? skin : bottom, { r: 0.05, seg: 2, ...so });
+    box(p, [tw * (bold ? 0.46 : 0.4), leg * 0.84, bold ? 0.38 : 0.3], [0, -leg * 0.4, 0], spec.outfit === 'dress' ? skin : spec.outfit === 'apron' ? shade(top, -0.45) : bottom, { r: 0.05, seg: 2, ...so });
     if (spec.outfit === 'jersey') box(p, [tw * 0.44, leg * 0.42, 0.36], [0, -leg * 0.66, 0], skin, { r: 0.05, seg: 2 });
     if (spec.outfit === 'jersey') box(p, [tw * 0.5, leg * 0.52, 0.42], [0, -leg * 0.2, 0], bottom, { r: 0.05, seg: 2 });
     if (bold && !shadeKind) box(p, [tw * 0.5, 0.05, 0.54], [0, -leg + 0.025, 0.06], '#f4f1ea', { r: 0.02 });
@@ -101,6 +112,7 @@ export function buildCharacter(spec, look) {
     case 'ponytail': cap(); back(0.45); box(head, [0.2, 0.16, 0.2], [0, hh * 0.32, -hd / 2 - 0.13], acc, { r: 0.05 }); box(head, [0.26, 0.72, 0.22], [0, -0.06, -hd / 2 - 0.26], H, { r: 0.09, seg: 2, rot: [0.25, 0, 0] }); box(head, [hw * 0.8, 0.14, 0.12], [0.06, hh * 0.41, hd / 2], H, { ...hr, rot: [0, 0, -0.1] }); break;
     case 'helmet': box(head, [hw * 1.2, hh * 0.5, hd * 1.2], [0, hh * 0.47, -0.03], acc, { r: 0.2, seg: 4 }); box(head, [hw * 1.16, hh * 0.7, hd * 0.7], [0, hh * 0.15, -hd * 0.27], acc, { r: 0.12, seg: 3 }); box(head, [hw * 1.22, 0.1, hd * 1.22], [0, hh * 0.27, -0.03], shade(acc, -0.35), { r: 0.04 }); box(head, [hw * 1.0, 0.13, 0.1], [0, hh * 0.44, hd * 0.58], '#20242e', { r: 0.03 }); box(head, [0.2, 0.1, hd * 1.0], [0, hh * 0.72, -0.03], '#ffffff', { r: 0.06, seg: 2 }); break;
     case 'slick': cap(0.2); back(0.6); for (let i = 0; i < 6; i++) box(head, [hw * 0.175, 0.13, hd * 1.06], [(i - 2.5) * hw * 0.17, hh / 2 + 0.07 - Math.abs(i - 2.5) * 0.014, -0.03], i % 2 ? H : shade(H, 0.14), { r: 0.06, seg: 3, rough: 0.25, rot: [0.09, 0, 0] }); for (const s of [-1, 1]) box(head, [0.06, 0.28, hd * 0.55], [s * hw * 0.51, hh * 0.24, -0.1], H, { r: 0.02 }); break;
+    case 'bandana': back(0.5); box(head, [hw * 1.08, 0.3, hd * 1.08], [0, hh / 2 - 0.03, -0.01], acc, { r: 0.12, seg: 3 }); box(head, [hw * 1.1, 0.07, hd * 1.1], [0, hh / 2 - 0.16, -0.01], shade(acc, -0.2), { r: 0.03 }); for (let i = 0; i < 8; i++) box(head, [0.07, 0.07, 0.02], [(i % 4 - 1.5) * hw * 0.24 + (i > 3 ? 0.06 : 0), hh / 2 - 0.07 + (i > 3 ? 0.11 : 0), hd * 0.545 - (i > 3 ? 0.05 : 0)], '#ffffff', { r: 0.03, cast: false }); for (const s of [-1, 1]) box(head, [0.2, 0.12, 0.07], [hw * 0.45 + s * 0.02, hh * 0.3 + s * 0.09, -hd * 0.56], acc, { r: 0.03, rot: [0, 0, s * 0.5] }); break;
     case 'cap': box(head, [hw * 1.08, 0.26, hd * 1.08], [0, hh / 2 - 0.01, 0], acc, { r: 0.1, seg: 3 }); box(head, [hw * 0.8, 0.06, 0.34], [0, hh / 2 - 0.1, hd / 2 + 0.17], shade(acc, -0.15), { r: 0.03 }); back(0.5); break;
     case 'beanie': box(head, [hw * 1.08, 0.3, hd * 1.08], [0, hh / 2 + 0.02, 0], acc, { r: 0.13, seg: 3 }); box(head, [hw * 1.12, 0.12, hd * 1.12], [0, hh / 2 - 0.12, 0], shade(acc, -0.2), { r: 0.05 }); box(head, [0.2, 0.18, 0.2], [0, hh / 2 + 0.24, 0], '#f4f1ea', { r: 0.08, seg: 2 }); back(0.55); break;
     case 'hood': box(head, [hw * 1.16, 0.2, hd * 1.14], [0, hh / 2 + 0.01, -0.03], top, { r: 0.09, seg: 2 }); box(head, [hw * 1.14, hh * 0.98, 0.2], [0, 0, -hd / 2], top, { r: 0.08 }); for (const s of [-1, 1]) box(head, [0.14, hh * 0.98, hd * 0.95], [s * (hw / 2 + 0.03), 0, -0.05], top, { r: 0.06 }); break;
@@ -116,9 +128,9 @@ export function buildCharacter(spec, look) {
     box(head, [hw * 0.42, hh * 0.25, 0.12], [0, -hh * 0.2, hd / 2], shade(skin, 0.5), { r: 0.06, seg: 2 }); 
   }
   const fy = toy ? -0.1 * hh : 0; // toys have a tall forehead, so the face sits lower
-  const A = new Set(spec.accessories);
+  const A = new Set(spec.accessories); let shades = null;
   if (A.has('round_glasses')) { for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.02, 10, 32), new THREE.MeshStandardMaterial({ color: '#7a5230', roughness: 0.4 })); m.position.set(s * hw * 0.195, 0.03 + fy, hd / 2 + 0.05); head.add(m); box(head, [0.03, 0.035, hd * 0.5], [s * (hw / 2 + 0.005), 0.06 + fy, hd * 0.25], '#7a5230', { r: 0.01 }); } box(head, [0.07, 0.03, 0.04], [0, 0.05 + fy, hd / 2 + 0.05], '#7a5230', { r: 0.01 }); }
-  if (A.has('sunglasses')) { for (const s of [-1, 1]) { box(head, [hw * 0.37, 0.25, 0.07], [s * hw * 0.205, 0.02 + fy, hd / 2 + 0.045], '#15151c', { r: 0.07, seg: 3, rough: 0.15 }); box(head, [hw * 0.1, 0.035, 0.01], [s * hw * 0.205 - 0.06, 0.08 + fy, hd / 2 + 0.083], '#9fb4d8', { glow: 0.5, r: 0.01, rot: [0, 0, 0.5] }); box(head, [0.035, 0.05, hd * 0.6], [s * (hw / 2 + 0.01), 0.06 + fy, hd * 0.2], '#15151c', { r: 0.01 }); } box(head, [0.1, 0.05, 0.05], [0, 0.07 + fy, hd / 2 + 0.05], '#15151c', { r: 0.02 }); }
+  if (A.has('sunglasses')) { shades = group(head); for (const s of [-1, 1]) { box(shades, [hw * 0.37, 0.25, 0.07], [s * hw * 0.205, 0.02 + fy, hd / 2 + 0.045], '#15151c', { r: 0.07, seg: 3, rough: 0.15 }); box(shades, [hw * 0.1, 0.035, 0.01], [s * hw * 0.205 - 0.06, 0.08 + fy, hd / 2 + 0.083], '#9fb4d8', { glow: 0.5, r: 0.01, rot: [0, 0, 0.5] }); box(shades, [0.035, 0.05, hd * 0.6], [s * (hw / 2 + 0.01), 0.06 + fy, hd * 0.2], '#15151c', { r: 0.01 }); } box(shades, [0.1, 0.05, 0.05], [0, 0.07 + fy, hd / 2 + 0.05], '#15151c', { r: 0.02 }); }
   if (A.has('glasses')) { for (const s of [-1, 1]) { const g = group(head, s * hw * 0.225, 0.02, hd / 2 + 0.05); for (const [w, h, x, y] of [[0.34, 0.035, 0, 0.16], [0.34, 0.035, 0, -0.16], [0.035, 0.34, 0.16, 0], [0.035, 0.34, -0.16, 0]]) box(g, [w, h, 0.04], [x, y, 0], '#1d1d24', { r: 0.012, cast: false }); box(head, [0.03, 0.04, hd * 0.6], [s * (hw / 2 + 0.01), 0.1, hd * 0.2], '#1d1d24', { r: 0.01 }); } box(head, [0.1, 0.035, 0.04], [0, 0.05, hd / 2 + 0.05], '#1d1d24', { r: 0.01 }); }
   if (A.has('headphones')) { box(head, [hw * 1.16, 0.09, 0.14], [0, hh / 2 + 0.07, 0], '#24242c', { r: 0.04 }); for (const s of [-1, 1]) { box(head, [0.08, hh * 0.6, 0.12], [s * (hw / 2 + 0.06), 0.2, 0], '#24242c', { r: 0.03 }); box(head, [0.15, 0.32, 0.3], [s * (hw / 2 + 0.07), -0.04, 0], acc, { r: 0.06, seg: 2 }); } }
   if (A.has('crown')) { box(head, [hw * 0.66, 0.1, hd * 0.66], [0, hh / 2 + 0.13, 0], '#ffc93c', { metal: 0.4, rough: 0.3 }); for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.283; box(head, [0.1, 0.17, 0.1], [Math.cos(a) * hw * 0.29, hh / 2 + 0.24, Math.sin(a) * hd * 0.29], '#ffc93c', { metal: 0.4, rough: 0.3 }); } }
@@ -140,11 +152,11 @@ export function buildCharacter(spec, look) {
   let tag = null, lid = null, finger = null;
   let lastFace = '';
 
-  function drawFace(emotion, t, mouth) {
+  function drawFace(emotion, t, mouth, popAt = -1, action0 = '') {
     const [lift, tilt, open0, pup, curve, gape] = FACES[emotion];
     const p = (t + (spec.id.length * 0.7)) % 3.4, blink = p < 0.15 && emotion !== 'scared' ? Math.abs(p - 0.075) / 0.075 : 1;
     const open = open0 * blink, m = clamp(Math.max(gape, mouth)), lookX = wob(t * 0.5, spec.id.length) * 7;
-    const key = [emotion, open.toFixed(2), m.toFixed(2), lookX.toFixed(0)].join();
+    const key = [popAt >= 0 && popAt < 1 ? popAt.toFixed(2) : '', ['trembling', 'touched', 'playful', 'embarrassed', 'scared', 'whistle'].includes(emotion) ? t.toFixed(2) : '', emotion, open.toFixed(2), m.toFixed(2), lookX.toFixed(0)].join();
     if (key === lastFace) return; lastFace = key;
     g.clearRect(0, 0, 512, 512); g.lineCap = 'round'; g.lineJoin = 'round';
     if (shadeKind) { g.fillStyle = emotion === 'angry' ? '#ff4a3a' : '#f4f6ff'; g.shadowColor = g.fillStyle; g.shadowBlur = 40; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(256 + s * 96, 220, 34, 36 * clamp(open, 0.15, 1.2), 0, 0, 7); g.fill(); } if (m > 0.1 || emotion === 'smug' || emotion === 'happy') { g.lineWidth = 12; g.strokeStyle = g.fillStyle; g.beginPath(); g.moveTo(130, 340); for (let i = 1; i <= 8; i++) g.lineTo(130 + i * 31.5, 340 + (i % 2 ? 1 : -1) * (12 + m * 26) + Math.sin((i / 8) * Math.PI) * 30); g.stroke(); } g.shadowBlur = 0; tex.needsUpdate = true; return; }
@@ -155,7 +167,7 @@ export function buildCharacter(spec, look) {
       for (let i = 0; i < 7; i++) { const h = m > 0.05 ? 12 + 70 * m * Math.abs(Math.sin(t * 19 + i * 1.9)) : 10; const y = 352 - Math.sin((i / 6) * Math.PI) * -22 * curve; g.fillRect(256 - 98 + i * 30, y - h / 2, 16, h); }
       g.shadowBlur = 0; tex.needsUpdate = true; return;
     }
-    if (bold) { boldFace(g, spec, { emotion, lift, tilt, open, m, curve, lookX, t, size: toy ? 1.34 : 1 }); tex.needsUpdate = true; return; }
+    if (bold) { boldFace(g, spec, { emotion, lift, tilt, open, m, curve, lookX, t, sweat: action0 === 'wave_then_shy' || emotion === 'scared', size: (toy ? 1.34 : 1) * (popAt >= 0 ? 1 + Math.exp(-popAt * 5) * 0.32 : 1) }); tex.needsUpdate = true; return; }
     const ex = 118, ey = 232, ink = '#2a1d1a';
     for (const s of [-1, 1]) {
       g.fillStyle = 'rgba(255,90,90,.20)'; g.beginPath(); g.ellipse(256 + s * 178, 330, 44, 26, 0, 0, 7); g.fill();
@@ -189,14 +201,15 @@ export function buildCharacter(spec, look) {
   const headY = (leg + torsoH + (hh / 2) * hs) * B.s;
   const facing = { camera: 0, left: -0.95, right: 0.95, away: Math.PI }[spec.facing ?? 'camera'];
 
-  function update({ action, emotion, t, dur, mouth = 0, x = 0, z = 0, face = 'camera', lookAt = null, speaking = false, phase = 0, label = 0 }) {
+  function update({ action, emotion, t, dur, mouth = 0, x = 0, z = 0, face = 'camera', lookAt = null, speaking = false, phase = 0, label = 0, arrive = 'pop' }) {
+    emotion = acted(action, t, label, emotion); if (!toy && emotion === 'trembling') emotion = 'sad'; let sq = 1; const L = label, spring = (at, amp = 0.16, sp = 20, dec = 7) => (t < at ? 0 : Math.exp(-(t - at) * dec) * Math.sin((t - at) * sp) * amp);
     const base = { camera: 0, left: -0.95, right: 0.95, away: Math.PI }[face] ?? facing;
     const P = { aL: 0.04, aR: 0.04, zL: 0.08, zR: 0.08, eL: 0.12, eR: 0.12, lL: 0, lR: 0, hx: 0, hy: 0, hz: 0, tx: 0, tz: 0, y: 0, dx: 0, dz: 0, ry: base, fall: 0 };
-    const T = t + phase, breathe = Math.sin(T * 2.1) * 0.012; P.y = 0; P.hz = wob(T * 0.55, phase) * 0.03; P.aL += breathe; P.aR -= breathe;
+    const T = t + phase, breathe = Math.sin(T * 2.1) * (toy ? 0.022 : 0.012); P.y = 0; P.hz = wob(T * (toy ? 0.8 : 0.55), phase) * (toy ? 0.075 : 0.03); if (toy) { P.hx = Math.sin(T * 1.3) * 0.03; sq += Math.sin(T * 2.6) * 0.008; } P.aL += breathe; P.aR -= breathe;
     const walk = (sp, amp = 0.62) => { const s = Math.sin(T * sp); P.lL = s * amp; P.lR = -s * amp; P.aL = -s * amp * 0.9; P.aR = s * amp * 0.9; P.eL = P.eR = 0.45; P.y = Math.abs(Math.cos(T * sp)) * 0.05; P.tz = s * 0.03; };
     if (speaking) { const s = Math.sin(T * 5.1), q = Math.sin(T * 3.3 + 1); P.hx = mouth * 0.07; P.hz += s * 0.03; P.aR = 0.45 + q * 0.25; P.eR = 1.25 + s * 0.3; P.aL = 0.25 - q * 0.18; P.eL = 0.9 - s * 0.25; }
-    const rest = api.item && !['run_left', 'run_right', 'offer', 'hold_up', 'wave', 'point', 'think', 'reach'].includes(action); // carry it in front of the chest
-    const arrive = Math.min(dur * 0.55, 1.7), a = clamp(t / arrive);
+    const rest = api.item && !['cook', 'run_left', 'run_right', 'hide_run_left', 'hide_run_right', 'offer', 'hold_up', 'wave', 'point', 'think', 'reach'].includes(action); // carry it in front of the chest
+    const reach = Math.min(dur * 0.55, 1.7), a = clamp(t / reach);
     switch (action) {
       case 'walk_in_left': case 'walk_in_right': { const s = action === 'walk_in_left' ? -1 : 1; if (a < 1) { walk(9); P.dx = s * 3.1 * (1 - easeOut(a) * 0.3 - a * 0.7); P.ry = lerp(-s * 1.35, base, ease((a - 0.75) * 4)); } break; }
       case 'walk_away': walk(7.5); P.dz = -t * 0.75; P.ry = Math.PI; break;
@@ -221,10 +234,16 @@ export function buildCharacter(spec, look) {
       case 'creep': { const s = Math.sin(T * 1.6); P.aL = P.aR = 1.15 + s * 0.08; P.eL = P.eR = 0.55; P.tx = 0.14; P.hz = s * 0.14; P.dz = Math.min(t * 0.22, 1.1); P.lL = Math.sin(T * 2.2) * 0.2; P.lR = -P.lL; break; }
       case 'offer': { const k = ease(t / 0.7); P.aR = 0.45 + 0.75 * k; P.eR = 0.9 - 0.65 * k; P.tx = 0.08 * k; break; }
       case 'look_down': P.hx = 0.3 * ease(t / 0.5); break;
-      case 'run_left': case 'run_right': case 'hide_run_left': case 'hide_run_right': { walk(13, 0.95); P.dx = travel(action, t, dur); P.ry = action.endsWith('left') ? -0.85 : 0.85; P.tx = 0.16; P.y *= 1.7; P.eL = P.eR = 1.4; if (api.item) { P.aR = 2.35 + Math.sin(T * 11) * 0.3; P.eR = 0.3; } if (action.startsWith('hide')) { P.aL = P.aR = 2.15; P.eL = P.eR = 1.25; P.zL = P.zR = -0.42; } break; }
+      case 'run_left': case 'run_right': case 'hide_run_left': case 'hide_run_right': { walk(13, 0.95); P.dx = travel(action, t, dur); P.ry = action.endsWith('left') ? -0.85 : 0.85; P.tx = 0.16; P.y *= 1.7; P.eL = P.eR = 1.4; if (api.item && !action.startsWith('hide')) { P.aR = 2.35 + Math.sin(T * 11) * 0.3; P.eR = 0.3; } const s0 = Math.sin(T * 13); if (action.startsWith('hide')) { P.aL = P.aR = 2.15; P.eL = P.eR = 1.25; P.zL = P.zR = -0.42; if (api.item) { P.aL = s0 * 0.8; P.eL = 1.3; P.zL = 0.1; P.aR = 1.95; P.eR = 1.0; P.zR = -0.45; } } break; }
       case 'look_away': { const k = ease((t - dur * 0.42) / 0.3), s = base <= 0 ? 1 : -1; P.hy = s * 1.25 * k; P.hx = 0.1 * k; P.hz = s * 0.1 * k; P.aR = 0.25 * k; P.zR = 0.3 * k; P.eR = 0.5 * k; P.tz = s * 0.05 * k; break; }
+      case 'yawn_shock': { const w = L - 0.38, y = Math.sin(clamp(t / w) * Math.PI) ** 0.7, c = clamp((t - w) / 0.38), j = clamp((t - L) / 0.4); if (t < w) { P.zL = 0.1 + 2.5 * y; P.zR = 0.1 + 2.2 * y; P.eL = 1.3 * y; P.eR = 1.1 * y; P.hx = -0.25 * y; P.tz = 0.07 * Math.sin(t * 2.4); sq += 0.06 * y; } else if (t < L) { sq -= 0.13 * ease(c); P.hx = 0.1 * c; } else { P.y = 0.34 * Math.sin(j * Math.PI); P.dz = -0.3 * easeOut(j); P.zL = P.zR = 0.25 + 1.25 * Math.exp(-(t - L) * 1.1); P.eL = P.eR = 0.5; sq += j < 1 ? 0.15 * Math.sin(j * Math.PI) : -spring(L + 0.4, 0.13); P.dx += Math.sin(t * 36) * 0.008; } break; }
+      case 'show_off': { const stop = Math.max(0.4, L - 0.6), go = L + 1.4, slap = L + 1.05; P.dx = travel(action, t, dur, L); if (t < stop) { walk(8.5, 0.55); P.ry = 0.7; P.tx = -0.13; P.tz = Math.sin(T * 8.5) * 0.09; P.hx = -0.1; P.zL = 0.3; P.y *= 1.8; sq += Math.cos(T * 17) * 0.035; } else if (t < L) { const f = ease((t - stop) / 0.3), d = ease((t - stop - 0.34) / 0.22); P.ry = lerp(0.7, 0, f); P.aL = 2.35 * f * (1 - d); P.eL = 1.35 * f * (1 - d); P.zL = -0.25 * f; P.hz = 0.14; P.tx = -0.08; } else if (t < go) { const k = ease((t - L - 0.8) / 0.25); P.hy = Math.sin((t - L) * 13) * 0.42 * (1 - k); P.y = Math.abs(Math.sin(clamp((t - L) / 0.26) * Math.PI)) * 0.16; P.aL = 2.5 * k; P.eL = 0.95 * k; P.zL = -0.3 * k; P.hx = 0.14 * k; sq += spring(L, 0.14) - (t > slap ? Math.exp(-(t - slap) * 9) * 0.15 : 0); } else { walk(21, 0.6); P.ry = 1.2; P.tx = 0.24; P.hx = 0.1; P.aL = 2.5; P.eL = 0.95; P.zL = -0.3; sq += Math.sin(T * 42) * 0.03; } break; }
+      case 'wave_then_shy': { const s = base <= 0 ? 1 : -1; if (t < L + 0.15) { P.zR = 2.45 + Math.sin(T * 13) * 0.25; P.eR = 0.3 + Math.sin(T * 13) * 0.3; P.aR = 0.15; P.y = Math.abs(Math.sin(T * 6.5)) * 0.07; sq += Math.sin(T * 13) * 0.03; } else { const k = ease((t - L - 0.75) / 0.3); sq += spring(L + 0.15, -0.12); P.hy = s * 1.15 * k; P.hx = -0.13 * k; P.hz = s * 0.09 * k + Math.sin(T * 5) * 0.05 * k; P.aL = P.aR = -0.35 * k; P.zL = P.zR = 0.16; P.y = Math.abs(Math.sin(T * 5)) * 0.025 * k; } break; }
+      case 'sprint_left': case 'sprint_right': { walk(19, 1.05); P.dx = travel(action, t, dur); P.ry = action.endsWith('left') ? -0.95 : 0.95; P.tx = 0.3; P.hx = -0.1; P.y *= 2.6; P.eL = P.eR = 1.5; sq += Math.cos(T * 38) * 0.05; break; }
+      case 'tearful_hug': { const s = base <= 0 ? -1 : 1, run = L + 1.5, hit = run + 0.28, k = ease((t - run) / 0.28); P.dx = -s * travel(action, t, dur, L) + s * 0.1 * k; P.ry = lerp(base * 0.25, base, ease((t - run + 0.35) / 0.2)); if (t < run) { const c = Math.max(0, (t - run + 0.3) / 0.3); P.hx = 0.09 + Math.sin(t * 27) * 0.012 * (t > L ? 1 : 0); P.aL = P.aR = 0.25; P.eL = P.eR = 0.8; P.zL = P.zR = -0.12; P.tx = -0.16 * ease(c); sq -= 0.09 * ease(c); P.y = 0; } else if (t < hit) { walk(20, 0.9); P.ry = base; P.tx = 0.25; P.aL = P.aR = 1.2; P.zL = P.zR = 0.3; sq += 0.06; } else { P.aL = P.aR = 0.82; P.eL = P.eR = 0.42; P.zL = P.zR = -0.24; P.hy = -s * 0.78 * ease((t - hit) / 0.3); P.hz = -s * 0.17 + Math.sin(T * 1.8) * 0.03; sq -= Math.exp(-(t - hit) * 6) * Math.cos((t - hit) * 18) * 0.14; } break; }
+      case 'hug_pat': { const s = base <= 0 ? -1 : 1, k = ease(t / 0.45), pat = Math.sin(t * 7.5) * 0.14, far = s > 0; P.hy = -s * 0.78 * k; P.hz = s * 0.1 + Math.sin(T * 1.8) * 0.03; P.dx = s * 0.08 * k; const near = 0.5 * k, up = (1.95 + pat) * k; P.aL = far ? near : up; P.aR = far ? up : near; P.eL = far ? 0.42 * k : 0.25 * k; P.eR = far ? 0.25 * k : 0.42 * k; P.zL = P.zR = -0.2 * k; break; }
       case 'hug': { const k = ease(t / 0.55), s = base <= 0 ? -1 : 1, q = Math.sin(T * 1.8) * 0.03; P.aL = P.aR = (spec.build === 'kid' ? 0.82 : 0.5) * k; P.eL = P.eR = 0.42 * k; P.zL = P.zR = -0.24 * k; P.hy = -s * 0.78 * k; P.hz = -s * 0.15 * k + q; P.tz = q; P.dx = s * 0.1 * k; break; }
-      case 'hug_then_point': { const k = ease(t / 0.3), o = ease((t - 0.95) / 0.45), p = easeOut((t - 1.55) / 0.3), s = base <= 0 ? -1 : 1, tap = p * Math.exp(-((t - 1.55) % 1.9) * 3) * Math.sin(((t - 1.55) % 1.9) * 14) * 0.14; P.ry = base * (1 - o); P.aR = lerp(0.82, 0.12, o) * k; P.eR = lerp(0.42, 0.25, o); P.zR = lerp(-0.24, 0.12, o); P.aL = lerp(0.82, 1.3 + tap, p) * k; P.eL = lerp(0.42, 0.85, p); P.zL = lerp(-0.24, 0.14, p); finger ??= box(arms[0].el, [0.13, 0.34, 0.13], [0.06, -armLen * 0.46 - 0.2, 0.05], skin, { r: 0.05, seg: 3 }); finger.scale.y = Math.max(0.01, p); finger.visible = p > 0.05; P.hy = -s * 0.78 * k * (1 - o); P.hz = -s * 0.15 * k * (1 - o) + o * (0.07 + Math.sin(T * 1.7) * 0.035); P.dx = s * 0.1 * (1 - o); break; }
+      case 'hug_then_point': { const k = ease(t / 0.3), o = ease((t - 0.95) / 0.45), p = easeOut((t - 1.55) / 0.3), s = base <= 0 ? -1 : 1, tap = p * Math.exp(-((t - 1.55) % 1.9) * 3) * Math.sin(((t - 1.55) % 1.9) * 14) * 0.14; P.ry = base * (1 - o); const rest1 = [lerp(0.82, 0.12, o) * k, lerp(0.42, 0.25, o), lerp(-0.24, 0.12, o)], out1 = [lerp(0.82, 1.3 + tap, p) * k, lerp(0.42, 0.85, p), lerp(-0.24, 0.14, p)], [A1, B1] = s > 0 ? [out1, rest1] : [rest1, out1]; [P.aL, P.eL, P.zL] = A1; [P.aR, P.eR, P.zR] = B1; sq += spring(1.0, 0.09) - 0.1 * Math.sin(Math.PI * clamp((t - 0.7) / 0.28)); finger ??= box(arms[s > 0 ? 0 : 1].el, [0.13, 0.34, 0.13], [s * 0.06, -armLen * 0.46 - 0.2, 0.05], skin, { r: 0.05, seg: 3 }); finger.scale.y = Math.max(0.01, p); finger.visible = p > 0.05; P.hy = -s * 0.78 * k * (1 - o); P.hz = -s * 0.15 * k * (1 - o) + o * (0.07 + Math.sin(T * 1.7) * 0.035); P.dx = s * 0.1 * (1 - o); break; }
       case 'cook': { P.aR = 1.15 + Math.sin(T * 4) * 0.1; P.eR = 0.75 + Math.cos(T * 4) * 0.1; P.zR = -0.12 + Math.sin(T * 4) * 0.14; P.aL = 0.75; P.eL = 1.1; P.zL = -0.1; P.hx = 0.05 + Math.sin(T * 2) * 0.02; break; }
       case 'hide_forehead': { const k = ease((t - dur * 0.3) / 0.28); P.aL = 2.5 * k; P.eL = 0.95 * k; P.zL = -0.3 * k; P.hx = 0.16 * k; P.hy = (k < 1 ? Math.sin(T * 9) * 0.3 * (1 - k) : Math.sin(T * 5) * 0.08); break; }
       case 'hold_up': P.aR = 1.75; P.eR = 0.65; P.zR = 0.05; break;
@@ -234,16 +253,20 @@ export function buildCharacter(spec, look) {
     if (lookAt !== null && Math.abs(P.hy) < 0.01) P.hy = clamp(lookAt - P.ry, -0.6, 0.6) * ease(t / 0.4);
     if (rest) { P.aR = (toy ? 0.42 : 0.72) + wob(T, 7) * 0.02; P.eR = 0.95; P.zR = -0.5; }
     if (face === 'away' && action !== 'walk_away') P.dz = -P.dz; // forward means the way the character faces
+    if (toy && /^(hide_)?run_/.test(action)) sq += Math.cos(T * 26) * 0.04;
+    body.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
     root.position.set(x + P.dx, 0, z + P.dz); root.rotation.y = P.ry;
     body.position.y = P.y; body.rotation.x = -P.fall * 1.5; body.position.z = -P.fall * 0.2; if (P.fall) body.position.y = P.fall * 0.22;
     torso.rotation.set(P.tx, 0, P.tz); neck.rotation.set(P.hx - P.tx * 0.5, P.hy, P.hz);
     legs[0].rotation.x = P.lL; legs[1].rotation.x = P.lR;
     for (const [i, aa, zz, ee] of [[0, P.aL, P.zL, P.eL], [1, P.aR, P.zR, P.eR]]) { arms[i].sh.rotation.set(-aa, 0, arms[i].s * zz); arms[i].el.rotation.x = -ee; }
     if (api.item) api.item.quaternion.copy(torso.quaternion).multiply(arms[1].sh.quaternion).multiply(arms[1].el.quaternion).invert(); // things stay upright
-    if (tag) { const q = t - label, k = label <= 0 ? 1 : q < 0 ? 0 : 1 + Math.exp(-q * 9) * Math.sin(q * 24) * 0.5 - Math.exp(-q * 16); tag.visible = k > 0.01; tag.scale.setScalar(Math.max(0.01, k)); tag.material.opacity = 0.93 + Math.sin(t * 5) * 0.07; }
+    if (tag && arrive !== 'pop') { const q = t - label, on = label <= 0 ? 1 : q < 0 ? 0 : arrive === 'fade' ? ease(q / 0.9) : q > 0.2 || Math.floor(q / 0.05) % 2 === 0 ? 1 : 0; tag.visible = on > 0.01; tag.material.opacity = on; tag.scale.setScalar(arrive === 'fade' ? 1 + 0.1 * (1 - on) : 1 + Math.exp(-Math.max(0, q) * 7) * 0.25); }
+    else if (tag) { const q = t - label, k = label <= 0 ? 1 : q < 0 ? 0 : 1 + Math.exp(-q * 9) * Math.sin(q * 24) * 0.5 - Math.exp(-q * 16); tag.visible = k > 0.01; tag.scale.setScalar(Math.max(0.01, k)); tag.material.opacity = 0.93 + Math.sin(t * 5) * 0.07; }
     if (action === 'hide_forehead') { lid ??= hat(); const k = ease((t - dur * 0.3) / 0.28); lid.visible = k > 0; lid.position.set(-0.75 * (1 - k), lerp(-0.35, 0, k) + Math.sin(k * Math.PI) * 0.55, 0.45 * (1 - k)); lid.rotation.z = (1 - k) * 0.9; if (tag && k > 0.92) tag.visible = false; }
+    if (action === 'show_off') { const s0 = Math.max(0.4, L - 0.6), up = ease((t - s0 - 0.2) / 0.2); if (shades) { shades.position.y = up * hh * 0.5; shades.position.z = up * 0.03; shades.rotation.x = -0.25 * up; } const k = easeOut((t - L - 0.88) / 0.17); if (t > L + 0.88) lid ??= hat(); if (lid) { lid.visible = t > L + 0.88; lid.position.set(-0.7 * (1 - k), lerp(-0.2, 0, k) + Math.sin(k * Math.PI) * 0.5, 0.4 * (1 - k)); lid.rotation.z = (1 - k) * 0.9; if (shades) shades.visible = k < 0.9; if (tag && k > 0.9) tag.visible = false; } }
     torso.scale.y = 1 + breathe * 0.6;
-    drawFace(emotion, T, mouth);
+    drawFace(emotion, toy ? T * 1.25 : T, mouth, ['yawn_shock', 'show_off'].includes(action) ? t - L : -1, t > L + 0.15 ? action : '');
   }
   const hat = () => { const q = group(head); box(q, [hw * 1.17, hh * 0.56, hd * 1.22], [0, hh * 0.4, 0], '#d8433a', { r: 0.12, seg: 3 }); box(q, [hw * 0.9, 0.06, 0.4], [0, hh * 0.13, hd * 0.6 + 0.16], '#b23028', { r: 0.03, rot: [0.12, 0, 0] }); box(q, [0.1, 0.06, 0.1], [0, hh * 0.69, 0], '#ffffff', { r: 0.02 }); return q; };
   /** Glowing words across the forehead, in as few lines as keeps them large. */
@@ -285,7 +308,7 @@ function tufts(head, spec, hw, hh, hd, cap, back, toy) {
   return true;
 }
 /** Small simple features, readable on a phone. */
-function boldFace(g, spec, { emotion, lift, tilt, open, m, curve, lookX, t, size = 1 }) {
+function boldFace(g, spec, { emotion, lift, tilt, open, m, curve, lookX, t, size = 1, sweat = false }) {
   const ink = '#15100f', ex = size > 1 ? 104 : 92, ey = 236, shock = emotion === 'scared' || emotion === 'surprised';
   for (const s of [-1, 1]) {
     const x = 256 + s * ex + lookX * 0.5;
@@ -293,13 +316,19 @@ function boldFace(g, spec, { emotion, lift, tilt, open, m, curve, lookX, t, size
     else if (open < 0.4) { g.strokeStyle = ink; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 24, ey); g.quadraticCurveTo(x, ey + 12, x + 24, ey); g.stroke(); }
     else { g.save(); g.translate(x, ey); g.scale(size, size * 0.96); g.translate(-x, -ey); const h = 39 * open; g.fillStyle = ink; g.beginPath(); g.ellipse(x, ey, 25, h, 0, 0, 7); g.fill(); g.save(); g.clip(); g.fillStyle = spec.eye_color; g.globalAlpha = 0.75; g.beginPath(); g.ellipse(x, ey + h * 0.62, 21, h * 0.5, 0, 0, 7); g.fill(); g.restore(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x - 7, ey - h * 0.38, 8.5, 10.5, 0, 0, 7); g.fill(); g.beginPath(); g.arc(x + 9, ey + h * 0.36, 4, 0, 7); g.fill(); g.restore(); }
     if (emotion === 'embarrassed') { g.fillStyle = 'rgba(255,70,80,.42)'; g.beginPath(); g.ellipse(x + s * 38, ey + 72, 40, 22, 0, 0, 7); g.fill(); }
+    if (emotion === 'unimpressed') { g.fillStyle = spec.skin; g.fillRect(x - 40, ey - 62, 80, 56); g.strokeStyle = ink; g.lineWidth = 9; g.beginPath(); g.moveTo(x - 38, ey - 6); g.lineTo(x + 38, ey - 6); g.stroke(); }
+    if (emotion === 'whistle') { g.fillStyle = 'rgba(255,70,80,.38)'; g.beginPath(); g.ellipse(x + s * 38, ey + 72, 38, 20, 0, 0, 7); g.fill(); }
+    if (emotion === 'trembling') { g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(x + Math.sin(t * 22) * 2, ey + 28, 20, 7, 0, 0, 7); g.fill(); const d = (t * 0.55 + (s > 0 ? 0 : 0.45)) % 1; g.fillStyle = 'rgba(110,200,255,.95)'; g.beginPath(); g.ellipse(x + s * 14, ey + 50 + d * 120, 12, 18, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + s * 14 - 4, ey + 44 + d * 120, 4, 0, 7); g.fill(); }
     if (emotion === 'touched' && s > 0) { g.fillStyle = 'rgba(110,200,255,.95)'; const d = Math.min(1, (t * 0.35) % 1.6); g.beginPath(); g.ellipse(x + 22, ey + 34 + d * 78, 11, 17, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 18, ey + 28 + d * 78, 4, 0, 7); g.fill(); }
     g.save(); g.translate(x, ey - 64 - (emotion === 'playful' ? (s > 0 ? 0.95 + 0.4 * Math.sin(t * 6) : -0.45) : lift) * (emotion === 'playful' ? 30 : 20) - (size - 1) * 22); g.rotate(s * (tilt * 0.42 - 0.02)); g.strokeStyle = spec.hair === 'none' || spec.kind === 'critter' ? '#3a2a22' : shade(spec.hair_color, -0.5); g.lineWidth = 11; g.lineCap = 'round'; g.beginPath(); g.moveTo(-26, 3); g.quadraticCurveTo(0, -7, 26, 3); g.stroke(); g.restore();
     if (emotion === 'sad') { g.fillStyle = 'rgba(120,200,255,.95)'; const d = (t * 0.7 + (s > 0 ? 0.4 : 0)) % 1; g.beginPath(); g.ellipse(x + s * 10, ey + 45 + d * 100, 9, 15, 0, 0, 7); g.fill(); }
   }
   const y = spec.kind === 'critter' ? 376 : 350; g.strokeStyle = ink; g.lineCap = 'round';
   if (spec.kind === 'critter') { g.fillStyle = ink; g.beginPath(); g.ellipse(256, 318, 20, 14, 0, 0, 7); g.fill(); }
-  if (m <= 0.12) { g.lineWidth = 9; g.beginPath(); g.moveTo(256 - 42, y - curve * 9); g.quadraticCurveTo(256, y + curve * 30, 256 + 42, y - curve * 9); g.stroke(); }
+  if (sweat && spec.kind !== 'critter') { const d = (t * 0.9) % 1.3; g.globalAlpha = clamp(3 - d * 2.6); g.fillStyle = '#8fd8ff'; g.strokeStyle = '#2f8fd0'; g.lineWidth = 5; const X = 452, Y = 170 + d * 90; g.beginPath(); g.moveTo(X, Y - 42); g.quadraticCurveTo(X + 30, Y + 4, X, Y + 20); g.quadraticCurveTo(X - 30, Y + 4, X, Y - 42); g.fill(); g.stroke(); g.globalAlpha = 1; g.strokeStyle = ink; }
+  if (emotion === 'whistle') { g.fillStyle = '#4a1218'; g.lineWidth = 8; g.beginPath(); g.ellipse(262, y - 2, 13 + Math.sin(t * 9) * 3, 15 + Math.sin(t * 9) * 3, 0, 0, 7); g.fill(); g.stroke(); }
+  else if (emotion === 'trembling') { g.lineWidth = 9; g.beginPath(); for (let i = 0; i <= 24; i++) { const u = i / 12 - 1; g.lineTo(256 + u * 40, y - 8 + u * u * 15 + Math.sin(u * 8 + t * 26) * 4.5); } g.stroke(); }
+  else if (m <= 0.12) { g.lineWidth = 9; g.beginPath(); g.moveTo(256 - 42, y - curve * 9); g.quadraticCurveTo(256, y + curve * 30, 256 + 42, y - curve * 9); g.stroke(); }
   else { const w = 34 - m * 6 + Math.max(0, curve) * 12, h = 10 + m * 42; g.fillStyle = '#4a1218'; g.lineWidth = 6; g.beginPath(); g.ellipse(256, y + h * 0.3, w, h, 0, 0, 7); g.fill(); g.save(); g.clip(); g.fillStyle = '#ee6f78'; g.beginPath(); g.ellipse(256, y + h * 1.1, w * 0.8, h * 0.6, 0, 0, 7); g.fill(); g.restore(); g.stroke(); }
 }
 function fabric({ pattern = 'none', top_color: top, accent_color: acc }) {

@@ -32,3 +32,12 @@ test('music can change part way', () => {
   const at = (b, t) => b.subarray(44 + Math.round(t * 48000) * 4, 44 + Math.round((t + 0.5) * 48000) * 4), o = { length: 6, voices: [], fx: [], musicVolume: 0.5, seed: 'x' };
   const both = mix({ ...o, moods: [{ mood: 'playful', at: 0 }, { mood: 'none', at: 3 }] }); assert.ok(at(both, 1).some((v) => v)); assert.ok(at(both, 5).every((v) => !v));
 });
+
+test('acted moments, timed cuts and a music stop draw and time correctly', async () => {
+  const { timeline } = await import('../src/render/pipeline.js');
+  const two = (action, extra = {}) => one({ set: 'barangay_street', lighting: 'midday', characters: [{ id: 'a', position: 'left', facing: 'right', action, forehead: { text: 'P50', at: 0.5, style: 'blink' } }, { id: 'b', position: 'right', facing: 'left' }], camera: { shot: 'two_shot', move: 'dolly_to', focus: 'a' }, cuts: [{ at: 0.6, shot: 'medium', move: 'whip_pan', focus: 'b' }], effects: ['speed_lines'], lines: [], min_duration: 1.5, ...extra });
+  for (const a of ['yawn_shock', 'show_off', 'wave_then_shy', 'sprint_right', 'tearful_hug', 'hug_pat']) assert.deepEqual(check(two(a)), [], a);
+  const s = one({ set: 'stage', start_delay: 1, lines: [{ text: 'Hi there.' }] }), clip = [{ pcm: new Float32Array(24000), words: [{ text: 'Hi', start: 0, end: 0.4 }, { text: 'there.', start: 0.5, end: 0.9 }] }];
+  assert.ok(Math.abs(timeline(s, clip, { lead: 0, tail: 0 }).words[0].start - 1) < 0.01);
+  const { music } = await import('../src/render/audio.js'), [l] = music('soft_piano', 2, 1, true); assert.ok(l.some((v) => Math.abs(v) > 0.001)); assert.ok(l.every(Number.isFinite));
+});

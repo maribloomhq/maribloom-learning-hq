@@ -46,6 +46,8 @@ const FX = {
   typing: (r) => { const o = new Float32Array(SR * 1.6); for (let t = 0; t < 1.5; t += 0.07 + r() * 0.1) put(o, mul(filt(noise(0.03, r), 'bp', 1700 + r() * 1600, 2), (q) => Math.exp(-q * 110)), t, 0.7); return o; },
   whisper_noise: (r) => mul(filt(noise(2.4, r), 'bp', (t) => 1900 + 900 * Math.sin(t * 7) + 500 * Math.sin(t * 17), 2.2), (t) => (0.35 + 0.65 * Math.abs(Math.sin(t * 9) * Math.sin(t * 4.1))) * Math.sin((t / 2.4) * Math.PI) * 0.5),
   crowd: (r) => { const len = 5, o = new Float32Array(SR * len); for (let v = 0; v < 16; v++) { const f = 105 + r() * 190, rate = 3.2 + r() * 2.6, a = r() * 9, b = r() * 9; let p = 0; const x = gen(len, (t) => { p += (f * (1 + 0.1 * Math.sin(t * rate * 1.3 + a) + 0.05 * Math.sin(t * 2.1 + b))) / SR; return ((p % 1) * 2 - 1) * Math.max(0, Math.sin(t * rate * 2 + a)) ** 0.7 * (Math.sin(t * 0.9 + b) > -0.5 ? 1 : 0.1); }); const F = 480 + r() * 420; put(o, filt(x, 'bp', (t) => F + 260 * Math.sin(t * rate + b), 3), 0, 0.5); put(o, filt(x, 'bp', (t) => F * 2.6 + 400 * Math.sin(t * rate * 0.8 + a), 4), 0, 0.25); } return mul(o, (t) => Math.min(1, t * 5, (len - t) * 2.5)); },
+  rooster: () => { const o = new Float32Array(SR * 1.6); for (const [at, d, f0, f1] of [[0, 0.14, 620, 760], [0.2, 0.12, 700, 820], [0.38, 0.2, 760, 1000], [0.62, 0.85, 1050, 640]]) { let p = 0; put(o, gen(d, (t) => { const u = t / d, f = f0 + (f1 - f0) * u + Math.sin(u * Math.PI) * 130 + 16 * Math.sin(t * 190); p += f / SR; let s = 0; for (let h = 1; h < 7; h++) s += Math.sin(TAU * p * h) / h ** 0.8; return s * Math.sin(u * Math.PI) ** 0.5 * 0.2; }), at); } return o; },
+  whistle: () => { const o = new Float32Array(SR * 1.3); for (const [at, d, f0, f1] of [[0, 0.28, 1500, 1900], [0.32, 0.2, 1900, 1680], [0.56, 0.6, 1680, 1330]]) o.set(sweep(d, (t) => f0 + (f1 - f0) * (t / d) + 22 * Math.sin(t * 38), (t) => Math.sin((t / d) * Math.PI) ** 0.6 * 0.4), Math.round(at * SR)); return o; },
   sizzle: (r) => mul(filt(noise(4, r), 'hp', 3800), (t) => (0.22 + 0.12 * Math.sin(t * 23) * Math.sin(t * 7)) * Math.min(1, t * 3, (4 - t) * 2)),
   success: () => { const o = new Float32Array(SR * 1.5); [523, 659, 784, 1047].forEach((f, i) => put(o, bell(f, 0.9, 0.55), i * 0.09)); return o; },
   fail_buzz: () => gen(0.6, (t) => (Math.sign(Math.sin(TAU * 116 * t)) + Math.sign(Math.sin(TAU * 123 * t))) * 0.13 * Math.min(1, t * 80, (0.6 - t) * 30)),
@@ -66,9 +68,10 @@ const MOODS = {
   upbeat: { bpm: 118, chords: [[3, 7, 10], [-2, 2, 5], [0, 3, 7], [-4, 0, 3]], bars: 1, pad: 0.24, sub: 0.42, pluck: 0.46, scale: [3, 5, 7, 10, 15, 17], detune: 0.003, cut: 2600, tick: 0.4, kick: true },
   romantic: { bpm: 76, chords: [[-4, 0, 3, 7], [-2, 2, 5], [-5, -2, 2, 5], [0, 3, 7]], bars: 2, pad: 0.46, sub: 0.22, pluck: 0.46, scale: [3, 5, 7, 10, 12, 15, 19], detune: 0.004, cut: 1500, tick: 0 },
   epic: { bpm: 88, chords: [[-12, -5, 0], [-16, -9, -4, 0], [-9, -2, 3], [-14, -7, -2, 2]], bars: 2, pad: 0.62, sub: 0.55, pluck: 0.2, scale: [0, 3, 7, 10, 12], detune: 0.006, cut: 1500, tick: 0, kick: true },
+  soft_piano: { bpm: 66, chords: [[-9, -2, 3], [-14, -7, 2], [-12, -5, 0], [-16, -4, 0]], bars: 1, pad: 0.1, sub: 0.08, pluck: 0.95, scale: [3, 5, 7, 10, 12, 15], detune: 0.001, cut: 900, tick: 0 },
   corporate: { bpm: 110, chords: [[-9, -5, -2], [-2, 2, 5], [0, 3, 7], [-4, 0, 3]], bars: 2, pad: 0.34, sub: 0.3, pluck: 0.36, scale: [3, 7, 10, 12, 15], detune: 0.002, cut: 2000, tick: 0.18 },
 };
-export function music(mood, len, seed) {
+export function music(mood, len, seed, hard) { // hard: stop dead instead of fading
   const L = new Float32Array(Math.ceil(len * SR)), Rr = new Float32Array(L.length); if (mood === 'none') return [L, Rr];
   const m = MOODS[mood], r = rng(seed + mood), beat = 60 / m.bpm, bar = beat * 4 * m.bars;
   for (let b = 0, t = 0; t < len; b++, t += bar) {
@@ -80,7 +83,7 @@ export function music(mood, len, seed) {
     for (let k = 0; k < steps; k++) { const at = t + (k * beat) / 2; if (m.ost ? false : r() > (k % 2 ? 0.45 : 0.78)) continue; let n = m.ost ? ch[k % 3] + 12 : (() => { const o = [...ch.map((c) => c + 12), ...m.scale]; let q; do q = Math.floor(r() * o.length); while (q === last); last = q; return o[q]; })(); const f = hz(n), dd = m.stac ? 0.28 : 1.5, pan = 0.35 + r() * 0.3, x = gen(dd, (q) => (Math.sin(TAU * f * q) + 0.35 * Math.sin(TAU * f * 2 * q) * Math.exp(-q * 7) + 0.18 * Math.sin(TAU * f * 4 * q) * Math.exp(-q * 16)) * env(q, 0.004, dd / 4.5, dd) * 0.26); put(L, x, at, m.pluck * (1 - pan) * 1.5); put(Rr, x, at, m.pluck * pan * 1.5); if (!m.stac) { put(Rr, x, at + beat * 0.75, m.pluck * 0.24); put(L, x, at + beat * 1.5, m.pluck * 0.13); } }
     if (m.tick) for (let k = 1; k < steps; k += 2) { const x = mul(filt(noise(0.05, r), 'hp', 6200), (q) => Math.exp(-q * 85)); put(L, x, t + (k * beat) / 2, m.tick * 0.3); put(Rr, x, t + (k * beat) / 2, m.tick * 0.3); }
   }
-  const fade = (x) => x.map((v, i) => v * Math.min(1, i / (SR * 0.4), (len * SR - i) / (SR * 1.2)));
+  const fade = (x) => x.map((v, i) => v * Math.min(1, i / (SR * 0.4), (len * SR - i) / (SR * (hard ? 0.05 : 1.2))));
   return [fade(L), fade(Rr)];
 }
 
@@ -90,7 +93,7 @@ export function up2(x) { const o = new Float32Array(x.length * 2); for (let i = 
 /** moods: [{mood, at}], each playing until the next. Pieces overlap slightly so the change is soft. */
 function score(moods, length, seed) {
   const L = new Float32Array(Math.ceil(length * SR)), Rr = new Float32Array(L.length);
-  moods.forEach(({ mood, at }, i) => { const end = Math.min(length, (moods[i + 1]?.at ?? length) + (moods[i + 1] ? 0.5 : 0)), [a, b] = music(mood, end - at, seed + i); put(L, a, at); put(Rr, b, at); });
+  moods.forEach(({ mood, at }, i) => { const end = Math.min(length, (moods[i + 1]?.at ?? length) + (moods[i + 1] && moods[i + 1].mood !== 'none' ? 0.5 : 0)), [a, b] = music(mood, end - at, seed + i, moods[i + 1]?.mood === 'none'); put(L, a, at); put(Rr, b, at); });
   return [L, Rr];
 }
 /** voices: [{pcm,at}] fx: [{name,at,volume}] -> 16-bit stereo WAV buffer */

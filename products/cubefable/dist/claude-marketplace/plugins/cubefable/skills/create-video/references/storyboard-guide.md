@@ -80,6 +80,10 @@ Set `style.look`. Any style suits any genre.
 - Chase: actions `run_left`, `run_right`, and `hide_run_left` or `hide_run_right` to run covering the forehead. The camera follows the focused runner.
 - `music` on a scene changes the music from there on. Move `reveal` starts close and ends wide. `text_at` delays on_screen_text.
 - Ending that asks for comments: `bubbles` pops in two answers, one on each side, each timed with `at_line`. Use `close_up` on one character, emotion `playful`, and action `hug_then_point` after a hug. Add sfx `pop` with the same `at_line`.
+- Acted-out moments (one action carries a whole beat; `forehead.at` is the moment of surprise): `yawn_shock` (use with the mirror shot and `snap_zoom`), `show_off` (struts in, lifts sunglasses, panics, slaps on a cap, hurries off), `wave_then_shy` (waves, then looks away whistling), `tearful_hug` with `hug_pat` on the other person, `sprint_left`/`sprint_right` (add effect `speed_lines`). Works best in the `toy` look.
+- Forehead text arrives by `style`: `pop`, `blink` or slow `fade`. Keep numbers on screen for at least 0.8 seconds.
+- Camera: `rush_in` (fast push), `whip_pan` (use on a cut), `dolly_to` (two people, then in on the focus). Time each cut with `at`.
+- Silence before a twist: set `music_stop` on the scene, then `music` (for example `soft_piano`) on the next one. `start_delay` gives action time before the first line.
 - If the voice misreads a word or a single letter, respell the line in `say` with the same number of words. Captions keep showing `text`.
 - `holding` puts a small object in the character's hand (cupcake, envelope, letter, photo, phone and others). If the story depends on an object, give it an `insert` shot, as the scene camera or as a cut, with `focus` on the holder.
 - Seated pair: give both `sit`, put a `chair` at each position, and use `high_angle`.
