@@ -21,22 +21,60 @@ Good to know:
 
 ## Request
 
-`samples/studio-request.json` is a complete working example.
+Everything comes from the request. The studio has no topic or brand of its own. Working examples: `samples/studio-request.json` (uses the `paanokung` preset) and `samples/studio-request-explainer.json` (an ad for a made-up shop, no preset).
 
-| Field | Required | Notes |
+Only `file_name` and `scenes` are required.
+
+| Field | Default | Notes |
 |---|---|---|
-| `file_name` | yes | Name of the MP4. `.mp4` is added |
-| `voice_id` | no | ElevenLabs voice id. Left out: `STUDIO_VOICE_ID` |
-| `characters` | no | Up to 8. Left out: Pako |
-| `scenes` | yes | 1 to 20 |
-| `ending` | no | `question` (up to 80 characters), `options` (up to 2, 48 characters each), optional `say` if the voice should say something else |
-| `language`, `look`, `aspect`, `music`, `voice_speed` | no | Defaults: `fil`, `toy`, `9:16`, `playful`, `1.1` |
+| `preset` | `none` | Saved defaults: `paanokung`, `maribloom`, `justchay`, `none` |
+| `file_name` | | Name of the MP4. `.mp4` is added |
+| `scenes` | | 1 to 20, see below |
+| `characters` | a plain host | Up to 8, see below. The first one appears on the title card and ending |
+| `language` | `en` | Narration language: `en`, `es`, `fr`, `it`, `pt`, `hi`, `de`, `nl`, `pl`, `sv`, `tr`, `id`, `fil`, `Taglish)`. Use `fil` for Taglish too |
+| `voice_id` | `STUDIO_VOICE_ID` | ElevenLabs voice id. `voice_speed` 0.7 to 1.2, default 1.1 |
+| `captions` | `true` | `false` hides the spoken-word captions. Titles and signs still show |
+| `length_seconds` | as long as the voice | 5 up to the server's limit. Shots hold longer to reach it. A script that is clearly too long is refused, with the number of words to cut |
+| `shots` | automatic | Total camera shots, shared over the scenes. Each scene has at least one, and more are added when a shot would reach 3 seconds |
+| `title_card` | none | `{ "text": "SALE: DAY 1", "say": "", "place": "sign", "seconds": 1.6 }`, or just the text. `place`: `sign`, `sari-sari store`, or `plain card` in the brand colour |
+| `ending` | none | One of the three shapes below |
+| `look` | `stickman` | `stickman`, `toy`, `block`, `toon`, `clay`, `comic`, `cinematic` |
+| `aspect`, `music` | `9:16`, `playful` | |
+| `brand` | none | `{ "name": "Bean Corner", "color": "#4a2c1a", "accent": "#ffc845" }`. Colours the captions, plain card and button |
+| `avoid_questions` | `false` | `true` refuses questions, "paano kung" and "what if" before the ending |
+
+### ending
+
+```json
+{ "type": "question", "question": "IKAW, KAYA MO BA? A o B?", "options": ["A) KAYA KO", "B) HINDI KO KAYA"] }
+{ "type": "call_to_action", "text": "Fresh beans from P280", "button": "Visit Bean Corner" }
+{ "type": "none" }
+```
+
+Add `say` when the voice should say something other than the words on screen.
+
+### preset
+
+A preset only fills in what the request leaves out. Any field you send replaces the whole preset field, so to change one ending option, send the full `ending`. An empty string counts as not sent. `"ending": null` or `"title_card": null` means none. Presets live in `server/src/brand-presets.js`.
+
+| Preset | Language | Characters | Ending | Other |
+|---|---|---|---|---|
+| `paanokung` | `fil` | Pako | "IKAW, KAYA MO BA? A o B?" with two options | Mang Juan voice, `avoid_questions: true` |
+| `maribloom` | `en` | Chay | "Explore MARIBLOOM", button "workwithmaribloom.com" | purple and lilac |
+| `justchay` | `fil` | Chay | "Padayon lang.", button "Follow Just Chay" | dark grey and blue |
+
+### Quality rules for every video
+
+- The first second has movement, a sound and words already arriving. A camera you choose for scene 1 is kept.
+- No shot reaches 3 seconds. Longer moments are cut to a new angle.
+- Prices become `P80`: `₱80`, `P'80` and `P 80` are corrected on screen and read as "80 pesos".
+- Captions are large, outlined, and in short groups of words.
 
 ### characters
 
 Each entry is a ready-made name, or an object.
 
-Ready-made: `pako`, `lola`, `kapitbahay`, `barkada`, `tindera`, `ate`, `kuya`, `mang_ben`, `bata`.
+Ready-made: `pako`, `lola`, `kapitbahay`, `barkada`, `tindera`, `ate`, `kuya`, `mang_ben`, `bata`, `host`, `chay`, `lilac` (a small robot).
 
 ```json
 "characters": [
@@ -58,7 +96,7 @@ For a new character only `name` is required. Choices:
 ### scenes
 
 ```json
-{ "say": "...", "shot": "...", "light": "...", "camera": "...", "animation": "...", "text": "..." }
+{ "place": "...", "say": "...", "shot": "...", "light": "...", "camera": "...", "animation": "...", "text": "..." }
 ```
 
 All are plain text, in English or simple Tagalog. Use the words below; anything not recognised falls back to a sensible default and is listed in `notes` by `/studio/check`.
@@ -66,11 +104,12 @@ All are plain text, in English or simple Tagalog. Use the words below; anything 
 | Field | What to write |
 |---|---|
 | `say` | The narration. Under about 300 characters |
-| `shot` | Place + framing + who. Places: sign, sari-sari store, barangay street, house front, palengke, kitchen, bathroom mirror, bedroom, living room, classroom, office, cafe, shop, beach, park, forest, city, rooftop, space, laboratory, cave. Framing: wide, full, medium, close-up, extreme close-up, two-shot, low angle, high angle, top-down |
+| `place` | Where it happens (it may also be written in `shot`). Places: sign, sari-sari store, barangay street, house front, palengke, kitchen, bathroom mirror, bedroom, living room, classroom, office, cafe, shop, beach, park, forest, city, rooftop, space, laboratory, cave. |
+| `shot` | Framing + who. Framing: wide, full, medium, close-up, extreme close-up, two-shot, low angle, high angle, top-down |
 | `light` | golden morning, cool, day, midday, golden, sunset, dusk, dawn, night, moonlit, lamp, storm, neon, red alert |
 | `camera` | static, push-in, slow push-in, fast push-in, pull out, pan left, pan right, orbit, crane up, crane down, handheld, snap zoom, whip pan, reveal |
 | `animation` | One short sentence per character, starting with the name: "Lola cooks, happy. Pako looks up, shocked." Actions: run, sprint, chase, walk in, walk away, wave, point, laugh, dance, celebrate, jump, hug, cook, yawn, think, nod, shake head, shrug, sit, look around/up/down/away, cover forehead, cower, faint, hold up, talk. Feelings: happy, excited, shocked, scared, sad, angry, worried, proud, shy, playful, sleepy, serious, bored. Things to hold: phone, list, bag, pan, ladle, letter, coffee, flowers, gift, book, photo |
-| `text` | `"PAKO: ₱50"` puts the words on that character's forehead (up to 40 characters). Anything else is a title, or the words on the sign when `shot` says "sign". `""` for none |
+| `text` | `"PAKO: P50"` puts the words on that character's forehead (up to 40 characters). Anything else is a title, or the words on the sign when `shot` says "sign". `""` for none |
 
 Optional: `characters` (list of ids, to say exactly who is in the scene, up to 6) and `speaker` (a character id, for captions tinted to that character).
 
@@ -78,7 +117,7 @@ It cannot draw things outside these lists (a flood, a dinosaur, an explosion in 
 
 ### Styles
 
-`"look": "toy"` (default) gives Roblox-like 3D figures. `"look": "stickman"` gives hand-drawn stickmen with the same characters, places and actions, and is about ten times quicker to make: the 20-second sample took about 25 seconds on 4 cores. `samples/studio-request-stickman.json` is a working example. Also available: `block`, `toon`, `clay`, `comic`, `cinematic`.
+`stickman` (default) is hand-drawn: an 18 to 22-second sample takes about 25 seconds on 4 cores. `toy` gives Roblox-like 3D figures with the same characters, places and actions, and takes about ten times longer.
 
 ## n8n settings
 
@@ -88,7 +127,7 @@ Same pattern as the Story Video workflow:
 3. HTTP Request, GET `/jobs/{{ job }}`. `running`: back to step 2. `error`: write `error` to Notion. `done`: go on.
 4. HTTP Request, GET `/jobs/{{ job }}/file`, response format File, timeout 300 seconds.
 
-Allow at least 45 rounds of waiting. On 4 cores the 21-second sample took 3 minutes 20 seconds, and busier 30-second videos up to about 10 minutes. A second job waits for the first.
+Allow at least 45 rounds of waiting. On 4 cores a stickman video takes under a minute, a 21-second toy video took 3 minutes 20 seconds, and busier 30-second toy videos up to about 10 minutes. A second job waits for the first.
 
 ## Put it on Railway
 

@@ -45,7 +45,18 @@ window.loadScene = async (job) => {
 
 function shotList(job) {
   const sc = job.scene, cams = [sc.camera, ...(sc.cuts ?? [])], at = cams.map((_, i) => { const x = (job.duration * i) / cams.length; if (cams[i].at !== undefined && i) return Math.min(cams[i].at, job.duration - 0.1); return i ? job.words.map((w) => w.start).reduce((b, s) => (Math.abs(s - x) < Math.abs(b - x) && Math.abs(s - x) < 0.5 ? s : b), x) : 0; });
-  return cams.map((c, i) => ({ ...c, from: at[i], dur: (at[i + 1] ?? job.duration) - at[i] }));
+  const shots = cams.map((c, i) => ({ ...c, from: at[i], dur: (at[i + 1] ?? job.duration) - at[i] })), max = job.style.max_shot_seconds ?? Infinity, n = shots.map((s) => Math.max(1, Math.ceil(s.dur / max - 1e-6)));
+  for (let left = (job.scene.shot_count ?? 0) - n.reduce((a, b) => a + b, 0); left > 0; left--) { const i = shots.reduce((b, s, k) => (s.dur / n[k] > shots[b].dur / n[b] ? k : b), 0); if (shots[i].dur / (n[i] + 1) < 0.5) break; n[i]++; } // no shot shorter than half a second
+  return shots.flatMap((s, i) => shorten(s, n[i], max, job));
+}
+/** Splits a long shot into new angles, on a word where one is near. Moments acted to one camera only get closer. */
+function shorten(s, n, max, job) {
+  if (n < 2) return [s]; const end = s.from + s.dur, at = [s.from], sc = job.scene, folk = sc.characters, sign = SIGNS.has(sc.set);
+  for (let j = 1; j < n; j++) { const x = s.from + (s.dur * j) / n, w = job.words.map((q) => q.start).filter((q) => Math.abs(q - x) < Math.min(0.4, s.dur / n / 3) && q - at[j - 1] <= max && end - q <= (n - j) * max).sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0]; at.push(w ?? Math.max(x, end - (n - j) * max)); }
+  const fixed = !folk.length || sc.bubbles?.length || ['mirror', 'insert'].includes(s.shot) || folk.some((c) => /yawn_shock|show_off|wave_then_shy|tearful_hug|hug_then_point/.test(c.action));
+  return at.map((from, j) => { const dur = (at[j + 1] ?? end) - from; if (!j) return { ...s, dur }; const base = { ...s, from, dur, move: 'creep_in', emotion: undefined, at: undefined };
+    if (fixed || j % 2 === 0) return { ...base, punch: j % 2 ? (sign && !folk.length ? 1.22 : 0.8) : 0.9 };
+    const other = folk.filter((c) => c.id !== s.focus), who = other.length ? other[(j >> 1) % other.length] : folk[0]; return { ...base, shot: /close_up/.test(s.shot) && who.id === s.focus ? 'medium' : 'close_up', move: 'push_in', intensity: 0.5, focus: who.id }; });
 }
 let steps;
 const INK = new Map(), ink = (k) => { if (!INK.has(k)) { const m = new THREE.MeshBasicMaterial({ color: '#15121c', side: THREE.BackSide }); m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `vec3 transformed = position + normal * ${k.toFixed(4)};`); }; m.customProgramCacheKey = () => `ink${k}`; INK.set(k, m); } return INK.get(k); };
@@ -99,7 +110,7 @@ function aim(T) { // camera solver: picks framing from who is on screen, then ap
   if (how.grade && subj && /^hide_run/.test(subj.action) && shot === 'medium') az += subj.facing === 'left' || subj.action.endsWith('left') ? -0.5 : 0.35;
   if (shot === 'mirror' && move === 'snap_zoom') ly += 0.1 * easeOut((t - Math.min(dur * 0.4, 1.2)) / 0.16);
   if (subj && !['tearful_hug', 'hug_pat', 'show_off', 'wave_then_shy', 'yawn_shock', 'hug', 'look_away', 'hug_then_point'].includes(subj.action) && !/run_|sprint_/.test(subj.action) && ['close_up', 'extreme_close_up', 'medium'].includes(shot)) az += { left: -0.75, right: 0.75 }[subj.facing] ?? 0; // come round to see the face
-  let hand = 0.25, close = null; if (shot === 'insert' && subj?.rig.item) { close = subj.rig.item.children[0].localToWorld(new THREE.Vector3(0, 0.19, 0)); tx = close.x; ly = close.y; tz = close.z; if (subj.holding === 'cupcakes') v *= 1.5; d = v / VK; az = { left: -0.75, right: 0.75 }[subj.facing] ?? 0.08; el = 0.14; }
+  d *= now.punch ?? 1; let hand = 0.25, close = null; if (shot === 'insert' && subj?.rig.item) { close = subj.rig.item.children[0].localToWorld(new THREE.Vector3(0, 0.19, 0)); tx = close.x; ly = close.y; tz = close.z; if (subj.holding === 'cupcakes') v *= 1.5; d = v / VK; az = { left: -0.75, right: 0.75 }[subj.facing] ?? 0.08; el = 0.14; }
   switch (move) {
     case 'rush_in': d *= 1 - 0.34 * k * easeOut(t / Math.min(0.75, dur)) - 0.05 * (t / dur); break;
     case 'whip_pan': { const q = 1 - easeOut(t / 0.3); px = -4.5 * q; az += 0.5 * q; d *= 1 - 0.06 * (t / dur); hand = 0.8; break; }

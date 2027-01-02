@@ -12,7 +12,7 @@ import { mix, envelope } from './audio.js';
 import { openRenderer } from './browser.js';
 import { cards } from './page/cards.js';
 
-const ENGINE = 'e14'; // bump when drawing code changes so old clips are not reused
+const ENGINE = 'e15'; // bump when drawing code changes so old clips are not reused
 const gaps = (story) => (story.style.pace === 'fast' ? { lead: 0.06, tail: 0.1 } : { lead: 0.25, tail: 0.35 });
 const sha = (x) => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 40);
 
@@ -27,7 +27,7 @@ function images(scene, story, dir) { return Object.fromEntries(wants(scene, stor
 export function sceneLook(scene, story, seed) {
   const ids = new Set([...scene.characters.map((c) => c.id), ...scene.lines.map((l) => l.speaker)]);
   const { purpose, music, music_stop, ...s } = scene;
-  return sha([ENGINE, ...frameSize(story), config.fps, seed, scene.card || scene.picture || story.style.brand?.watermark ? story.style.brand : null, { ...s, sfx: s.sfx.map(({ volume, ...x }) => x) }, story.cast.filter((c) => ids.has(c.id)).map(({ role, name, ...c }) => c), story.style.caption_style, story.style.caption_position, story.style.caption_accent, story.style.look, story.style.pace, scene.lines.map((l) => lineRequest(l, story))]);
+  return sha([ENGINE, ...frameSize(story), config.fps, seed, scene.card || scene.picture || story.style.brand?.watermark ? story.style.brand : null, { ...s, sfx: s.sfx.map(({ volume, ...x }) => x) }, story.cast.filter((c) => ids.has(c.id)).map(({ role, name, ...c }) => c), story.style.caption_style, story.style.caption_position, story.style.caption_accent, story.style.look, story.style.pace, ...(story.style.max_shot_seconds ? [story.style.max_shot_seconds] : []), ...(story.style.captions === false ? ['no captions'] : []), scene.lines.map((l) => lineRequest(l, story))]);
 }
 const clipPath = (dir, look) => path.join(dir, 'clips', `${look}.mp4`);
 
@@ -82,8 +82,10 @@ export async function render({ story, seed, dir, outDir, force = [], onProgress 
   let chars = 0; const plan = [];
   for (const scene of story.scenes) {
     const spoken = []; for (const l of scene.lines) { signal?.throwIfAborted(); const s = await speak(lineRequest(l, story), path.join(dir, 'voice')); if (!s.cached && s.provider === 'elevenlabs') chars += (l.say ?? l.text).length; spoken.push(s); }
-    const look = sceneLook(scene, story, seed), file = clipPath(dir, look); plan.push({ scene, tl: timeline(scene, spoken, gaps(story)), file, draw: forced.has(scene.id) || !fs.existsSync(file) || !fs.existsSync(`${file}.json`) });
+    plan.push({ scene, spoken, tl: timeline(scene, spoken, gaps(story)) });
   }
+  const spokenFor = plan.reduce((n, p) => n + p.tl.duration, 0), stretch = (story.style.fit_seconds ?? 0) / spokenFor; if (stretch > 1) for (const p of plan) { p.scene = { ...p.scene, min_duration: +(p.tl.duration * stretch).toFixed(3) }; p.tl = timeline(p.scene, p.spoken, gaps(story)); }
+  for (const p of plan) { p.file = clipPath(dir, sceneLook(p.scene, story, seed)); p.draw = forced.has(p.scene.id) || !fs.existsSync(p.file) || !fs.existsSync(`${p.file}.json`); }
   for (const p of plan) if (!p.draw) fs.utimesSync(p.file, new Date(), new Date()); // keeps clips in use from being tidied away
   const total = plan.reduce((n, p) => n + p.tl.duration, 0);
   if (total > maxSeconds + 0.5) throw Object.assign(new Error(`The narrated video is ${total.toFixed(0)}s, over this plan's ${maxSeconds}s limit. Shorten the script.`), { userFacing: true });

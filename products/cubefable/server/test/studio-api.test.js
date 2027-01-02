@@ -25,7 +25,7 @@ test('start, poll, download: exactly the agreed shapes', async () => {
   assert.equal((await (await call('/studio', { method: 'POST', body: sample })).json()).job, j.job, 'a repeated request joins the running job');
   const two = await (await call('/studio', { method: 'POST', body: { ...sample, file_name: 'Ano ang / nasa "noo"?' } })).json(); assert.notEqual(two.job, j.job); assert.equal((await (await call(`/jobs/${two.job}`)).json()).status, 'running', 'a waiting job also says running');
   open(); gate = null; assert.deepEqual(await settle(j.job, 'done'), { job: j.job, status: 'done', error: null }); await settle(two.job, 'done'); assert.equal(most, 1, 'one video at a time');
-  const f = await call(`/jobs/${j.job}/file`); assert.equal(f.status, 200); assert.equal(f.headers.get('content-type'), 'video/mp4'); assert.match(f.headers.get('content-disposition'), /Mag-brownout.*\.mp4/); assert.equal(await f.text(), 'fake mp4 bytes');
+  const f = await call(`/jobs/${j.job}/file`); assert.equal(f.status, 200); assert.equal(f.headers.get('content-type'), 'video/mp4'); assert.match(f.headers.get('content-disposition'), /Brownout.*\.mp4/); assert.equal(await f.text(), 'fake mp4 bytes');
   assert.equal((await call(`/jobs/${two.job}/file`)).status, 200);
 });
 test('failures give a short reason; bad requests say what to fix', async () => {
@@ -45,7 +45,29 @@ test('plain words become the right picture', () => {
   const s = readBrief(sample).story.scenes; assert.deepEqual(s.map((x) => x.set), ['sari_sari_store', 'barangay_street', 'palengke', 'filipino_kitchen', 'filipino_kitchen']); assert.equal(s[1].characters[0].forehead.text, '1%'); assert.equal(s[3].characters.find((c) => c.id === 'lola').action, 'cook'); assert.equal(s[3].cuts[0].focus, 'pako', 'the cook and the other person are both seen'); assert.equal(s.at(-1).bubbles.length, 2);
   const exact = readBrief({ ...sample, characters: [{ id: 'nene', name: 'Nene', hair: 'ponytail', top_color: '#ff0000' }], ending: null, scenes: [{ say: 'Hala!', shot: 'rooftop, low_angle', light: 'neon', camera: 'orbit_left', animation: 'Nene look_up', text: '' }] }).story.scenes[0]; assert.deepEqual([exact.set, exact.lighting, exact.camera.shot, exact.camera.move, exact.characters[0].action], ['rooftop', 'neon', 'low_angle', 'orbit_left', 'look_up']);
 });
-test('every style is named and pictured on the website, and the stickman sample is valid', async () => {
+test('every style is named and pictured on the website, and the explainer sample is valid', async () => {
   const { LOOKS } = await import('../src/catalog.js'); for (const k of Object.keys(LOOKS)) assert.ok(fs.existsSync(new URL(`../assets/looks/${k}.jpg`, import.meta.url)), k); assert.ok(!(await (await fetch(base + '/')).text()).includes('undefined'));
-  const { story } = readBrief(JSON.parse(fs.readFileSync(new URL('../../samples/studio-request-stickman.json', import.meta.url)))); assert.equal(story.style.look, 'stickman'); assert.equal(story.scenes[0].characters[0].id, 'pako', 'the sign scene has a stickman too'); assert.equal(story.scenes[0].characters[0].holding, undefined);
+  const { story } = readBrief(JSON.parse(fs.readFileSync(new URL('../../samples/studio-request-explainer.json', import.meta.url)))); assert.equal(story.style.look, 'stickman'); assert.equal(story.scenes[0].characters[0].id, 'mia', 'the title card has a stickman too');
+});
+const bare = (x = {}) => ({ file_name: 'x', voice_id: 'LEW662w1WBkoV4zn5iJJ', scenes: [{ say: 'The shop opens.', shot: 'cafe, medium' }], ...x }), brief = (x) => readBrief(bare(x)).story;
+test('the studio is general: no preset means no brand, no rules and no forced ending', () => {
+  const s = brief(); assert.equal(s.scenes.length, 1); assert.equal(s.cast[0].id, 'host'); assert.equal(s.style.look, 'stickman'); assert.equal(s.style.language, 'en'); assert.doesNotMatch(JSON.stringify(s), /pako|paano|maribloom/i);
+  assert.ok(brief({ scenes: [{ say: 'What if the lights go out?' }] })); assert.throws(() => brief({ preset: 'nope' }), /paanokung, maribloom, justchay/); assert.throws(() => brief({ preset: '__proto__' }), /not saved/);
+});
+test('a preset fills the gaps and the request always wins', () => {
+  const p = brief({ preset: 'paanokung' }); assert.equal(p.cast[0].id, 'pako'); assert.equal(p.style.language, 'fil'); assert.equal(p.scenes.at(-1).bubbles.length, 2);
+  for (const x of [{ scenes: [{ say: 'Paano kung wala.' }] }, { title_card: 'READY KA NA?' }]) assert.throws(() => brief({ preset: 'paanokung', ...x }), /show, don't ask/);
+  assert.ok(brief({ preset: 'paanokung', avoid_questions: false, scenes: [{ say: 'Paano kung wala?' }] }));
+  const o = brief({ preset: 'paanokung', language: 'en', characters: ['lola'], ending: null, music: 'epic' }); assert.deepEqual([o.style.language, o.cast[0].id, o.scenes.length, o.style.music], ['en', 'lola', 1, 'epic']);
+  assert.equal(brief({ preset: 'maribloom' }).scenes.at(-1).bubbles[0].side, 'center'); assert.equal(brief({ preset: 'justchay' }).scenes.at(-1).on_screen_text, 'Padayon lang.');
+});
+test('title card, captions, length, shots and endings come from the request', () => {
+  const s = brief({ title_card: 'SALE: DAY 1', captions: false, length_seconds: 10, shots: 7, ending: { type: 'call_to_action', text: 'Order now', button: 'Message us' } });
+  assert.equal(s.scenes[0].on_screen_text, 'SALE: DAY 1'); assert.equal(s.style.captions, false); assert.equal(s.style.fit_seconds, 10); assert.equal(s.scenes.reduce((n, x) => n + x.shot_count, 0), 7);
+  assert.equal(brief({ ending: 'none' }).scenes.length, 1); assert.throws(() => brief({ ending: { type: 'question' } }), /needs "question"/); assert.throws(() => brief({ length_seconds: 5, scenes: Array(6).fill({ say: 'This is quite a long sentence that takes a while to read aloud.' }) }), /Cut about \d+ words/);
+  assert.equal(brief({ title_card: { text: 'HELLO', place: 'plain card' } }).scenes[0].set, 'title_card');
+});
+test('quality rules fit every video', () => {
+  const s = brief({ scenes: [{ say: "Ice is ₱50 now. Rice is P'1,200 now.", text: 'ICE: ₱ 80' }] }), a = s.scenes[0]; assert.equal(a.lines[0].text, 'Ice is P50 now. Rice is P1,200 now.'); assert.match(a.lines[0].say, /50-pesos now.*1,200-pesos now/); assert.equal(a.on_screen_text, 'ICE: P80');
+  assert.equal(a.camera.move, 'rush_in'); assert.ok(a.sfx[0].at < 1); assert.ok(s.style.max_shot_seconds < 3); assert.equal(brief({ scenes: [{ say: 'Hi.', camera: 'static' }] }).scenes[0].camera.move, 'static', 'a camera the request chose is kept');
 });

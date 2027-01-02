@@ -1,0 +1,67 @@
+{
+  "preset": "none",
+  "file_name": "Three Coffee Tips",
+  "language": "en",
+  "voice_id": "viral_narrator",
+  "look": "stickman",
+  "captions": true,
+  "length_seconds": 18,
+  "shots": 9,
+  "music": "upbeat",
+  "brand": {
+    "name": "Bean Corner",
+    "color": "#4a2c1a",
+    "accent": "#ffc845"
+  },
+  "characters": [
+    {
+      "name": "Mia",
+      "hair": "ponytail",
+      "hair_color": "#7a3b1d",
+      "outfit": "apron",
+      "top_color": "#2f9e7a",
+      "bottom_color": "#fff3d8",
+      "accent_color": "#ffc845"
+    }
+  ],
+  "title_card": {
+    "text": "BETTER COFFEE IN 3 STEPS",
+    "say": "Better coffee at home takes three steps.",
+    "seconds": 1.6
+  },
+  "scenes": [
+    {
+      "place": "kitchen",
+      "say": "Step one. Grind the beans right before you brew.",
+      "shot": "medium shot of Mia",
+      "light": "golden morning",
+      "camera": "push-in",
+      "animation": "Mia cooks, happy",
+      "text": "1. GRIND FRESH"
+    },
+    {
+      "place": "cafe",
+      "say": "Step two. Use hot water, not boiling water.",
+      "shot": "medium shot of Mia",
+      "light": "day",
+      "camera": "static",
+      "animation": "Mia shakes her head, worried",
+      "text": "2. HOT, NOT BOILING"
+    },
+    {
+      "place": "cafe",
+      "say": "Step three. Wait four minutes, then enjoy.",
+      "shot": "full shot of Mia",
+      "light": "day",
+      "camera": "pull out",
+      "animation": "Mia celebrates with coffee, excited",
+      "text": "3. WAIT 4 MINUTES"
+    }
+  ],
+  "ending": {
+    "type": "call_to_action",
+    "text": "Fresh beans from P280",
+    "button": "Visit Bean Corner",
+    "say": "Fresh beans from P280. Visit Bean Corner today."
+  }
+}

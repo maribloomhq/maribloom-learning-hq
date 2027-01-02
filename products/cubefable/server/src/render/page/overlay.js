@@ -1,6 +1,6 @@
 import { cards } from './cards.js';
 import { clamp, easeOut, rng, shade } from './util.js';
-import { capY, fontOf, inset, watermark, wrap as wrapText } from './flat.js';
+import { capY, fontOf, onColour, inset, watermark, wrap as wrapText } from './flat.js';
 /** Sets that paint on_screen_text on a sign instead. */
 export const SIGNS = new Set(['story_sign', 'sari_sari_store']);
 export function drawOverlay(g, job, t, flash) {
@@ -17,8 +17,13 @@ export function drawOverlay(g, job, t, flash) {
   if (black) { g.fillStyle = `rgba(0,0,0,${black})`; g.fillRect(0, 0, W, H); }
   g.textBaseline = 'middle'; g.lineJoin = 'round';
   if (sc.on_screen_text && !SIGNS.has(sc.set) && t >= (sc.text_at ?? 0)) title(g, sc.on_screen_text, t - (sc.text_at ?? 0), W, H, S, st, !!sc.bubbles?.length);
-  for (const b of sc.bubbles ?? []) bubble(g, b, t - b.at - (job.starts?.[b.at_line] ?? 0), W, H, S);
+  for (const b of sc.bubbles ?? []) (b.side === 'center' ? button : bubble)(g, b, t - b.at - (job.starts?.[b.at_line] ?? 0), W, H, S, st);
   caption(g, job, t, W, H, S, st);
+}
+/** One wide call-to-action button in the brand colours. */
+function button(g, { text }, t, W, H, S, st) {
+  if (t < 0) return; const k = Math.max(0.01, 1 + Math.exp(-t * 7) * Math.sin(t * 19) * 0.4 - Math.exp(-t * 13)) * (1 + 0.02 * Math.sin(t * 5)), c = st.brand?.color ?? '#2b2350'; let fs = 84 * S; g.font = fontOf(fs, 'Lilita'); while (g.measureText(text).width > W * 0.74 && fs > 24 * S) { fs *= 0.94; g.font = fontOf(fs, 'Lilita'); } const bw = g.measureText(text).width + 110 * S, bh = fs * 1.9;
+  g.save(); g.translate(W / 2, H * (H > W * 1.2 ? 0.29 : 0.3)); g.scale(k, k); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 22 * S; g.shadowOffsetY = 9 * S; g.fillStyle = st.brand?.accent ?? st.caption_accent; g.beginPath(); g.roundRect(-bw / 2 - 9 * S, -bh / 2 - 9 * S, bw + 18 * S, bh + 18 * S, bh); g.fill(); g.shadowColor = 'transparent'; g.fillStyle = c; g.beginPath(); g.roundRect(-bw / 2, -bh / 2, bw, bh, bh); g.fill(); g.fillStyle = onColour(c); g.textAlign = 'center'; g.fillText(text, 0, fs * 0.04); g.restore();
 }
 /** A speech bubble that bounces in beside the character. */
 function bubble(g, { text, side }, t, W, H, S) {
@@ -34,6 +39,7 @@ function title(g, text, t, W, H, S, st, tight) { // tight: answer bubbles sit un
   g.globalAlpha = k; L.forEach((l, i) => { const y = H * (tight ? 0.085 : H > W * 1.5 ? 0.145 : 0.13) + i * fs * 1.08 - (1 - k) * 40 * S; g.lineWidth = fs * 0.2; g.strokeStyle = '#14121c'; g.strokeText(l, W / 2, y); g.fillStyle = st.caption_accent; g.fillText(l, W / 2, y); }); g.globalAlpha = 1;
 }
 function caption(g, job, t, W, H, S, st) {
+  if (st.captions === false) return;
   if (st.caption_style === 'word') return oneWord(g, job, t, W, H, S, st);
   const all = (job.cards ??= cards(job.words)), i = all.findIndex((c, n) => t >= c[0].start - 0.04 && t < Math.min((all[n + 1]?.[0].start ?? Infinity) - 0.04, c.at(-1).end + 0.3)); if (i < 0) return;
   const c = all[i], who = job.cast.find((k) => k.id === c[0].speaker), accent = who?.accent_color ?? st.caption_accent, style = st.caption_style;

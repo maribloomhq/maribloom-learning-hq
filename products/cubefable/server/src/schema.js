@@ -88,11 +88,12 @@ export const sceneSchema = z.object({
   effects: z.array(enumOf(C.EFFECTS)).max(3).default([]),
   on_screen_text: z.string().max(80).optional(),
   bubbles: z.array(z.object({
-    text: z.string().min(1).max(48), side: z.enum(['left', 'right']).default('left'),
+    text: z.string().min(1).max(48), side: z.enum(['left', 'right', 'center']).default('left'),
     at: z.number().min(0).max(30).default(0).describe('Seconds from scene start, or from the start of a line when at_line is set'),
     at_line: z.number().int().min(0).max(5).optional().describe('0-based index into lines'),
   }).strict()).max(2).optional().describe('Big answer bubbles that bounce in on each side, for example choices A and B. Use shot close_up'),
   text_at: z.number().min(0).max(30).optional().describe('Seconds into the scene when on_screen_text appears'),
+  shot_count: z.number().int().min(1).max(12).optional().describe('At least this many camera shots in the scene; extra angles are added'),
   start_delay: z.number().min(0).max(3).optional().describe('Seconds of action before the first line'),
   music_stop: z.number().min(0).max(15).optional().describe('Seconds into the scene when the music cuts out, for a beat of silence before a twist. Set music on the next scene to bring it back'),
   music: enumOf(C.MUSIC).optional().describe('Change the music from this scene on, for example tender for an emotional ending'),
@@ -119,6 +120,9 @@ export const styleSchema = z.object({
     logo: z.string().max(40).optional().describe('asset_id of an uploaded logo'),
     watermark: z.boolean().default(false).describe('Small logo or name in the corner of every scene'),
   }).strict().optional().describe('For commercials and branded videos'),
+  captions: z.boolean().default(true).describe('false: no spoken-word captions. Titles and signs still show'),
+  fit_seconds: z.number().min(5).max(600).optional().describe('Hold shots a little longer so the video reaches this length'),
+  max_shot_seconds: z.number().min(1).max(15).optional().describe('No camera shot runs longer than this; longer ones are split into new angles. Leave out for no limit'),
   pace: enumOf(C.PACES).default('fast').describe('fast: scenes cut straight into each other. normal: a short breath between scenes'),
 }).strict();
 
