@@ -1,13 +1,13 @@
 import { THREE, clamp, lerp, ease, easeOut, wob, rng, box, setRound } from './util.js';
 import { drawFlat, finish } from './flat.js';
-import { buildCharacter } from './characters.js';
+import { buildCharacter, travel } from './characters.js';
 import { buildSet, prop, item } from './sets.js';
-import { drawOverlay } from './overlay.js';
+import { drawOverlay, SIGNS } from './overlay.js';
 
-const SPOT = { far_left: [-1.75, -0.4], left: [-0.72, 0], center: [0, 0], right: [0.72, 0], far_right: [1.75, -0.4], back_left: [-1.35, -2], back_center: [0, -2.3], back_right: [1.35, -2], front_left: [-1.15, 1.05], front_right: [1.15, 1.05] };
+const SPOT = { far_left: [-1.75, -0.4], left: [-0.72, 0], center: [0, 0], right: [0.72, 0], far_right: [1.75, -0.4], back_left: [-1.35, -2], back_center: [0, -2.3], back_right: [1.35, -2], front_left: [-1.15, 1.05], front_right: [1.15, 1.05], hug_left: [-0.4, 0.14], hug_right: [0.4, -0.06] };
 const FOV = 35, VK = 2 * Math.tan((FOV * Math.PI) / 360), FLAT = new Set(['picture', 'title_card']);
 // How each look is drawn. big: cartoon proportions. blur: soft background in close shots. step: frames held, as in stop motion.
-const LOOK = { block: { blur: true, vivid: true }, toon: { big: true }, clay: { blur: true, vivid: true, round: 1.9, step: 2, matte: true }, comic: { vivid: true, ink: true }, cinematic: { blur: true, film: true } };
+const LOOK = { toy: { big: true, blur: true, vivid: true, round: 1.02, ex: 1.14 }, block: { blur: true, vivid: true }, toon: { big: true }, clay: { blur: true, vivid: true, round: 1.9, step: 2, matte: true }, comic: { vivid: true, ink: true }, cinematic: { blur: true, film: true } };
 let R, out, og, cur;
 
 function init(W, H) {
@@ -25,12 +25,13 @@ window.loadScene = async (job) => {
   if (FLAT.has(job.scene.set)) { cur = { job, flat: true, scene: new THREE.Scene(), shots: shotList(job) }; return true; }
   const how = LOOK[job.style.look]; setRound(how.round ?? 1);
   const sc = job.scene, scene = new THREE.Scene(), env = buildSet(scene, sc.set, sc.lighting, job.seed + sc.set, sc.on_screen_text);
-  const people = sc.characters.map((c, i) => { const spec = job.cast.find((k) => k.id === c.id), rig = buildCharacter(spec, job.style.look); scene.add(rig.root); if (c.holding) { rig.item = new THREE.Group(); rig.item.position.set(0, rig.handY - 0.02, 0.17); const q = new THREE.Group(); q.position.y = 0.04; rig.item.add(q); item(q, c.holding); rig.hand.add(rig.item); } let [x, z] = SPOT[c.position]; if (sc.set === 'hallway') x = clamp(x, -1.15, 1.15); return { ...c, spec, rig, x, z, phase: i * 1.37 }; });
-  for (const p of sc.props) { let [x, z] = SPOT[p.position]; const seat = p.name === 'chair' && people.find((q) => q.position === p.position && q.action === 'sit'); if (seat) z = seat.z - 0.06; else if (people.some((q) => q.position === p.position)) { x += x >= 0 ? 0.85 : -0.85; z -= 0.5; } const n = scene.children.length; prop(scene, p.name, x, z, p.text); if (p.position.startsWith('front')) for (const o of scene.children.slice(n)) o.userData.front = true; }
+  const people = sc.characters.map((c, i) => { const spec = job.cast.find((k) => k.id === c.id), rig = buildCharacter(spec, job.style.look); scene.add(rig.root); if (c.holding) { rig.item = new THREE.Group(); rig.item.position.set(0, rig.handY - 0.02, 0.17); const q = new THREE.Group(); q.position.y = 0.04; rig.item.add(q); item(q, c.holding); rig.hand.add(rig.item); } let [x, z] = SPOT[c.position]; if (sc.set === 'hallway') x = clamp(x, -1.15, 1.15); if (c.forehead) rig.label(c.forehead.text); return { ...c, spec, rig, x, z, phase: i * 1.37 }; });
+  if (sc.set === 'bathroom' && people[0]?.facing === 'away') { const a = people[0], rig = buildCharacter(a.spec, job.style.look); if (a.forehead) rig.label(a.forehead.text); scene.add(rig.root); people.push({ ...a, rig, facing: 'camera', x: a.x, z: -1.5 - a.z, twin: true }); } // what the mirror shows
+  for (const p of sc.props) { let [x, z] = SPOT[p.position]; const cook = p.name === 'stove' && people.find((q) => q.position === p.position); const seat = p.name === 'chair' && people.find((q) => q.position === p.position && q.action === 'sit'); if (cook) z = cook.z + 0.72; else if (seat) z = seat.z - 0.06; else if (people.some((q) => q.position === p.position)) { x += x >= 0 ? 0.85 : -0.85; z -= 0.5; } const n = scene.children.length; prop(scene, p.name, x, z, p.text); if (p.position.startsWith('front') || cook) for (const o of scene.children.slice(n)) o.userData.front = true; }
   cur = { job, how, scene, env, people, points: weather(scene, sc, job.seed), lights: [] };
   scene.traverse((o) => { if (o.isPointLight) cur.lights.push(o); });
   R.toneMapping = how.vivid ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping; // neutral keeps colours strong
-  R.toneMappingExposure = env.L.ex * (how.ink ? 0.6 : how.vivid ? 0.98 : how.film ? 0.86 : 0.98);
+  R.toneMappingExposure = env.L.ex * (how.ex ?? (how.ink ? 0.6 : how.vivid ? 0.98 : how.film ? 0.86 : 0.98));
   if (how.vivid) { const white = new THREE.Color('#ffffff'); env.key.color.lerp(white, 0.55); env.hemi.color.lerp(white, 0.5); } // skin and clothes keep their own colour in warm or cool light
   if (how.film) { env.hemi.intensity *= 0.8; env.L = { ...env.L, hemi: [env.L.hemi[0], env.L.hemi[1], env.L.hemi[2] * 0.8], key: [env.L.key[0], env.L.key[1] * 1.15, env.L.key[2]] }; }
   if (how.ink || how.matte) restyle(scene, people, how);
@@ -72,24 +73,27 @@ function moveWeather(t, eye) {
 }
 
 function aim(T) { // camera solver: picks framing from who is on screen, then applies the move
-  const { job, people, env, how } = cur, ASPECT = out.width / out.height, wide = clamp((ASPECT - 0.5625) / 1.215), now = cur.shots.findLast((s) => T >= s.from - 1e-6), { shot, move, focus, intensity: k, dur } = now, t = T - now.from, e = ease(t / dur);
-  const subj = people.find((p) => p.id === focus), set = subj ? [subj] : people, settle = (p) => (p.action === 'walk_away' ? -0.4 * dur * 0.75 : p.action === 'creep' ? 0.5 : 0);
+  let set; const { job, people, env, how } = cur, ASPECT = out.width / out.height, wide = clamp((ASPECT - 0.5625) / 1.215), now = cur.shots.findLast((s) => T >= s.from - 1e-6), { shot, move, focus, intensity: k, dur } = now, t = T - now.from, e = ease(t / dur);
+  const subj = people.find((p) => p.id === focus && (shot === 'mirror') === !!p.twin), set0 = subj ? [subj] : people.filter((p) => !p.twin), settle = (p) => (p.action === 'walk_away' ? -0.4 * dur * 0.75 : p.action === 'creep' ? 0.5 : 0);
+  set = set0; if (subj && !subj.twin) { const go = travel(subj.action, T, job.duration); if (go) set = [{ ...subj, x: subj.x + go }]; }
   const xs = set.map((p) => p.x), cx = set.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : 0, cz = set.length ? set.reduce((a, p) => a + p.z + settle(p), 0) / set.length : -0.5;
-  const head = set.length ? Math.max(...set.map((p) => p.rig.headY * (p.action === 'sit' ? 0.82 : 1))) : 1.3, topY = set.length ? Math.max(...set.map((p) => p.rig.height)) : 1.8, span = set.length ? Math.max(...xs) - Math.min(...xs) + (set.length > 1 ? 1.55 : 1.35) : 1.5;
-  let v = { wide: 6, full: 3.9, medium: 2.95, close_up: 2.15, extreme_close_up: 1.4, two_shot: 3.2, over_shoulder: 2.9, low_angle: 3.2, high_angle: 3.8, dutch: 2.8, top_down: 4.8, insert: 1.02 }[shot];
+  const head = set.length ? Math.max(...set.map((p) => p.rig.headY * (p.action === 'sit' ? 0.82 : 1))) : 1.3, topY = set.length ? Math.max(...set.map((p) => p.rig.height)) : 1.8, span = set.length ? Math.max(...xs) - Math.min(...xs) + (set.length > 1 ? (set.every((p) => p.action === 'hug') ? 0.95 : 1.55) : 1.35) : 1.5;
+  let v = { wide: 6, full: 3.9, medium: 2.95, close_up: 2.15, extreme_close_up: 1.4, two_shot: 3.2, over_shoulder: 2.9, low_angle: 3.2, high_angle: 3.8, dutch: 2.8, top_down: 4.8, insert: 1.02, mirror: 2.45 }[shot];
   v *= lerp(1, { close_up: how.big ? 1 : 0.92, extreme_close_up: 0.95, medium: how.big ? 0.98 : 0.8, over_shoulder: 0.82 }[shot] ?? 0.76, wide); // landscape frames are short, so move in
   if (!how.big && set.length) v *= { close_up: 0.76, extreme_close_up: 0.84, medium: 0.8, dutch: 0.8, low_angle: 0.85 }[shot] ?? 1; // smaller heads, so move in
-  if (!['extreme_close_up', 'close_up', 'over_shoulder', 'insert'].includes(shot) || set.length > 1) v = Math.max(v, span / ASPECT);
-  let ly = { wide: topY * 0.62, full: topY * 0.5, medium: head - 0.34, close_up: head - 0.2, extreme_close_up: head - 0.02, two_shot: head - 0.42, over_shoulder: head - 0.3, low_angle: head - 0.35, high_angle: head - 0.55, dutch: head - 0.28, top_down: 0.7, insert: head }[shot];
+  if (!['extreme_close_up', 'close_up', 'over_shoulder', 'insert', 'mirror'].includes(shot) || set.length > 1) v = Math.max(v, span / ASPECT);
+  let ly = { wide: topY * 0.62, full: topY * 0.5, medium: head - 0.34, close_up: head - 0.2, extreme_close_up: head - 0.02, two_shot: head - 0.42, over_shoulder: head - 0.3, low_angle: head - 0.35, high_angle: head - 0.55, dutch: head - 0.28, top_down: 0.7, insert: head, mirror: head - 0.16 }[shot];
   if (!how.big && set.length) ly += { close_up: 0.03, extreme_close_up: -0.03, medium: 0.02 }[shot] ?? 0;
-  if (job.scene.on_screen_text && job.scene.set !== 'story_sign' && ['medium', 'close_up', 'two_shot', 'low_angle', 'dutch'].includes(shot)) { v *= 1.16; ly += v * 0.09; } // headroom for the title
+  if (job.scene.on_screen_text && !SIGNS.has(job.scene.set) && move !== 'reveal' && ['medium', 'close_up', 'two_shot', 'low_angle', 'dutch'].includes(shot)) { v *= 1.16; ly += v * 0.09; } // headroom for the title
   const tray = job.scene.picture?.layout === 'inset', side = ASPECT > 1.2; if (tray && !side) { v *= 1.3; ly += v * 0.15; } // leave room for the framed picture
-  let d = v / VK, az = { medium: 0.14, close_up: 0.1, dutch: 0.3, low_angle: -0.16, wide: 0.06 }[shot] ?? 0, el = { wide: 0.1, low_angle: -0.32, high_angle: 0.62, top_down: 1.12, full: 0.05 }[shot] ?? 0.03, roll = shot === 'dutch' ? 0.2 : 0;
+  let d = v / VK, az = { medium: 0.14, close_up: 0.1, dutch: 0.3, low_angle: -0.16, wide: 0.06, mirror: 0.58 }[shot] ?? 0, el = { wide: 0.1, low_angle: -0.32, high_angle: 0.62, top_down: 1.12, full: 0.05 }[shot] ?? 0.03, roll = shot === 'dutch' ? 0.2 : 0;
   let tx = cx + (tray && side ? v * ASPECT * 0.1 : 0), tz = cz, px = 0, py = 0;
   if (shot === 'over_shoulder' && people.length > 1) { const a = subj ?? people[0], b = people.find((p) => p !== a); az = Math.atan2(b.x - a.x, b.z - a.z) * 0.74; const gap = Math.hypot(a.x - b.x, a.z - b.z); d = Math.max(gap + 2.5, d * 0.95); tx = lerp(a.x, b.x, 0.28); tz = lerp(a.z, b.z, 0.28); }
-  if (subj && ['close_up', 'extreme_close_up', 'medium'].includes(shot)) az += { left: -0.75, right: 0.75 }[subj.facing] ?? 0; // come round to see the face
+  if (job.scene.set === 'sari_sari_store' && !set.length) { ly = 1.82; az = 0; el = 0.02; v = Math.max(5.2, 3.3 / ASPECT); d = v / VK; }
+  if (subj && !['hug', 'look_away'].includes(subj.action) && !/run_/.test(subj.action) && ['close_up', 'extreme_close_up', 'medium'].includes(shot)) az += { left: -0.75, right: 0.75 }[subj.facing] ?? 0; // come round to see the face
   let hand = 0.25, close = null; if (shot === 'insert' && subj?.rig.item) { close = subj.rig.item.children[0].localToWorld(new THREE.Vector3(0, 0.19, 0)); tx = close.x; ly = close.y; tz = close.z; if (subj.holding === 'cupcakes') v *= 1.5; d = v / VK; az = { left: -0.75, right: 0.75 }[subj.facing] ?? 0.08; el = 0.14; }
   switch (move) {
+    case 'reveal': { const q = ease((t / dur - 0.24) / 0.76) * Math.min(1, k); d = lerp(d, Math.max(8.4, 5.4 / ASPECT) / VK, q); ly = lerp(ly, 1.75, q); tx = lerp(tx, 0, q); el = lerp(el, 0.1, q); break; }
     case 'push_in': d *= 1 - 0.24 * k * e; break; case 'pull_out': d *= 1 - 0.2 * k * (1 - e); break; case 'creep_in': d *= 1 - 0.13 * k * (t / dur); hand = 0.7; break;
     case 'pan_left': px = lerp(0.55, -0.55, e) * k; break; case 'pan_right': px = lerp(-0.55, 0.55, e) * k; break;
     case 'orbit_left': az += lerp(0.38, -0.3, e) * k; break; case 'orbit_right': az += lerp(-0.38, 0.3, e) * k; break;
@@ -111,7 +115,7 @@ function frame(i) {
   const { job, how, scene, env, people, lights } = cur, real = i / job.fps, t = how.step ? Math.floor(i / how.step) * how.step / job.fps : real, dur = job.duration, fx = new Set(job.scene.effects);
   const now = job.words.find((w) => t >= w.start - 0.05 && t <= w.end + 0.12), talker = now && people.find((p) => p.id === now.speaker);
   for (const p of people) { const speaking = p === talker, mouth = job.mouths[p.id]?.[i] ?? 0; const other = talker && !speaking && p.facing !== 'away' ? Math.atan2(talker.x - p.x, talker.z - p.z + 1.1) : null;
-    p.rig.update({ action: p.action === 'talk' ? 'idle' : p.action, emotion: feel(p, t), t, dur, mouth, x: p.x, z: p.z, face: p.facing, speaking, lookAt: other, phase: p.phase }); }
+    p.rig.update({ action: p.action === 'talk' ? 'idle' : p.action, emotion: feel(p, t), t, dur, mouth, x: p.x, z: p.z, face: p.facing, speaking, lookAt: other, phase: p.phase, label: p.forehead?.at ?? 0 }); }
   scene.traverse((o) => { const u = o.userData; if (u.flame) o.scale.set(1 + wob(t * 4, u.flame) * 0.15, 1 + wob(t * 5, u.flame * 9) * 0.28, 1); if (u.spin) o.rotation.y = t * u.spin; if (u.drift) { u.x0 ??= o.position.x; o.position.x = u.x0 + t * u.drift; } });
   moveWeather(t, aim(t).position);
   let k = 1, flash = 0;
@@ -128,8 +132,8 @@ const CLOSE = new Set(['insert', 'close_up', 'extreme_close_up', 'medium', 'low_
 let soft;
 /** Close shots in some looks get a soft background: the set is drawn small and blurred, then people are drawn sharp on top. */
 function paint(scene, cam, t) {
-  const W = out.width, H = out.height, shot = cur.shots.findLast((s) => t >= s.from - 1e-6).shot; og.globalAlpha = 1;
-  if (!cur.how.blur || !CLOSE.has(shot) || !cur.people.length) { R.setViewport(0, 0, W, H); R.render(scene, cam); og.drawImage(R.domElement, 0, 0); return; }
+  const W = out.width, H = out.height, { shot, move } = cur.shots.findLast((s) => t >= s.from - 1e-6); og.globalAlpha = 1;
+  if (!cur.how.blur || !CLOSE.has(shot) || move === 'reveal' || !cur.people.length) { R.setViewport(0, 0, W, H); R.render(scene, cam); og.drawImage(R.domElement, 0, 0); return; }
   const w = Math.round(W / 3), h = Math.round(H / 3), ref = Math.min(w, h), folk = cur.people.map((p) => p.rig.root), bg = scene.background, front = cur.back.filter((o) => o.userData.front);
   folk.forEach((o) => (o.visible = false)); R.setViewport(0, 0, w, h); R.setScissor(0, 0, w, h); R.setScissorTest(true); R.render(scene, cam); R.setScissorTest(false); folk.forEach((o) => (o.visible = true));
   if (!soft || soft.width !== w) soft = new OffscreenCanvas(w, h); const g = soft.getContext('2d'); g.filter = `blur(${(ref / 360) * (shot === 'medium' ? 2.2 : 3.6)}px)`; g.drawImage(R.domElement, 0, H - h, w, h, -w * 0.02, -h * 0.02, w * 1.04, h * 1.04);

@@ -12,7 +12,7 @@ import { mix, envelope } from './audio.js';
 import { openRenderer } from './browser.js';
 import { cards } from './page/cards.js';
 
-const ENGINE = 'e9'; // bump when drawing code changes so old clips are not reused
+const ENGINE = 'e10'; // bump when drawing code changes so old clips are not reused
 const gaps = (story) => (story.style.pace === 'fast' ? { lead: 0.06, tail: 0.1 } : { lead: 0.25, tail: 0.35 });
 const sha = (x) => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 40);
 
@@ -26,8 +26,8 @@ function images(scene, story, dir) { return Object.fromEntries(wants(scene, stor
 /** Everything that affects the pixels of a scene, minus timing. Used to tell whether a scene changed. */
 export function sceneLook(scene, story, seed) {
   const ids = new Set([...scene.characters.map((c) => c.id), ...scene.lines.map((l) => l.speaker)]);
-  const { purpose, ...s } = scene;
-  return sha([ENGINE, ...frameSize(story), config.fps, seed, scene.card || scene.picture || story.style.brand?.watermark ? story.style.brand : null, { ...s, sfx: s.sfx.map(({ volume, ...x }) => x) }, story.cast.filter((c) => ids.has(c.id)).map(({ role, name, ...c }) => c), story.style.caption_style, story.style.caption_accent, story.style.look, story.style.pace, scene.lines.map((l) => lineRequest(l, story))]);
+  const { purpose, music, ...s } = scene;
+  return sha([ENGINE, ...frameSize(story), config.fps, seed, scene.card || scene.picture || story.style.brand?.watermark ? story.style.brand : null, { ...s, sfx: s.sfx.map(({ volume, ...x }) => x) }, story.cast.filter((c) => ids.has(c.id)).map(({ role, name, ...c }) => c), story.style.caption_style, story.style.caption_position, story.style.caption_accent, story.style.look, story.style.pace, scene.lines.map((l) => lineRequest(l, story))]);
 }
 const clipPath = (dir, look) => path.join(dir, 'clips', `${look}.mp4`);
 
@@ -100,10 +100,10 @@ export async function render({ story, seed, dir, outDir, force = [], onProgress 
   if (stop.signal.aborted || signal?.aborted) for (const p of todo) for (const c of p.chunks) fs.rmSync(c.tmp, { force: true });
   signal?.throwIfAborted(); const bad = results.find((x) => x.status === 'rejected'); if (bad) throw stop.signal.reason ?? bad.reason;
   onProgress(0.93, 'Mixing sound');
-  let at = 0; const vo = [], fx = [], srt = [], chapters = [];
-  for (const p of plan) { chapters.push({ scene_id: p.scene.id, start: +at.toFixed(2), duration: +p.tl.duration.toFixed(2) }); for (const c of p.tl.clips) vo.push({ pcm: c.pcm, at: at + c.at }); for (const s of p.tl.sfx) fx.push({ name: s.name, at: at + s.time, volume: s.volume }); srt.push(...p.tl.words.map((w) => ({ ...w, start: w.start + at, end: w.end + at }))); at += p.tl.duration; }
+  let at = 0; const vo = [], fx = [], srt = [], chapters = [], moods = [{ mood: story.style.music, at: 0 }];
+  for (const p of plan) { const m = p.scene.music; if (m && m !== moods.at(-1).mood) { if (at) moods.push({ mood: m, at }); else moods[0].mood = m; } chapters.push({ scene_id: p.scene.id, start: +at.toFixed(2), duration: +p.tl.duration.toFixed(2) }); for (const c of p.tl.clips) vo.push({ pcm: c.pcm, at: at + c.at }); for (const s of p.tl.sfx) fx.push({ name: s.name, at: at + s.time, volume: s.volume }); srt.push(...p.tl.words.map((w) => ({ ...w, start: w.start + at, end: w.end + at }))); at += p.tl.duration; }
   const wav = path.join(outDir, 'mix.wav'), list = path.join(outDir, 'list.txt'), mp4 = path.join(outDir, 'video.mp4');
-  fs.writeFileSync(wav, mix({ length: total, voices: vo, fx, mood: story.style.music, musicVolume: story.style.music_volume, seed }));
+  fs.writeFileSync(wav, mix({ length: total, voices: vo, fx, moods, musicVolume: story.style.music_volume, seed }));
   listFile(list, plan.map((p) => p.file));
   await ff(['-f', 'concat', '-safe', '0', '-i', list, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', mp4], signal).done;
   await ff(['-ss', String(Math.min(1, total / 2)), '-i', mp4, '-frames:v', '1', '-vf', 'scale=540:-2', '-q:v', '3', path.join(outDir, 'poster.jpg')], signal).done;

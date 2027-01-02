@@ -45,6 +45,8 @@ const FX = {
   birds: (r) => { const o = new Float32Array(SR * 2.6); for (let i = 0; i < 9; i++) { const f = 2300 + r() * 1500, d = 0.07 + r() * 0.08, k = r() > 0.5 ? 1 : -1; put(o, sweep(d, (t) => f + k * 1100 * (t / d), (t) => Math.sin((t / d) * Math.PI) * 0.22), r() * 2.3); } return o; },
   typing: (r) => { const o = new Float32Array(SR * 1.6); for (let t = 0; t < 1.5; t += 0.07 + r() * 0.1) put(o, mul(filt(noise(0.03, r), 'bp', 1700 + r() * 1600, 2), (q) => Math.exp(-q * 110)), t, 0.7); return o; },
   whisper_noise: (r) => mul(filt(noise(2.4, r), 'bp', (t) => 1900 + 900 * Math.sin(t * 7) + 500 * Math.sin(t * 17), 2.2), (t) => (0.35 + 0.65 * Math.abs(Math.sin(t * 9) * Math.sin(t * 4.1))) * Math.sin((t / 2.4) * Math.PI) * 0.5),
+  crowd: (r) => { const len = 5, o = new Float32Array(SR * len); for (let v = 0; v < 16; v++) { const f = 105 + r() * 190, rate = 3.2 + r() * 2.6, a = r() * 9, b = r() * 9; let p = 0; const x = gen(len, (t) => { p += (f * (1 + 0.1 * Math.sin(t * rate * 1.3 + a) + 0.05 * Math.sin(t * 2.1 + b))) / SR; return ((p % 1) * 2 - 1) * Math.max(0, Math.sin(t * rate * 2 + a)) ** 0.7 * (Math.sin(t * 0.9 + b) > -0.5 ? 1 : 0.1); }); const F = 480 + r() * 420; put(o, filt(x, 'bp', (t) => F + 260 * Math.sin(t * rate + b), 3), 0, 0.5); put(o, filt(x, 'bp', (t) => F * 2.6 + 400 * Math.sin(t * rate * 0.8 + a), 4), 0, 0.25); } return mul(o, (t) => Math.min(1, t * 5, (len - t) * 2.5)); },
+  sizzle: (r) => mul(filt(noise(4, r), 'hp', 3800), (t) => (0.22 + 0.12 * Math.sin(t * 23) * Math.sin(t * 7)) * Math.min(1, t * 3, (4 - t) * 2)),
   success: () => { const o = new Float32Array(SR * 1.5); [523, 659, 784, 1047].forEach((f, i) => put(o, bell(f, 0.9, 0.55), i * 0.09)); return o; },
   fail_buzz: () => gen(0.6, (t) => (Math.sign(Math.sin(TAU * 116 * t)) + Math.sign(Math.sin(TAU * 123 * t))) * 0.13 * Math.min(1, t * 80, (0.6 - t) * 30)),
 };
@@ -85,9 +87,15 @@ export function music(mood, len, seed) {
 const H = Array.from({ length: 31 }, (_, i) => { const n = i - 15, s = n === 0 ? 0.5 : Math.sin((Math.PI * n) / 2) / (Math.PI * n); return s * (0.54 + 0.46 * Math.cos((Math.PI * n) / 15)) * 2; });
 export function up2(x) { const o = new Float32Array(x.length * 2); for (let i = 0; i < o.length; i++) { let s = 0; for (let k = i & 1 ? 0 : 1, j; k < 31; k += 1) { j = i - k + 15; if (!(j & 1) && j >= 0 && j < o.length) s += H[k] * x[j >> 1]; } o[i] = s; } return o; }
 
+/** moods: [{mood, at}], each playing until the next. Pieces overlap slightly so the change is soft. */
+function score(moods, length, seed) {
+  const L = new Float32Array(Math.ceil(length * SR)), Rr = new Float32Array(L.length);
+  moods.forEach(({ mood, at }, i) => { const end = Math.min(length, (moods[i + 1]?.at ?? length) + (moods[i + 1] ? 0.5 : 0)), [a, b] = music(mood, end - at, seed + i); put(L, a, at); put(Rr, b, at); });
+  return [L, Rr];
+}
 /** voices: [{pcm,at}] fx: [{name,at,volume}] -> 16-bit stereo WAV buffer */
-export function mix({ length, voices, fx, mood, musicVolume, seed }) {
-  const N = Math.ceil(length * SR), V = new Float32Array(N), F = new Float32Array(N), [mL, mR] = music(mood, length, seed);
+export function mix({ length, voices, fx, mood, moods, musicVolume, seed }) {
+  const N = Math.ceil(length * SR), V = new Float32Array(N), F = new Float32Array(N), [mL, mR] = moods?.length > 1 ? score(moods, length, seed) : music(moods?.[0].mood ?? mood, length, seed);
   for (const v of voices) put(V, up2(v.pcm), v.at); for (const f of fx) put(F, sfx(f.name), f.at, f.volume * 0.75);
   const b = Buffer.alloc(44 + N * 4); b.write('RIFF', 0); b.writeUInt32LE(36 + N * 4, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22); b.writeUInt32LE(SR, 24); b.writeUInt32LE(SR * 4, 28); b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(N * 4, 40);
   let duck = 0; const q = (x) => Math.round(Math.tanh(x) * 32000);

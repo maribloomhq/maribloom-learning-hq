@@ -30,6 +30,7 @@ Set `style.look`. Any style suits any genre.
 | Style | Feels like | Good for |
 |---|---|---|
 | `block` | 3D block animation, small heads, strong colour | fast stories, comedy, gaming audiences |
+| `toy` | cute blocky figures with big square heads, chunky hair and mitten hands | funny shorts, family stories, words on foreheads |
 | `toon` | friendly cartoon, big expressive faces | ads, children's topics, explainers |
 | `clay` | stop-motion clay, rounded and matte | romance, food, gentle stories |
 | `comic` | flat colour with ink outlines | education, humour, action |
@@ -73,6 +74,11 @@ Set `style.look`. Any style suits any genre.
 
 - `left` and `right` suit two people talking. `center` suits one. `back_center` puts something behind them.
 - Two characters in one scene need different positions.
+- `forehead` puts glowing words on a character, for example `{"text":"P50","at":0.5}`. Add sfx `ding` at the same second. Best in the `toy` style.
+- Filipino places: `sari_sari_store` (sign shows on_screen_text), `barangay_street`, `palengke`, `filipino_kitchen`, `barangay_house`. Mirror scene: set `bathroom`, one character at center facing away, shot `mirror`.
+- Hug: two characters at `hug_left` (facing right) and `hug_right` (facing left), both with action `hug`. Cooking: action `cook` plus prop `stove` in the same position.
+- Chase: actions `run_left`, `run_right`, and `hide_run_left` or `hide_run_right` to run covering the forehead. The camera follows the focused runner.
+- `music` on a scene changes the music from there on. Move `reveal` starts close and ends wide. `text_at` delays on_screen_text.
 - `holding` puts a small object in the character's hand (cupcake, envelope, letter, photo, phone and others). If the story depends on an object, give it an `insert` shot, as the scene camera or as a cut, with `focus` on the holder.
 - Seated pair: give both `sit`, put a `chair` at each position, and use `high_angle`.
 - `facing` turns the body: use `camera` for most lines, `left` or `right` for a glance, `away` to show what someone sees.

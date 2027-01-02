@@ -1,6 +1,8 @@
 import { cards } from './cards.js';
 import { clamp, easeOut, rng } from './util.js';
 import { capY, fontOf, inset, watermark, wrap } from './flat.js';
+/** Sets that paint on_screen_text on a sign instead. */
+export const SIGNS = new Set(['story_sign', 'sari_sari_store']);
 export function drawOverlay(g, job, t, flash) {
   const W = job.width, H = job.height, S = Math.min(W, H) / (W > H * 1.2 ? 1200 : 1080), sc = job.scene, dur = job.duration, st = job.style;
   const v = g.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.45, W / 2, H * 0.5, Math.hypot(W, H) * 0.58); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${st.caption_style === 'eerie' ? 0.62 : 0.34})`); if (sc.set !== 'title_card' && sc.picture?.layout !== 'product') { g.fillStyle = v; g.fillRect(0, 0, W, H); }
@@ -13,7 +15,7 @@ export function drawOverlay(g, job, t, flash) {
   if (sc.effects.includes('blackout') && dur - t < 0.45) black = 1;
   if (black) { g.fillStyle = `rgba(0,0,0,${black})`; g.fillRect(0, 0, W, H); }
   g.textBaseline = 'middle'; g.lineJoin = 'round';
-  if (sc.on_screen_text && sc.set !== 'story_sign') title(g, sc.on_screen_text, t, W, H, S, st);
+  if (sc.on_screen_text && !SIGNS.has(sc.set) && t >= (sc.text_at ?? 0)) title(g, sc.on_screen_text, t - (sc.text_at ?? 0), W, H, S, st);
   caption(g, job, t, W, H, S, st);
 }
 function title(g, text, t, W, H, S, st) {

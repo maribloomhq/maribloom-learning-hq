@@ -1,4 +1,5 @@
 import { THREE, box, group, mat, shade, rng, canvasTex } from './util.js';
+import { filipinoSets } from './sets_ph.js';
 
 const speck = (base, n, k, rep) => canvasTex(256, 256, (g) => { g.fillStyle = base; g.fillRect(0, 0, 256, 256); const r = rng(base); for (let i = 0; i < n; i++) { g.fillStyle = shade(base, (r() - 0.5) * k); const s = 6 + r() * 20; g.fillRect(Math.floor(r() * 256), Math.floor(r() * 256), s, s); } }, rep);
 const planks = (base, rep) => canvasTex(256, 256, (g) => { const r = rng(base); for (let i = 0; i < 4; i++) { g.fillStyle = shade(base, (r() - 0.5) * 0.25); g.fillRect(i * 64, 0, 64, 256); g.fillStyle = shade(base, -0.45); g.fillRect(i * 64, 0, 3, 256); g.fillRect(i * 64, r() * 220, 64, 3); } }, rep);
@@ -146,6 +147,7 @@ const build = {
     for (let i = 0; i < 5; i++) for (const k of [-1, 1]) box(s, [0.7, 1 + i * 0.75, 0.7], [k * (2.3 + i * 0.8), 0.5 + i * 0.37, -3.2 - i * 0.55], shade(c, 0.08 + i * 0.06), { r: 0.12, seg: 2 });
   },
 };
+Object.assign(build, filipinoSets({ floor, room, speck, planks, tiles, texMat, pt, tree }));
 
 /** Small things for hands and table tops. Origin is the bottom centre. */
 export function item(g, name) {
@@ -156,6 +158,7 @@ export function item(g, name) {
     case 'cupcakes': B([0.66, 0.05, 0.36], [0, 0.02, 0], '#f4ead6'); for (const k of [-0.16, 0.16]) { const n = g.children.length; cup(k); for (const o of g.children.slice(n)) o.position.y += 0.045; } break;
     case 'envelope': B([0.46, 0.31, 0.02], [0, 0.155, 0], '#f3e3c0'); sheet(0.45, 0.3, (c, w, h) => { c.fillStyle = '#f6e8c8'; c.fillRect(0, 0, w, h); c.strokeStyle = '#c9ab78'; c.lineWidth = 7; c.beginPath(); c.moveTo(0, 0); c.lineTo(w / 2, h * 0.58); c.lineTo(w, 0); c.stroke(); c.lineWidth = 4; c.strokeRect(3, 3, w - 6, h - 6); c.fillStyle = '#c8384a'; c.beginPath(); c.arc(w / 2, h * 0.56, 36, 0, 7); c.fill(); c.fillStyle = '#ef8a94'; c.font = '44px sans-serif'; c.textAlign = 'center'; c.fillText('♥', w / 2, h * 0.56 + 16); }); break;
     case 'letter': B([0.36, 0.46, 0.012], [0, 0.23, 0], '#fbf4e0', { r: 0.005 }); sheet(0.35, 0.45, (c, w, h) => { c.fillStyle = '#fdf6e4'; c.fillRect(0, 0, w, h); c.strokeStyle = '#4a5678'; c.lineWidth = 7; c.lineCap = 'round'; for (let l = 0; l < 5; l++) { c.beginPath(); const y = h * (0.22 + l * 0.14), e = w * (l === 4 ? 0.5 : 0.86); for (let x = w * 0.13; x < e; x += 7) c.lineTo(x, y + Math.sin(x * 0.17 + l) * 13 + Math.sin(x * 0.43) * 7); c.stroke(); } }); break;
+    case 'list': B([0.34, 0.95, 0.012], [0, 0.47, 0], '#fbf4e0', { r: 0.005 }); sheet(0.33, 0.94, (c, w, h) => { c.fillStyle = '#fffaf0'; c.fillRect(0, 0, w, h); c.lineCap = 'round'; for (let l = 0; l < 13; l++) { const y = h * (0.06 + l * 0.072); c.strokeStyle = '#3a4670'; c.lineWidth = 13; c.beginPath(); for (let x = w * 0.1; x < w * 0.58; x += 9) c.lineTo(x, y + Math.sin(x * 0.17 + l * 2) * 12); c.stroke(); c.strokeStyle = '#d8433a'; c.beginPath(); for (let x = w * 0.7; x < w * 0.9; x += 9) c.lineTo(x, y + Math.sin(x * 0.2 + l) * 10); c.stroke(); } }); break;
     case 'photo': B([0.36, 0.42, 0.016], [0, 0.21, 0], '#ffffff', { r: 0.005 }); sheet(0.35, 0.41, (c, w, h) => { c.fillStyle = '#fffdf6'; c.fillRect(0, 0, w, h); c.fillStyle = '#efe4cc'; c.fillRect(w * 0.08, h * 0.07, w * 0.84, h * 0.72); }); break; // seen from behind
     case 'phone': B([0.2, 0.38, 0.03], [0, 0.19, 0], '#15161c', { r: 0.015 }); B([0.17, 0.33, 0.01], [0, 0.19, 0.016], '#8fe0ff', { glow: 1.1, r: 0.004 }); break;
     case 'coffee': B([0.18, 0.28, 0.18], [0, 0.14, 0], '#ffffff', { r: 0.04 }); B([0.19, 0.12, 0.19], [0, 0.14, 0], '#b5683f', { r: 0.04 }); B([0.2, 0.05, 0.2], [0, 0.3, 0], '#3a2c26'); break;
@@ -169,6 +172,7 @@ export function item(g, name) {
 export function prop(s, name, x, z, text) {
   const g = group(s, x, 0, z), B = (d, p, c, o) => box(g, d, p, c, o);
   switch (name) {
+    case 'stove': { B([1.15, 0.62, 0.62], [0, 0.31, 0], '#c98a50'); B([1.2, 0.06, 0.68], [0, 0.64, 0], '#8fd0c0'); B([0.9, 0.12, 0.5], [0, 0.73, 0], '#e8ecef', { metal: 0.3, rough: 0.4 }); for (const k of [-1, 1]) B([0.1, 0.1, 0.05], [k * 0.28, 0.73, 0.27], '#d8433a', { r: 0.04 }); B([0.5, 0.05, 0.4], [0.08, 0.81, 0], '#4f9fff', { glow: 1.5, cast: false }); B([0.56, 0.3, 0.46], [0.08, 0.98, 0], '#c8d0d6', { r: 0.1, seg: 3, metal: 0.5, rough: 0.3 }); for (const k of [-1, 1]) B([0.1, 0.06, 0.16], [0.08 + k * 0.31, 1.06, 0], '#3a3a42'); B([0.48, 0.03, 0.38], [0.08, 1.135, 0], '#e8903c', { r: 0.01 }); for (let i = 0; i < 3; i++) { const m = B([0.11, 0.2, 0.11], [0.0 + i * 0.09, 1.34 + i * 0.17, -0.05], '#ffffff', { opacity: 0.3, r: 0.05, seg: 3, cast: false }); m.userData.flame = 1.3 + i; } break; }
     case 'phone': B([0.5, 0.6, 0.5], [0, 0.3, 0], '#8a6748'); B([0.3, 0.03, 0.5], [0, 0.63, 0], '#15161c'); B([0.25, 0.03, 0.43], [0, 0.645, 0], '#8fe0ff', { glow: 1.3, r: 0.01 }); break;
     case 'cupcake': case 'envelope': { B([0.62, 0.08, 0.62], [0, 0.72, 0], '#a8734a'); B([0.12, 0.7, 0.12], [0, 0.35, 0], '#7c5334'); const q = group(g, 0, 0.76, 0); item(q, name); q.scale.setScalar(1.25); if (name === 'envelope') q.rotation.x = -0.25; break; }
     case 'lantern': B([0.34, 0.07, 0.34], [0, 0.04, 0], '#33363e'); B([0.24, 0.34, 0.24], [0, 0.25, 0], '#ffc866', { glow: 1.8, cast: false }); B([0.34, 0.08, 0.34], [0, 0.46, 0], '#33363e'); B([0.16, 0.1, 0.05], [0, 0.55, 0], '#33363e'); pt(s, '#ffb050', 9, 6, x, 0.6, z + 0.35); break;
@@ -216,7 +220,7 @@ export const LIGHT = { // sky top/bottom, hemi sky/ground/intensity, key colour/
 };
 
 export function buildSet(scene, name, lighting, seed, text) {
-  const L = LIGHT[lighting], r = rng(seed), indoor = ['bedroom', 'living_room', 'hallway', 'kitchen', 'classroom', 'office', 'laboratory', 'cave', 'cafe', 'shop'].includes(name), inSpace = name === 'space';
+  const L = LIGHT[lighting], r = rng(seed), indoor = ['bedroom', 'living_room', 'hallway', 'kitchen', 'classroom', 'office', 'laboratory', 'cave', 'cafe', 'shop', 'filipino_kitchen', 'bathroom'].includes(name), inSpace = name === 'space';
   const sky = inSpace ? ['#05060f', '#2a2450'] : L.sky;
   scene.background = canvasTex(8, 512, (g) => { const q = g.createLinearGradient(0, 0, 0, 512); q.addColorStop(0, sky[0]); q.addColorStop(0.75, sky[1]); q.addColorStop(1, sky[1]); g.fillStyle = q; g.fillRect(0, 0, 8, 512); });
   const hemi = new THREE.HemisphereLight(L.hemi[0], L.hemi[1], L.hemi[2] * 1.15); scene.add(hemi);

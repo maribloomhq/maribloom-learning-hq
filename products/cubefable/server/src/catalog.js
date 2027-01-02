@@ -21,26 +21,33 @@ export const SETS = {
   beach: 'Sand, sea, palms, umbrella',
   picture: 'No 3D set: shows an uploaded picture. Needs scene.picture with layout full or product. Good for product shots, photos and artwork made elsewhere',
   title_card: 'No 3D set: clean text card in the brand colour. Needs scene.card. Use for openers, key points, offers and the closing call to action',
+  sari_sari_store: 'Filipino corner store with a big wooden sign that shows on_screen_text. Opening shot: no characters, shot wide, move push_in',
+  barangay_street: 'Filipino neighbourhood street: small iron-roof houses, sari-sari store, tricycle, palms, fiesta flags',
+  palengke: 'Filipino wet market: striped stalls of fruit, vegetables and fish, lamps, crates',
+  filipino_kitchen: 'Warm simple Filipino kitchen: capiz window, giant spoon and fork, rice pot, tiles',
+  bathroom: 'Bathroom with a mirror. Put one character at center facing away and use shot mirror to see the face in the glass',
+  barangay_house: 'Front of a simple Filipino house with glowing windows, palms and garden. Good with move reveal',
   stage: 'Plain sweep backdrop for explainers, skits and title moments',
 };
 export const LIGHTING = ['day', 'sunset', 'dusk', 'golden_hour', 'dawn', 'night', 'moonlit', 'lamplight', 'storm', 'neon', 'red_alert', 'studio'];
 export const WEATHER = ['none', 'rain', 'snow', 'fog', 'dust', 'embers', 'fireflies'];
-export const SHOTS = ['wide', 'full', 'medium', 'close_up', 'extreme_close_up', 'two_shot', 'over_shoulder', 'low_angle', 'high_angle', 'dutch', 'top_down', 'insert'];
-export const MOVES = ['static', 'push_in', 'pull_out', 'pan_left', 'pan_right', 'orbit_left', 'orbit_right', 'crane_up', 'crane_down', 'handheld', 'creep_in', 'snap_zoom'];
-export const EMOTIONS = ['neutral', 'happy', 'excited', 'sad', 'worried', 'scared', 'surprised', 'angry', 'smug', 'sleepy', 'determined'];
-export const ACTIONS = ['idle', 'talk', 'walk_in_left', 'walk_in_right', 'walk_away', 'walk_forward', 'run', 'wave', 'point', 'think', 'nod', 'shake_head', 'jump', 'cower', 'dance', 'sit', 'look_around', 'look_up', 'reach', 'shrug', 'celebrate', 'laugh', 'faint', 'creep', 'hold_up', 'offer', 'look_down'];
+export const SHOTS = ['wide', 'full', 'medium', 'close_up', 'extreme_close_up', 'two_shot', 'over_shoulder', 'low_angle', 'high_angle', 'dutch', 'top_down', 'insert', 'mirror'];
+export const MOVES = ['static', 'push_in', 'pull_out', 'pan_left', 'pan_right', 'orbit_left', 'orbit_right', 'crane_up', 'crane_down', 'handheld', 'creep_in', 'snap_zoom', 'reveal'];
+export const EMOTIONS = ['neutral', 'happy', 'excited', 'sad', 'worried', 'scared', 'surprised', 'angry', 'smug', 'sleepy', 'determined', 'embarrassed', 'touched'];
+export const ACTIONS = ['idle', 'talk', 'walk_in_left', 'walk_in_right', 'walk_away', 'walk_forward', 'run', 'wave', 'point', 'think', 'nod', 'shake_head', 'jump', 'cower', 'dance', 'sit', 'look_around', 'look_up', 'reach', 'shrug', 'celebrate', 'laugh', 'faint', 'creep', 'hold_up', 'offer', 'look_down', 'look_away', 'hug', 'cook', 'hide_forehead', 'run_left', 'run_right', 'hide_run_left', 'hide_run_right'];
 /** Things a character can carry in the right hand. Shot `insert` is a close-up of it. */
-export const ITEMS = ['cupcake', 'cupcakes', 'envelope', 'letter', 'photo', 'phone', 'coffee', 'flowers', 'gift', 'book', 'parcel'];
-export const POSITIONS = ['far_left', 'left', 'center', 'right', 'far_right', 'back_left', 'back_center', 'back_right', 'front_left', 'front_right'];
+export const ITEMS = ['cupcake', 'cupcakes', 'envelope', 'letter', 'photo', 'phone', 'coffee', 'flowers', 'gift', 'book', 'parcel', 'list'];
+export const POSITIONS = ['far_left', 'left', 'center', 'right', 'far_right', 'back_left', 'back_center', 'back_right', 'front_left', 'front_right', 'hug_left', 'hug_right'];
 export const FACING = ['camera', 'left', 'right', 'away'];
-export const PROPS = ['phone', 'lantern', 'door', 'chest', 'table', 'chair', 'tree', 'car', 'sign', 'gift', 'book', 'tv', 'bed', 'note', 'cake', 'clock', 'mirror', 'telescope', 'robot_toy', 'campfire', 'globe', 'plant', 'box', 'flowers', 'coffee', 'laptop', 'shopping_bag', 'cupcake', 'envelope'];
+export const PROPS = ['phone', 'lantern', 'door', 'chest', 'table', 'chair', 'tree', 'car', 'sign', 'gift', 'book', 'tv', 'bed', 'note', 'cake', 'clock', 'mirror', 'telescope', 'robot_toy', 'campfire', 'globe', 'plant', 'box', 'flowers', 'coffee', 'laptop', 'shopping_bag', 'cupcake', 'envelope', 'stove'];
 export const TRANSITIONS = ['cut', 'fade_in', 'fade_out', 'fade_both', 'flash', 'glitch'];
 export const EFFECTS = ['light_flicker', 'lightning', 'blackout', 'slow_dim', 'screen_shake', 'sparkles'];
-export const SFX = ['whoosh', 'impact', 'boom', 'riser', 'heartbeat', 'door_creak', 'door_slam', 'footsteps', 'knock', 'wind', 'rain', 'thunder', 'static', 'glitch', 'ding', 'pop', 'boing', 'record_scratch', 'sad_trombone', 'drumroll', 'rimshot', 'phone_buzz', 'clock_tick', 'crickets', 'birds', 'chime', 'typing', 'whisper_noise', 'success', 'fail_buzz'];
+export const SFX = ['whoosh', 'impact', 'boom', 'riser', 'heartbeat', 'door_creak', 'door_slam', 'footsteps', 'knock', 'wind', 'rain', 'thunder', 'static', 'glitch', 'ding', 'pop', 'boing', 'record_scratch', 'sad_trombone', 'drumroll', 'rimshot', 'phone_buzz', 'clock_tick', 'crickets', 'birds', 'chime', 'typing', 'whisper_noise', 'success', 'fail_buzz', 'crowd', 'sizzle'];
 export const MUSIC = ['none', 'dread', 'playful', 'tender', 'curious', 'wonder', 'tense', 'upbeat', 'romantic', 'epic', 'corporate'];
 /** Visual styles. Any of them works with any genre. */
 export const LOOKS = {
   block: '3D block animation: small heads, wide bodies, strong colour, soft backgrounds',
+  toy: 'Cute blocky toy figures: big square heads with rounded edges, chunky hair, mitten hands, soft plastic shine, cheerful colour. Best for text on foreheads',
   toon: 'Friendly 3D cartoon: big heads and large expressive eyes',
   clay: 'Stop-motion clay: rounded shapes, matte surfaces, hand-animated rhythm',
   comic: 'Comic book: flat shading with ink outlines',
@@ -76,11 +83,11 @@ export const CAPTION_STYLES = ['word', 'pop', 'clean', 'eerie'];
 export const CHARACTER = {
   kinds: ['person', 'robot', 'critter', 'shade'],
   builds: ['kid', 'average', 'tall', 'broad'],
-  hair: ['none', 'short', 'shaggy', 'flame', 'bob', 'long', 'bun', 'spiky', 'curly', 'ponytail', 'cap', 'beanie', 'hood', 'helmet'],
-  outfits: ['tee', 'hoodie', 'dress', 'suit', 'coat', 'overalls', 'uniform'],
-  accessories: ['glasses', 'backpack', 'scarf', 'headphones', 'crown', 'bow', 'moustache', 'beard', 'satchel', 'badge', 'antenna'],
-  patterns: ['none', 'stripes', 'striped_sleeves', 'checks', 'flames', 'dots', 'varsity'],
-  emblems: ['none', 'star', 'heart', 'bolt', 'moon', 'sun', 'skull', 'paw', 'leaf', 'number'],
+  hair: ['none', 'short', 'shaggy', 'flame', 'bob', 'long', 'bun', 'spiky', 'curly', 'ponytail', 'cap', 'beanie', 'hood', 'helmet', 'slick'],
+  outfits: ['tee', 'hoodie', 'dress', 'suit', 'coat', 'overalls', 'uniform', 'jersey'],
+  accessories: ['glasses', 'backpack', 'scarf', 'headphones', 'crown', 'bow', 'moustache', 'beard', 'satchel', 'badge', 'antenna', 'round_glasses', 'sunglasses', 'watch'],
+  patterns: ['none', 'stripes', 'striped_sleeves', 'checks', 'flames', 'dots', 'varsity', 'trim'],
+  emblems: ['none', 'star', 'heart', 'bolt', 'moon', 'sun', 'skull', 'paw', 'leaf', 'number', 'question'],
   ears: ['cat', 'bear', 'fox', 'bunny'],
 };
 

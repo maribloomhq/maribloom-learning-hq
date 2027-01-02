@@ -57,7 +57,7 @@ export function drawFlat(g, job, t, shots) {
   if (card) text(g, job, card, side ? { x: W * 0.53, y: top, w: W * 0.41, h: bottom - top } : { x: W * 0.09, y: B.y + B.h + H * 0.015, w: W * 0.82, h: bottom - B.y - B.h - H * 0.015 }, t, side);
 }
 /** Caption height for each frame shape, clear of the apps' own buttons in tall video. */
-export const capY = (job) => { const a = job.width / job.height; return a > 1.2 ? 0.86 : a > 0.9 ? 0.83 : a > 0.7 ? 0.8 : job.scene.picture?.layout === 'inset' ? 0.75 : 0.685; };
+export const capY = (job) => { const a = job.width / job.height; if (job.style.caption_position === 'bottom') return a > 1.2 ? 0.88 : a > 0.7 ? 0.85 : 0.79; return a > 1.2 ? 0.86 : a > 0.9 ? 0.83 : a > 0.7 ? 0.8 : job.scene.picture?.layout === 'inset' ? 0.75 : 0.685; };
 export function inset(g, job, t) {
   const p = job.scene.picture, im = p?.layout === 'inset' && job.pics[p.asset]; if (!im) return;
   const W = job.width, H = job.height, land = W > H * 1.2, k = easeOut((t - 0.15) / 0.35), mw = W * (land ? 0.3 : 0.56), mh = H * (land ? 0.5 : 0.25), s = Math.min(mw / im.width, mh / im.height), w = im.width * s, h = im.height * s, pad = Math.min(W, H) * 0.014, x = land ? W * 0.95 - w : (W - w) / 2, y = H * (land ? 0.1 : 0.075) - (1 - k) * H * 0.04;

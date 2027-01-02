@@ -7,7 +7,7 @@ A general-purpose AI video creator that plugs into a buyer's own ChatGPT or Clau
 | Choice | Options |
 |---|---|
 | Genre | Story, cinematic, commercial, educational, comedy, romance, drama, horror |
-| Visual style | 3D block, toon, clay, comic, cinematic. Any style with any genre |
+| Visual style | 3D block, toy, toon, clay, comic, cinematic. Any style with any genre |
 | Language | English, Spanish, French, Italian, Brazilian Portuguese, Hindi. German, Dutch, Polish, Swedish, Turkish, Indonesian and Filipino (Tagalog or Taglish) with premium voices |
 | Length | 5 seconds up to the plan limit (40 to 120 seconds) |
 | Characters | 30 ready-made, their own designs, or none |
@@ -30,7 +30,7 @@ It makes animation, text cards and moving pictures. It does not generate live-ac
 | Rendering engine | `server/src/render/` |
 | License dashboard | `/admin` on your site |
 | Asset license inventory | [ASSET-LICENSES.md](ASSET-LICENSES.md) |
-| Sample videos | `samples/`: `sunfold` (commercial), `cafe` (romance, Spanish), `star` (cinematic), `ice` (educational), `one-door` (story), `two-cupcakes` (drama; also `-tagalog` and `-taglish`), `the-one-rule` (horror) |
+| Sample videos | `samples/`: `sunfold` (commercial), `cafe` (romance, Spanish), `star` (cinematic), `ice` (educational), `one-door` (story), `two-cupcakes` (drama; also `-tagalog` and `-taglish`), `the-one-rule` (horror), `utang-sa-noo` (Filipino comedy-drama in the toy style) |
 | Hosting and launch steps | [OWNER-GUIDE.md](OWNER-GUIDE.md) |
 | Platform rules checked, with sources | [PLATFORM-NOTES.md](PLATFORM-NOTES.md) |
 

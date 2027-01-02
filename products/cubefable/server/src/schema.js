@@ -63,8 +63,9 @@ export const sceneSchema = z.object({
     facing: enumOf(C.FACING).default('camera'),
     action: enumOf(C.ACTIONS).default('idle'),
     emotion: enumOf(C.EMOTIONS).default('neutral'),
+    forehead: z.object({ text: z.string().min(1).max(40), at: z.number().min(0).max(30).default(0).describe('Seconds into the scene when it pops on; 0 means it is already there') }).strict().optional().describe('Glowing words on the forehead'),
     holding: enumOf(C.ITEMS).optional().describe('Carried in the right hand. Show it with shot insert'),
-  }).strict()).max(5).default([]),
+  }).strict()).max(8).default([]),
   props: z.array(z.object({
     name: enumOf(C.PROPS),
     position: enumOf(C.POSITIONS).default('front_right'),
@@ -83,7 +84,9 @@ export const sceneSchema = z.object({
     volume: z.number().min(0).max(1).default(0.7),
   }).strict()).max(6).default([]),
   effects: z.array(enumOf(C.EFFECTS)).max(3).default([]),
-  on_screen_text: z.string().max(48).optional(),
+  on_screen_text: z.string().max(80).optional(),
+  text_at: z.number().min(0).max(30).optional().describe('Seconds into the scene when on_screen_text appears'),
+  music: enumOf(C.MUSIC).optional().describe('Change the music from this scene on, for example tender for an emotional ending'),
   transition: enumOf(C.TRANSITIONS).default('cut'),
   min_duration: z.number().min(1).max(15).default(1.2),
 }).strict();
@@ -95,6 +98,7 @@ export const styleSchema = z.object({
   music_volume: z.number().min(0).max(1).default(0.35),
   caption_style: enumOf(C.CAPTION_STYLES).default('word'),
   caption_accent: hex.default('#ffd23f'),
+  caption_position: z.enum(['middle', 'bottom']).default('middle').describe('bottom: lower in the frame'),
   look: enumOf(Object.keys(C.LOOKS)).default('block').describe('Visual style: ' + Object.entries(C.LOOKS).map(([k, v]) => `${k} = ${v}`).join('; ')),
   aspect: enumOf(Object.keys(C.ASPECTS)).default('9:16').describe('Frame shape. Changing it redraws every scene'),
   language: enumOf(Object.keys(C.LANGUAGES)).default('en').describe('Language of the narration and captions. Write every line in it'),
@@ -146,6 +150,7 @@ export function checkStoryboard({ cast, scenes, style }, config, assets) {
       if (here.has(c.id)) problems.push(`Scene "${s.id}" lists character "${c.id}" twice.`);
       here.add(c.id);
     }
+    if ([s.camera, ...(s.cuts ?? [])].some((k) => k.shot === 'mirror') && !(s.set === 'bathroom' && s.characters[0]?.facing === 'away')) problems.push(`Scene "${s.id}": shot mirror needs set bathroom and its first character facing away.`);
     const spots = s.characters.map((c) => c.position);
     if (new Set(spots).size !== spots.length) problems.push(`Scene "${s.id}" puts two characters in the same position.`);
     if (s.camera.focus !== 'group' && !here.has(s.camera.focus)) problems.push(`Scene "${s.id}" focuses on "${s.camera.focus}", who is not in the scene.`);
