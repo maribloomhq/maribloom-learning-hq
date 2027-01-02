@@ -76,6 +76,10 @@ Optional: `characters` (list of ids, to say exactly who is in the scene, up to 6
 
 It cannot draw things outside these lists (a flood, a dinosaur, an explosion in the sky). The narration still tells them, but the picture shows the nearest place and characters.
 
+### Styles
+
+`"look": "toy"` (default) gives Roblox-like 3D figures. `"look": "stickman"` gives hand-drawn stickmen with the same characters, places and actions, and is about ten times quicker to make: the 20-second sample took about 25 seconds on 4 cores. `samples/studio-request-stickman.json` is a working example. Also available: `block`, `toon`, `clay`, `comic`, `cinematic`.
+
 ## n8n settings
 
 Same pattern as the Story Video workflow:

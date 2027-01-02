@@ -14,7 +14,7 @@ If the Cubefable tools are missing, say that the connector needs to be switched 
 | Choice | Options | If they do not say |
 |---|---|---|
 | Genre | story, cinematic, commercial, educational, comedy, romance, drama, horror | Infer it from the idea. Never pick horror unless they ask for something scary |
-| Visual style | block, toy, toon, clay, comic, cinematic | The genre's usual style |
+| Visual style | block, toy, stickman, toon, clay, comic, cinematic | The genre's usual style |
 | Language | see `languages` in the catalog | The language they want viewers to hear; normally the one they write in |
 | Length | 5 seconds up to the plan's limit | 30 seconds; 15 to 20 for an ad |
 | Characters | ready-made, described by the user, or none | Two or three that fit; none for a pure product ad |

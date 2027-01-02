@@ -17,7 +17,7 @@ for (const p of PRESETS) {
   ff(['-i', '-', '-vf', dark ? 'crop=360:480:0:0,scale=300:-2' : 'crop=360:480:0:36,scale=300:-2', '-q:v', '4', new URL(`${c.id}.jpg`, cast).pathname], Buffer.from(await r.frame(30)));
 }
 const looks = at('looks'); fs.mkdirSync(looks, { recursive: true });
-for (const look of Object.keys(LOOKS)) { // one scene, five styles
+for (const look of Object.keys(LOOKS)) { // one scene in every style
   const ids = ['nia', 'kenji'], cast = PRESETS.filter((p) => ids.includes(p.id)).map((p) => characterSchema.parse(p)), scene = sceneSchema.parse({ id: 's1', set: 'cafe', lighting: 'day', camera: { shot: 'medium', focus: 'nia' }, characters: [{ id: 'nia', emotion: 'happy' }] });
   await r.load({ scene, cast, style: styleSchema.parse({ look }), seed: 'site', width: 480, height: 480, fps: 24, duration: 3, words: [], mouths: {}, sfx: [] }); ff(['-i', '-', '-q:v', '3', new URL(`${look}.jpg`, looks).pathname], Buffer.from(await r.frame(30)));
 }

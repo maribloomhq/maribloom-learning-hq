@@ -7,7 +7,7 @@ A general-purpose AI video creator that plugs into a buyer's own ChatGPT or Clau
 | Choice | Options |
 |---|---|
 | Genre | Story, cinematic, commercial, educational, comedy, romance, drama, horror |
-| Visual style | 3D block, toy, toon, clay, comic, cinematic. Any style with any genre |
+| Visual style | 3D block, toy, stickman, toon, clay, comic, cinematic. Any style with any genre |
 | Language | English, Spanish, French, Italian, Brazilian Portuguese, Hindi. German, Dutch, Polish, Swedish, Turkish, Indonesian and Filipino (Tagalog or Taglish) with premium voices |
 | Length | 5 seconds up to the plan limit (40 to 120 seconds) |
 | Characters | 30 ready-made, their own designs, or none |

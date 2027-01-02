@@ -21,7 +21,7 @@
       "interface": {
         "displayName": "Cubefable",
         "shortDescription": "Create videos in any genre",
-        "longDescription": "Create ads, stories, lessons, comedy, romance and more. Choose the genre, visual style (3D block, toon, clay, comic or cinematic), language, length, characters and aspect ratio. Add product pictures, a logo and brand colours. ChatGPT writes and plans; the studio renders the video with narration, word-timed captions, sound effects and music. Reopen projects and redraw a single scene. Sign in with an existing Cubefable account; rendering uses the credits already in that account, and ChatGPT shows an estimate and asks before it renders.",
+        "longDescription": "Create ads, stories, lessons, comedy, romance and more. Choose the genre, visual style (3D block, toy, stickman, toon, clay, comic or cinematic), language, length, characters and aspect ratio. Add product pictures, a logo and brand colours. ChatGPT writes and plans; the studio renders the video with narration, word-timed captions, sound effects and music. Reopen projects and redraw a single scene. Sign in with an existing Cubefable account; rendering uses the credits already in that account, and ChatGPT shows an estimate and asks before it renders.",
         "developerName": "Cubefable",
         "category": "Productivity",
         "capabilities": [

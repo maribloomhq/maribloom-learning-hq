@@ -1,5 +1,6 @@
 import { THREE, clamp, lerp, ease, easeOut, wob, rng, box, setRound } from './util.js';
 import { drawFlat, finish } from './flat.js';
+import { drawStick } from './stick.js';
 import { buildCharacter, travel } from './characters.js';
 import { buildSet, prop, item } from './sets.js';
 import { drawOverlay, SIGNS } from './overlay.js';
@@ -23,6 +24,7 @@ window.loadScene = async (job) => {
   job.pics = {}; for (const [k, url] of Object.entries(job.images ?? {})) { const im = new Image(); im.src = url; await im.decode(); const c = new OffscreenCanvas(8, 8), g = c.getContext('2d'); g.drawImage(im, 0, 0, 8, 8); im.clear = [0, 7, 56, 63].every((p) => g.getImageData(p % 8, p >> 3, 1, 1).data[3] < 128); job.pics[k] = im; } // clear corners mean a cut-out
   if (cur) cur.scene.traverse((o) => { if (o.isMesh && o.material.map) { o.material.map.dispose(); } });
   if (FLAT.has(job.scene.set)) { cur = { job, flat: true, scene: new THREE.Scene(), shots: shotList(job) }; return true; }
+  if (job.style.look === 'stickman') { cur = { job, stick: true, scene: new THREE.Scene(), shots: shotList(job) }; return true; }
   const how = LOOK[job.style.look]; setRound(how.round ?? 1);
   const sc = job.scene, scene = new THREE.Scene(), env = buildSet(scene, sc.set, sc.lighting, job.seed + sc.set, sc.on_screen_text);
   const people = sc.characters.map((c, i) => { const spec = job.cast.find((k) => k.id === c.id), rig = buildCharacter(spec, job.style.look); scene.add(rig.root); if (c.holding) { rig.item = new THREE.Group(); rig.item.position.set(0, rig.handY - 0.02, 0.17); const q = new THREE.Group(); q.position.y = 0.04; rig.item.add(q); item(q, c.holding); rig.hand.add(rig.item); } let [x, z] = SPOT[c.position]; if (sc.set === 'hallway') x = clamp(x, -1.15, 1.15); if (c.forehead) rig.label(c.forehead.text); if (/hug/.test(c.action)) z = spec.build === 'kid' ? 0.14 : -0.06; return { ...c, spec, rig, x, z, phase: i * 1.37 }; });
@@ -120,6 +122,7 @@ function aim(T) { // camera solver: picks framing from who is on screen, then ap
 }
 
 function frame(i) {
+  if (cur.stick) { const t = i / cur.job.fps; og.globalAlpha = 1; drawStick(og, cur.job, t, cur.shots, feel, lightning(cur.job, t)); drawOverlay(og, cur.job, t, 0); return; }
   if (cur.flat) { const t = i / cur.job.fps; og.globalAlpha = 1; drawFlat(og, cur.job, t, cur.shots); if (cur.job.style.look === 'cinematic') finish(og, cur.job, i); drawOverlay(og, cur.job, t, 0); return; }
   const { job, how, scene, env, people, lights } = cur, real = i / job.fps, t = how.step ? Math.floor(i / how.step) * how.step / job.fps : real, dur = job.duration, fx = new Set(job.scene.effects);
   const now = job.words.find((w) => t >= w.start - 0.05 && t <= w.end + 0.12), talker = now && people.find((p) => p.id === now.speaker);
@@ -130,13 +133,14 @@ function frame(i) {
   let k = 1, flash = 0;
   if (fx.has('light_flicker')) { const r = rng(Math.floor(t * 14) + 'f')(); k = r < 0.3 ? 0.25 : r < 0.42 ? 0.6 : 1; }
   if (fx.has('slow_dim')) k *= lerp(1, 0.3, ease(t / dur));
-  if (fx.has('lightning')) { const hits = job.sfx.filter((s) => s.name === 'thunder').map((s) => Math.max(0, s.time - 0.15)); for (const h of hits.length ? hits : [dur * 0.3]) { const q = t - h; if (q >= 0 && q < 0.5) flash += q < 0.07 ? 1 : q < 0.13 ? 0.15 : Math.exp(-(q - 0.13) * 9) * 0.9; } }
+  flash += lightning(job, t);
   const L = env.L; env.hemi.intensity = L.hemi[2] * 1.15 * lerp(0.35, 1, k) + flash * 2.2; env.key.intensity = L.key[1] * k + flash * 5; for (const l of lights) l.intensity = l.userData.base * k * (1 + wob(t * 3, l.position.x) * 0.05);
   paint(scene, aim(t), t); whip(t);
   if (how.grade) { const W = out.width, H = out.height, q = og.createLinearGradient(0, 0, W * 0.3, H); q.addColorStop(0, 'rgba(255,214,150,.26)'); q.addColorStop(1, 'rgba(255,170,130,.16)'); og.globalCompositeOperation = 'soft-light'; og.fillStyle = q; og.fillRect(0, 0, W, H); og.globalCompositeOperation = 'source-over'; }
   if (how.film) finish(og, job, i);
   drawOverlay(og, job, real, flash);
 }
+function lightning(job, t) { let f = 0; if (!job.scene.effects.includes('lightning')) return f; const hits = job.sfx.filter((s) => s.name === 'thunder').map((s) => Math.max(0, s.time - 0.15)); for (const h of hits.length ? hits : [job.duration * 0.3]) { const q = t - h; if (q >= 0 && q < 0.5) f += q < 0.07 ? 1 : q < 0.13 ? 0.15 : Math.exp(-(q - 0.13) * 9) * 0.9; } return f; }
 const feel = (p, t) => cur.shots.filter((s) => s.emotion && s.focus === p.id && t >= s.from).at(-1)?.emotion ?? p.emotion;
 const CLOSE = new Set(['insert', 'close_up', 'extreme_close_up', 'medium', 'low_angle', 'dutch']);
 let soft;

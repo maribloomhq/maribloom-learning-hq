@@ -27,11 +27,11 @@ export const travel = (action, t, dur, label = 0, camera = false) => {
   const m = /(run|sprint)_(left|right)$/.exec(action); return m ? (m[2] === 'left' ? -1 : 1) * (t - dur / 2) * (m[1] === 'sprint' ? 4 : 2.5) : 0;
 };
 /** Acted-out moments change the face along the way. t runs from scene start, L is when the forehead words arrive. */
-const acted = (action, t, L, e) => ({
+export const acted = (action, t, L, e) => ({
   yawn_shock: () => (t < L - 0.38 ? 'yawn' : t < L ? 'sleepy' : 'surprised'), show_off: () => (t < L ? 'smug' : 'scared'),
   wave_then_shy: () => (t < L + 0.15 ? 'happy' : t < L + 0.95 ? 'embarrassed' : 'whistle'), tearful_hug: () => (t < L ? 'neutral' : t < L + 1.75 ? 'trembling' : 'touched'),
 }[action]?.() ?? e);
-const FACES = { // brow lift, brow tilt (+ = worried), eye openness, pupil scale, mouth curve, resting gape
+export const FACES = { // brow lift, brow tilt (+ = worried), eye openness, pupil scale, mouth curve, resting gape
   neutral: [0, 0, 1, 1, 0.12, 0], happy: [0.15, 0.1, 0.95, 1.1, 0.9, 0.1], excited: [0.5, 0.1, 1.18, 1.2, 1, 0.4],
   sad: [0.1, 0.75, 0.75, 1.05, -0.7, 0], worried: [0.3, 0.6, 1.02, 0.9, -0.35, 0], scared: [0.7, 0.6, 1.3, 0.55, -0.5, 0.35],
   surprised: [0.9, 0, 1.32, 0.8, 0, 0.6], angry: [-0.5, -0.8, 0.78, 0.85, -0.6, 0], smug: [0.1, -0.25, 0.62, 1, 0.6, 0],

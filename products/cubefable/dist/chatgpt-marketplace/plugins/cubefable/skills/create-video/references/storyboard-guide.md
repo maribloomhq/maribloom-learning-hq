@@ -31,6 +31,7 @@ Set `style.look`. Any style suits any genre.
 |---|---|---|
 | `block` | 3D block animation, small heads, strong colour | fast stories, comedy, gaming audiences |
 | `toy` | cute blocky figures with big square heads, chunky hair and mitten hands | funny shorts, family stories, words on foreheads |
+| `stickman` | hand-drawn stickmen, marker lines, pastel doodle places; quickest to draw | funny what-ifs, explainers, daily shorts, words on foreheads |
 | `toon` | friendly cartoon, big expressive faces | ads, children's topics, explainers |
 | `clay` | stop-motion clay, rounded and matte | romance, food, gentle stories |
 | `comic` | flat colour with ink outlines | education, humour, action |

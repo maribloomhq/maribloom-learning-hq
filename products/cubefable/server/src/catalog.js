@@ -48,6 +48,7 @@ export const MUSIC = ['none', 'dread', 'playful', 'tender', 'curious', 'wonder',
 export const LOOKS = {
   block: '3D block animation: small heads, wide bodies, strong colour, soft backgrounds',
   toy: 'Cute blocky toy figures: big square heads with rounded edges, chunky hair, mitten hands, soft plastic shine, cheerful colour. Best for text on foreheads',
+  stickman: 'Hand-drawn stickman doodles: round heads, thin line arms and legs, marker outlines and pastel places. Simple, funny and quick to draw',
   toon: 'Friendly 3D cartoon: big heads and large expressive eyes',
   clay: 'Stop-motion clay: rounded shapes, matte surfaces, hand-animated rhythm',
   comic: 'Comic book: flat shading with ink outlines',

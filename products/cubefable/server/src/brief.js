@@ -58,12 +58,12 @@ function buildCast(list, voice, notes) {
 const SPOTS = { 1: ['center'], 2: ['left', 'right'], 3: ['left', 'center', 'right'], 4: ['left', 'right', 'back_left', 'back_right'], 5: ['left', 'center', 'right', 'back_left', 'back_right'], 6: ['left', 'center', 'right', 'back_left', 'back_right', 'back_center'] };
 const nameIn = (c, t) => [c.id.replaceAll('_', ' '), c.id, low(c.name)].some((n) => new RegExp(`(^|[^\\p{L}\\p{N}_])${n.replace(/[^\p{L}\p{N} _]/gu, '.')}($|[^\\p{L}\\p{N}_])`, 'u').test(t));
 
-function buildScene(s, i, cast, prev, notes) {
+function buildScene(s, i, cast, prev, notes, look) {
   const where = `scenes.${i}`, all = low(`${s.shot} ; ${s.animation} ; ${s.camera}`), set = pick(s.shot, PLACE, Object.keys(C.SETS).filter((k) => !['picture', 'title_card'].includes(k))) ?? pick(s.animation, PLACE) ?? prev?.set ?? 'barangay_street';
   if (!pick(s.shot, PLACE, Object.keys(C.SETS)) && !pick(s.animation, PLACE)) notes.push(`${where}.shot: no known place found, so "${set}" was used.`);
   const lighting = pick(s.light, LIGHT, C.LIGHTING) ?? (s.light ? null : prev?.lighting) ?? 'day'; if (s.light && !pick(s.light, LIGHT, C.LIGHTING)) notes.push(`${where}.light: "${s.light.slice(0, 40)}" was not recognised, so "day" was used.`);
   let who = s.characters ? s.characters.map((n) => cast.find((c) => c.id === slug(n)) ?? (() => { throw new UserError(`${where}.characters: "${n}" is not in your characters list.`); })()) : cast.filter((c) => nameIn(c, low(`${s.shot} ; ${s.animation} ; ${s.text}`)));
-  const signs = set === 'story_sign' || (set === 'sari_sari_store' && /\bsign|karatula/.test(all)); if (signs && !s.characters) who = []; else if (!who.length && !s.characters) { who = prev?.who?.length ? prev.who : [cast[0]]; notes.push(`${where}: no character was named, so ${who.map((c) => c.name).join(' and ')} was used.`); }
+  const signs = set === 'story_sign' || (set === 'sari_sari_store' && /\bsign|karatula/.test(all)); if (signs && !s.characters) who = look === 'stickman' ? [cast[0]] : []; else if (!who.length && !s.characters) { who = prev?.who?.length ? prev.who : [cast[0]]; notes.push(`${where}: no character was named, so ${who.map((c) => c.name).join(' and ')} was used.`); }
   who = [...new Map(who.slice(0, 6).map((c) => [c.id, c])).values()];
   // Text: "PAKO: P50" glows on that forehead; anything else is a title, or the words on the sign.
   const tag = s.text.match(/^\s*([^:]{1,40}):\s*(.+)$/s), owner = tag && (who.find((c) => nameIn(c, low(tag[1]))) ?? (/forehead|noo/i.test(tag[1]) ? who[0] : null)); let title = owner ? '' : s.text.trim();
@@ -76,11 +76,12 @@ function buildScene(s, i, cast, prev, notes) {
     if (action === 'run_right' && n % 2 && !/chas|habol/.test(t)) action = 'run_left'; if (action === 'hug' && !hugging) action = 'celebrate'; if (hugging) { action = 'hug'; position = n ? 'hug_right' : 'hug_left'; facing = n ? 'left' : 'right'; if (emotion === 'neutral') emotion = 'happy'; }
     const mirror = set === 'bathroom' && who.length === 1 && /mirror|salamin/.test(all); if (mirror) { facing = 'away'; if (action !== 'yawn_shock') action = 'idle'; } else if (action === 'yawn_shock' && owner?.id !== c.id) { action = 'idle'; emotion = 'yawn'; }
     if (owner?.id === c.id && !hugging && !mirror) facing = 'camera'; // forehead words must face the viewer
-    const holding = pick(t, HOLD, []) ?? (action === 'cook' ? 'ladle' : null), at = action === 'yawn_shock' ? 1.2 : 0.5;
+    const holding = signs ? null : pick(t, HOLD, []) ?? (action === 'cook' ? 'ladle' : null), at = action === 'yawn_shock' ? 1.2 : 0.5;
     return { id: c.id, position, facing, action, emotion, ...(holding ? { holding } : {}), ...(owner?.id === c.id ? { forehead: { text: tag[2].trim(), at } } : {}) };
   });
   const mirror = characters[0]?.facing === 'away' && set === 'bathroom', focus = (owner ?? who.find((c) => nameIn(c, low(s.camera))) ?? (pick(s.shot, SHOT, C.SHOTS) === 'close_up' ? who.find((c) => nameIn(c, low(s.shot))) : null) ?? (who.length === 1 ? who[0] : null))?.id ?? 'group';
   let shot = mirror ? 'mirror' : pick(`${s.shot} ; ${s.camera}`, SHOT, C.SHOTS.filter((x) => !['insert', 'mirror'].includes(x))) ?? (!who.length ? 'wide' : who.length === 1 ? 'medium' : hugging ? 'medium' : 'two_shot'), move = pick(`${s.camera}`, MOVE, C.MOVES) ?? (shot === 'mirror' ? 'snap_zoom' : 'push_in');
+  if (signs && who.length && !s.characters) { Object.assign(characters[0], { action: 'point', emotion: 'surprised', facing: 'camera' }); shot = 'wide'; }
   if (!who.length) shot = set === 'story_sign' ? 'close_up' : 'wide'; if (shot === 'two_shot' && who.length < 2) shot = 'medium'; if (shot === 'over_shoulder' && who.length < 2) shot = 'medium'; if (move === 'dolly_to' && who.length < 2) move = 'push_in';
   const speedy = characters.some((c) => /sprint/.test(c.action)), sfx = []; for (const [re, name] of SOUND) if (re.test(all) && sfx.length < 3) sfx.push({ name, at: 0, volume: name === 'crowd' ? 0.7 : 0.5 });
   if (['rush_in', 'whip_pan', 'snap_zoom'].includes(move)) sfx.push({ name: 'whoosh', at: 0, volume: 0.5 }); for (const c of characters) if (c.forehead) sfx.push({ name: 'ding', at: c.forehead.at, volume: 0.9 });
@@ -96,7 +97,7 @@ export function readBrief(body) {
   if (!voice) { voice = config.studioVoiceId || Object.keys(known).find((k) => known[k].provider !== 'local') || ''; if (!voice) throw new UserError('voice_id: give an ElevenLabs voice id.'); }
   if (!known[voice]) { if (!/^[A-Za-z0-9]{10,40}$/.test(voice)) throw new UserError(`voice_id: "${voice}" is not an ElevenLabs voice id or a studio voice name.`); if (!config.elevenLabsKey) throw Object.assign(new UserError('ELEVENLABS_API_KEY is not set on the server, so this voice cannot be used.'), { status: 503 }); voice = C.directVoice(voice); }
   const cast = buildCast(b.characters, voice, notes), scenes = []; let prev = null;
-  for (const [i, s] of b.scenes.entries()) { prev = buildScene(s, i, cast, prev, notes); scenes.push(prev.scene); }
+  for (const [i, s] of b.scenes.entries()) { prev = buildScene(s, i, cast, prev, notes, b.look); scenes.push(prev.scene); }
   const style = styleSchema.parse({ look: b.look, aspect: b.aspect, language: b.language, pace: 'fast', caption_style: 'pop', caption_position: 'bottom', caption_accent: '#ffdd2e', narrator_voice: voice, narrator_speed: b.voice_speed, music: b.music, music_volume: 0.42 });
   for (const s of scenes) { // a cooking shot frames only the cook, so cut to the other person too
     const cook = s.characters.find((c) => c.action === 'cook'), mate = cook && s.characters.find((c) => c !== cook); if (mate) { if (s.characters.length === 2) { cook.position = 'right'; s.props.forEach((p) => { p.position = 'right'; }); mate.position = 'far_left'; mate.facing = 'camera'; } s.camera.focus = cook.id; s.cuts = [{ shot: 'close_up', move: 'push_in', focus: mate.id }]; }
