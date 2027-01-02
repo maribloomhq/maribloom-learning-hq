@@ -1,0 +1,14 @@
+interface:
+  display_name: "Make a story video"
+  short_description: "Idea or script to finished video"
+  brand_color: "#2B2350"
+  default_prompt: "Make a 30 second funny story video about a robot who is afraid of toast."
+policy:
+  allow_implicit_invocation: true
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "cubefable"
+      description: "Cubefable projects and rendering"
+      transport: "streamable_http"
+      url: "https://studio.example.com/mcp"

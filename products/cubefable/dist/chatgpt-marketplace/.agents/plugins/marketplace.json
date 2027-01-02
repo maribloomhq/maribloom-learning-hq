@@ -1,0 +1,20 @@
+{
+  "name": "cubefable-store",
+  "interface": {
+    "displayName": "Cubefable"
+  },
+  "plugins": [
+    {
+      "name": "cubefable",
+      "source": {
+        "source": "local",
+        "path": "./plugins/cubefable"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

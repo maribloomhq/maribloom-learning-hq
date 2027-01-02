@@ -1,0 +1,14 @@
+{
+  "name": "cubefable-store",
+  "description": "Cubefable for Claude",
+  "owner": {
+    "name": "Cubefable"
+  },
+  "plugins": [
+    {
+      "name": "cubefable",
+      "source": "./plugins/cubefable",
+      "description": "Turns story ideas into vertical animated videos with original block-style characters, narration, captions and sound. Requires a Cubefable account."
+    }
+  ]
+}

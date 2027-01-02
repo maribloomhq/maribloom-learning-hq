@@ -1,0 +1,6 @@
+Cubefable buyer package
+
+Licensed, not sold, to the holder of a Cubefable account for use with that account.
+You may install it in your own ChatGPT and Claude accounts. You may not resell,
+sublicense or redistribute it. Videos you make are yours.
+A list of third-party components is available from support.

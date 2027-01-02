@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "cubefable": {
+      "type": "http",
+      "url": "https://studio.example.com/mcp"
+    }
+  }
+}

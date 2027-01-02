@@ -1,0 +1,127 @@
+import { z } from 'zod';
+import * as C from './catalog.js';
+
+const id = z.string().regex(/^[a-z][a-z0-9_]{0,31}$/, 'use lowercase letters, digits and underscores, starting with a letter');
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'use a #rrggbb colour');
+const enumOf = (list) => z.enum(list);
+
+export const characterSchema = z.object({
+  id,
+  name: z.string().min(1).max(40),
+  role: z.string().max(200).default(''),
+  kind: enumOf(C.CHARACTER.kinds).default('person'),
+  build: enumOf(C.CHARACTER.builds).default('average'),
+  skin: hex.default('#d9a07a').describe('Skin, shell or fur colour'),
+  hair: enumOf(C.CHARACTER.hair).default('short'),
+  hair_color: hex.default('#3a2a20'),
+  outfit: enumOf(C.CHARACTER.outfits).default('tee'),
+  top_color: hex.default('#3f7fbf'),
+  bottom_color: hex.default('#2d3550'),
+  accent_color: hex.default('#ffc845').describe('Trim, shoes, accessory colour and caption tint for this speaker'),
+  eye_color: hex.default('#3b2a1a'),
+  ears: enumOf(C.CHARACTER.ears).optional().describe('critter only'),
+  accessories: z.array(enumOf(C.CHARACTER.accessories)).max(3).default([]),
+  voice: z.string().max(60).default('youth_bold').describe('Voice name from get_studio_catalog'),
+  voice_speed: z.number().min(0.7).max(1.3).default(1),
+}).strict();
+
+export const sceneSchema = z.object({
+  id: id.describe('Stable scene id such as s1; reuse it when editing'),
+  purpose: z.string().max(200).default(''),
+  set: enumOf(Object.keys(C.SETS)),
+  lighting: enumOf(C.LIGHTING).default('day'),
+  weather: enumOf(C.WEATHER).default('none'),
+  camera: z.object({
+    shot: enumOf(C.SHOTS).default('medium'),
+    move: enumOf(C.MOVES).default('static'),
+    focus: z.string().max(32).default('group').describe('character id, or "group"'),
+    intensity: z.number().min(0.2).max(2).default(1),
+  }).strict().default({ shot: 'medium', move: 'static', focus: 'group', intensity: 1 }),
+  characters: z.array(z.object({
+    id,
+    position: enumOf(C.POSITIONS).default('center'),
+    facing: enumOf(C.FACING).default('camera'),
+    action: enumOf(C.ACTIONS).default('idle'),
+    emotion: enumOf(C.EMOTIONS).default('neutral'),
+  }).strict()).max(5).default([]),
+  props: z.array(z.object({
+    name: enumOf(C.PROPS),
+    position: enumOf(C.POSITIONS).default('front_right'),
+    text: z.string().max(24).optional().describe('sign or note text'),
+  }).strict()).max(4).default([]),
+  lines: z.array(z.object({
+    speaker: z.string().max(32).default('narrator').describe('"narrator" or a character id'),
+    text: z.string().min(1).max(320),
+    pause_after: z.number().min(0).max(3).default(0.2),
+  }).strict()).max(6).default([]),
+  sfx: z.array(z.object({
+    name: enumOf(C.SFX),
+    at: z.number().min(0).max(30).default(0).describe('seconds from scene start, or from the start of a line when at_line is set'),
+    at_line: z.number().int().min(0).max(5).optional().describe('0-based index into lines'),
+    volume: z.number().min(0).max(1).default(0.7),
+  }).strict()).max(6).default([]),
+  effects: z.array(enumOf(C.EFFECTS)).max(3).default([]),
+  on_screen_text: z.string().max(48).optional(),
+  transition: enumOf(C.TRANSITIONS).default('cut'),
+  min_duration: z.number().min(1).max(15).default(2),
+}).strict();
+
+export const styleSchema = z.object({
+  narrator_voice: z.string().max(60).default('narrator_warm'),
+  narrator_speed: z.number().min(0.7).max(1.3).default(1.05),
+  music: enumOf(C.MUSIC).default('curious'),
+  music_volume: z.number().min(0).max(1).default(0.35),
+  caption_style: enumOf(C.CAPTION_STYLES).default('pop'),
+  caption_accent: hex.default('#ffd23f'),
+}).strict();
+
+/** For edits: a field that is left out stays as saved instead of falling back to its default. */
+export const stylePatch = z.object(Object.fromEntries(Object.entries(styleSchema.shape).map(([k, v]) => [k, v.removeDefault().optional()]))).strict();
+
+const cleanText = /[\p{L}\p{N}]/u;
+
+/** Cross-field checks the per-field schema cannot express. Returns readable problems. */
+export function checkStoryboard({ cast, scenes, style }, config) {
+  const problems = [];
+  const known = C.voices(config);
+  const ids = new Set();
+  for (const c of cast) {
+    if (c.id === 'narrator' || c.id === 'group') problems.push(`Character id "${c.id}" is reserved.`);
+    if (ids.has(c.id)) problems.push(`Character id "${c.id}" is used twice.`);
+    ids.add(c.id);
+    if (!known[c.voice]) problems.push(`Character "${c.id}" uses unknown voice "${c.voice}".`);
+  }
+  if (style && !known[style.narrator_voice]) problems.push(`Unknown narrator_voice "${style.narrator_voice}".`);
+  const sceneIds = new Set();
+  for (const s of scenes) {
+    if (sceneIds.has(s.id)) problems.push(`Scene id "${s.id}" is used twice.`);
+    sceneIds.add(s.id);
+    const here = new Set();
+    for (const c of s.characters) {
+      if (!ids.has(c.id)) problems.push(`Scene "${s.id}" uses character "${c.id}", which is not in the cast.`);
+      if (here.has(c.id)) problems.push(`Scene "${s.id}" lists character "${c.id}" twice.`);
+      here.add(c.id);
+    }
+    const spots = s.characters.map((c) => c.position);
+    if (new Set(spots).size !== spots.length) problems.push(`Scene "${s.id}" puts two characters in the same position.`);
+    if (s.camera.focus !== 'group' && !here.has(s.camera.focus)) problems.push(`Scene "${s.id}" focuses on "${s.camera.focus}", who is not in the scene.`);
+    s.lines.forEach((l, i) => {
+      if (l.speaker !== 'narrator' && !ids.has(l.speaker)) problems.push(`Scene "${s.id}" line ${i} has unknown speaker "${l.speaker}".`);
+      if (!cleanText.test(l.text)) problems.push(`Scene "${s.id}" line ${i} has no speakable text.`);
+    });
+    for (const x of s.sfx) if (x.at_line !== undefined && x.at_line >= s.lines.length) problems.push(`Scene "${s.id}" times "${x.name}" to line ${x.at_line}, which does not exist.`);
+  }
+  return problems;
+}
+
+/** Spoken-time guess used before narration exists (about 2.6 words per second). */
+// Measured from the included voices: seconds = (letters x 0.069 + 0.3) x pace. Re-measure if the voices change.
+const PACE = { narrator_warm: 0.85, narrator_bright: 1.08, narrator_calm: 0.96, narrator_deep: 0.96, narrator_grave: 1.14, youth_light: 1.2, youth_bold: 0.93, adult_gruff: 0.88, adult_crisp: 1, elder_soft: 1.06 };
+/** Expected length of a scene before its narration exists. */
+export function guessSceneSeconds(scene, story) {
+  const said = scene.lines.reduce((n, l) => {
+    const c = story?.cast.find((k) => k.id === l.speaker), voice = c ? c.voice : story?.style?.narrator_voice, speed = (c ? c.voice_speed : story?.style?.narrator_speed) || 1;
+    return n + ((l.text.match(/[\p{L}\p{N}]/gu) ?? []).length * 0.069 + 0.3) * (PACE[voice] ?? 1) / speed + l.pause_after;
+  }, 0);
+  return Math.max(scene.min_duration, said + (scene.lines.length ? 0.6 : 0));
+}

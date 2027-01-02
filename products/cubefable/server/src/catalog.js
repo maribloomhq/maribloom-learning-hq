@@ -1,0 +1,91 @@
+// The creative vocabulary shared by the MCP tools, the validator and the renderer.
+// Anything listed here is drawn or synthesised by our own code; no third-party art.
+export const SETS = {
+  neighborhood: 'Row of small block houses, pavement, street lamps, mailbox',
+  bedroom: 'Bed, window, lamp, rug, posters, door',
+  living_room: 'Sofa, television, bookshelf, window, plant',
+  hallway: 'Long corridor of doors with a far end that can hide things',
+  kitchen: 'Counter, fridge, oven, hanging lights, table',
+  classroom: 'Chalkboard, desks, clock, windows',
+  office: 'Desks, monitors, glass wall, water cooler',
+  forest: 'Dense trees, rocks, mushrooms, winding path',
+  park: 'Grass, trees, bench, pond, hills',
+  city_street: 'Tall buildings with lit windows, road, signs',
+  rooftop: 'Roof edge over a skyline, vents, water tank',
+  laboratory: 'Benches, glowing tubes, screens',
+  cave: 'Rock walls, crystals, stalactites',
+  space: 'Small planet surface, stars, rocket, ringed world',
+  stage: 'Plain sweep backdrop for explainers, skits and title moments',
+};
+export const LIGHTING = ['day', 'golden_hour', 'dawn', 'night', 'moonlit', 'lamplight', 'storm', 'neon', 'red_alert', 'studio'];
+export const WEATHER = ['none', 'rain', 'snow', 'fog', 'dust', 'embers', 'fireflies'];
+export const SHOTS = ['wide', 'full', 'medium', 'close_up', 'extreme_close_up', 'two_shot', 'over_shoulder', 'low_angle', 'high_angle', 'dutch', 'top_down'];
+export const MOVES = ['static', 'push_in', 'pull_out', 'pan_left', 'pan_right', 'orbit_left', 'orbit_right', 'crane_up', 'crane_down', 'handheld', 'creep_in', 'snap_zoom'];
+export const EMOTIONS = ['neutral', 'happy', 'excited', 'sad', 'worried', 'scared', 'surprised', 'angry', 'smug', 'sleepy', 'determined'];
+export const ACTIONS = ['idle', 'talk', 'walk_in_left', 'walk_in_right', 'walk_away', 'walk_forward', 'run', 'wave', 'point', 'think', 'nod', 'shake_head', 'jump', 'cower', 'dance', 'sit', 'look_around', 'look_up', 'reach', 'shrug', 'celebrate', 'laugh', 'faint', 'creep', 'hold_up'];
+export const POSITIONS = ['far_left', 'left', 'center', 'right', 'far_right', 'back_left', 'back_center', 'back_right', 'front_left', 'front_right'];
+export const FACING = ['camera', 'left', 'right', 'away'];
+export const PROPS = ['phone', 'lantern', 'door', 'chest', 'table', 'chair', 'tree', 'car', 'sign', 'gift', 'book', 'tv', 'bed', 'note', 'cake', 'clock', 'mirror', 'telescope', 'robot_toy', 'campfire', 'globe', 'plant', 'box'];
+export const TRANSITIONS = ['cut', 'fade_in', 'fade_out', 'fade_both', 'flash', 'glitch'];
+export const EFFECTS = ['light_flicker', 'lightning', 'blackout', 'slow_dim', 'screen_shake', 'sparkles'];
+export const SFX = ['whoosh', 'impact', 'boom', 'riser', 'heartbeat', 'door_creak', 'door_slam', 'footsteps', 'knock', 'wind', 'rain', 'thunder', 'static', 'glitch', 'ding', 'pop', 'boing', 'record_scratch', 'sad_trombone', 'drumroll', 'rimshot', 'phone_buzz', 'clock_tick', 'crickets', 'birds', 'chime', 'typing', 'whisper_noise', 'success', 'fail_buzz'];
+export const MUSIC = ['none', 'dread', 'playful', 'tender', 'curious', 'wonder', 'tense'];
+export const CAPTION_STYLES = ['pop', 'clean', 'eerie'];
+
+export const CHARACTER = {
+  kinds: ['person', 'robot', 'critter', 'shade'],
+  builds: ['kid', 'average', 'tall', 'broad'],
+  hair: ['none', 'short', 'bob', 'long', 'bun', 'spiky', 'curly', 'ponytail', 'cap', 'beanie', 'hood'],
+  outfits: ['tee', 'hoodie', 'dress', 'suit', 'coat', 'overalls', 'uniform'],
+  accessories: ['glasses', 'backpack', 'scarf', 'headphones', 'crown', 'bow', 'moustache', 'beard', 'satchel', 'badge', 'antenna'],
+  ears: ['cat', 'bear', 'fox', 'bunny'],
+};
+
+// Kokoro-82M v1.0 voices (Apache-2.0 weights). Included in every plan.
+export const VOICES = {
+  narrator_warm: { provider: 'local', id: 'af_heart', about: 'Warm adult narrator, US, feminine' },
+  narrator_bright: { provider: 'local', id: 'af_bella', about: 'Bright, energetic, US, feminine' },
+  narrator_calm: { provider: 'local', id: 'bf_emma', about: 'Calm, measured, UK, feminine' },
+  narrator_deep: { provider: 'local', id: 'am_michael', about: 'Steady, deep, US, masculine' },
+  narrator_grave: { provider: 'local', id: 'bm_george', about: 'Grave storyteller, UK, masculine; suits horror' },
+  youth_light: { provider: 'local', id: 'af_nicole', about: 'Soft, close, whispery, US, feminine' },
+  youth_bold: { provider: 'local', id: 'am_puck', about: 'Lively, cheeky, US, masculine' },
+  adult_gruff: { provider: 'local', id: 'am_fenrir', about: 'Gruff, forceful, US, masculine' },
+  adult_crisp: { provider: 'local', id: 'bf_isabella', about: 'Crisp, poised, UK, feminine' },
+  elder_soft: { provider: 'local', id: 'bm_fable', about: 'Gentle, older-sounding, UK, masculine' },
+};
+
+// Premium voices appear only when the operator configures ELEVENLABS_VOICES.
+export function voices(config) {
+  const out = { ...VOICES };
+  for (const [name, id] of Object.entries(config?.premiumVoices ?? {}))
+    out[`premium_${name}`] = { provider: 'elevenlabs', id, about: `Premium voice "${name}" (uses extra credits)` };
+  return out;
+}
+
+export const TEMPLATES = {
+  horror: {
+    summary: 'Slow-burn block-world horror that ends on a turn, not gore.',
+    structure: ['Hook: one wrong detail (0-3s)', 'Ordinary rule or routine', 'The rule is broken', 'Evidence that someone is close', 'False relief', 'Reveal that changes the hook', 'Last image or line'],
+    defaults: { music: 'dread', caption_style: 'eerie', narrator_voice: 'narrator_grave', lighting: ['night', 'moonlit', 'lamplight', 'storm'], moves: ['creep_in', 'static', 'push_in', 'handheld'], sfx: ['heartbeat', 'door_creak', 'riser', 'wind', 'boom', 'knock'] },
+    guidance: 'Hold still shots longer than feels safe. Keep the threat as a shade at the back of frame before any close-up. Put silence (pause_after) before the reveal. Suggest, do not show injury.',
+  },
+  comedy: {
+    summary: 'Fast escalation with a button line.',
+    structure: ['Hook: absurd claim or problem', 'Character wants something simple', 'First fix makes it worse', 'Second fix makes it much worse', 'Deadpan beat', 'Button'],
+    defaults: { music: 'playful', caption_style: 'pop', narrator_voice: 'narrator_bright', lighting: ['day', 'studio', 'golden_hour'], moves: ['snap_zoom', 'static', 'pan_right', 'push_in'], sfx: ['boing', 'record_scratch', 'pop', 'rimshot', 'sad_trombone', 'whoosh'] },
+    guidance: 'Short lines. Cut on the reaction, not the joke. Use snap_zoom once or twice only, and let one scene sit in silence.',
+  },
+  drama: {
+    summary: 'A small human moment with a real choice.',
+    structure: ['Hook: a line that implies a history', 'What they want and why it is hard', 'The gesture that fails', 'The thing nobody said', 'The choice', 'Quiet aftermath'],
+    defaults: { music: 'tender', caption_style: 'clean', narrator_voice: 'narrator_warm', lighting: ['golden_hour', 'dawn', 'lamplight', 'moonlit'], moves: ['push_in', 'orbit_left', 'crane_up', 'static'], sfx: ['rain', 'wind', 'clock_tick', 'chime'] },
+    guidance: 'Let faces carry it: medium and close_up. One move per scene, slow. Avoid explaining the feeling in narration when the action shows it.',
+  },
+  educational: {
+    summary: 'One idea, one demonstration, one takeaway.',
+    structure: ['Hook: a question or false belief', 'Why it matters in one line', 'Demonstration step 1', 'Demonstration step 2', 'The surprising part', 'Takeaway in one sentence'],
+    defaults: { music: 'curious', caption_style: 'pop', narrator_voice: 'narrator_calm', lighting: ['studio', 'day'], moves: ['static', 'push_in', 'pan_left', 'crane_down'], sfx: ['ding', 'pop', 'chime', 'whoosh', 'success'] },
+    guidance: 'Teach one thing. Use on_screen_text for the key term only (max 5 words). Check facts before writing them, and say "about" when a figure is rounded.',
+  },
+};

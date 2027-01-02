@@ -1,0 +1,7 @@
+interface:
+  display_name: "Write a story script"
+  short_description: "Scripts with a hook and a turn"
+  brand_color: "#2B2350"
+  default_prompt: "Write a scary 30 second script with an ending I will not see coming."
+policy:
+  allow_implicit_invocation: true
